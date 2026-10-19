@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useDeferredValue } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { EmptyState } from '../components/EmptyState';
@@ -32,14 +32,10 @@ function MediaSkeletons() {
   return (
     <div className="media-grid" role="status" aria-label="Loading media">
       {Array.from({ length: 6 }, (_, index) => (
-        <article className="media-skeleton" key={index}>
-          <div className="media-skeleton__art" />
-          <div className="media-skeleton__line media-skeleton__line--title" />
-          <div className="media-skeleton__line" />
-          <div className="media-skeleton__actions">
-            <span />
-            <span />
-          </div>
+        <article className="media-skeleton" key={index} style={{ background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', borderRadius: 'var(--tp-r-sm, 12px)', padding: '16px' }}>
+          <div className="media-skeleton__art" style={{ background: 'var(--tp-surf-2)', height: 160, borderRadius: '8px', marginBottom: '12px' }} />
+          <div className="media-skeleton__line media-skeleton__line--title" style={{ background: 'var(--tp-surf-2)', height: 18, width: '80%', marginBottom: '8px', borderRadius: '4px' }} />
+          <div className="media-skeleton__line" style={{ background: 'var(--tp-surf-2)', height: 14, width: '50%', borderRadius: '4px' }} />
         </article>
       ))}
     </div>
@@ -68,8 +64,8 @@ function LibraryMediaCard({
   copied?: boolean;
 }) {
   return (
-    <article className="media-card">
-      <button type="button" className="media-card__art" onClick={onPlay} aria-label={`Play ${item.title}`}>
+    <article className="media-card" style={{ background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', borderRadius: 'var(--tp-r-sm, 12px)' }}>
+      <button type="button" className="media-card__art" onClick={onPlay} aria-label={`Play ${item.title}`} style={{ background: 'var(--tp-grad)' }}>
         {item.thumbnailUrl ? (
           <SmartImage src={item.thumbnailUrl} alt="" loading="lazy" />
         ) : (
@@ -89,8 +85,8 @@ function LibraryMediaCard({
         </span>
       </button>
       <div className="media-card__body">
-        <h2>{item.title}</h2>
-        <p>{item.artist || (item.provider === 'youtube' ? 'YouTube' : item.provider === 'audius' ? 'Audius' : 'iTunes')}</p>
+        <h2 style={{ color: 'var(--tp-ink, inherit)' }}>{item.title}</h2>
+        <p style={{ color: 'var(--tp-mute)' }}>{item.artist || (item.provider === 'youtube' ? 'YouTube' : item.provider === 'audius' ? 'Audius' : 'iTunes')}</p>
         <div className="media-card__actions">
           {onSave ? (
             <button className="btn btn--primary btn--sm" type="button" onClick={onSave} disabled={saved || saving}>
@@ -129,6 +125,7 @@ function LibraryMediaCard({
 export function SearchResultsPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q')?.trim() ?? '';
+  const deferredQuery = useDeferredValue(query);
   const requestedType = params.get('type');
   const activeType: MediaType | 'movie' = MEDIA_TABS.some((tab) => tab.type === requestedType)
     ? requestedType as MediaType | 'movie'
@@ -145,7 +142,7 @@ export function SearchResultsPage() {
 
   useEffect(() => {
     let active = true;
-    if (!query) {
+    if (!deferredQuery) {
       setResults([]);
       setMovieResults([]);
       setVideoHint('');
@@ -158,7 +155,7 @@ export function SearchResultsPage() {
     setVideoHint('');
     if (activeType === 'movie') {
       setResults([]);
-      void searchMovies(query)
+      void searchMovies(deferredQuery)
         .then((items) => { if (active) setMovieResults(items); })
         .catch((searchError: unknown) => {
           if (active) setError(searchError instanceof Error ? searchError.message : 'Movie search could not be completed.');
@@ -168,7 +165,7 @@ export function SearchResultsPage() {
     }
     setMovieResults([]);
     if (activeType === 'video_podcast') {
-      void searchVideoPodcasts(query)
+      void searchVideoPodcasts(deferredQuery)
         .then(({ items, hint }) => {
           if (active) {
             setResults(items);
@@ -181,7 +178,7 @@ export function SearchResultsPage() {
         .finally(() => { if (active) setLoading(false); });
       return () => { active = false; };
     }
-    const search = searchMedia(query, activeType);
+    const search = searchMedia(deferredQuery, activeType);
     void search
       .then((items) => { if (active) setResults(items); })
       .catch((searchError: unknown) => {
@@ -189,7 +186,7 @@ export function SearchResultsPage() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [query, activeType]);
+  }, [deferredQuery, activeType]);
 
   function selectType(type: MediaType | 'movie') {
     setParams((current) => {
@@ -247,6 +244,26 @@ export function SearchResultsPage() {
 
   return (
     <section className="media-page">
+      <style>{`
+        .media-page button:focus-visible,
+        .media-tabs button:focus-visible {
+          outline: 2px solid var(--tp-acc);
+          outline-offset: 2px;
+        }
+        .media-tabs button:hover,
+        .media-card:hover {
+          transform: translateY(-1px);
+        }
+        .music-error {
+          background: color-mix(in srgb, #e5484d 15%, var(--tp-surf));
+          border: 1px solid #e5484d;
+          color: #e5484d;
+          padding: 12px 16px;
+          border-radius: var(--tp-r-sm, 8px);
+          margin-bottom: 16px;
+          font-weight: 500;
+        }
+      `}</style>
       <header className="media-page__heading">
         <p className="t-eyebrow">THE WORLD IS A VERY BIG LISTENING ROOM</p>
         <h1 className="t-h1">Find your next<br /><em>keep.</em></h1>
