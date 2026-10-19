@@ -262,33 +262,41 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
             <div><p className="discovery-eyebrow">YOUR COMMUNITY</p><h2>From People You Follow</h2></div>
           </header>
           {following.error ? (
-            <div className="discovery-retry" role="status">
-              <span>Couldn't load this section.</span>
-              <button type="button" onClick={following.retry}>Retry</button>
+            <div className="discovery-retry" role="status" style={{ padding: '24px', textAlign: 'center' }}>
+              <span style={{ color: 'var(--tp-mute)' }}>Couldn't load community activity.</span>
+              <button type="button" onClick={following.retry} style={{ marginLeft: '12px', background: 'var(--tp-acc)', color: 'var(--tp-acc-ink)', border: 'none', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer' }}>Retry</button>
             </div>
           ) : following.loading ? (
-            <p className="following-feed__empty" role="status">Listening for your people…</p>
+            <div className="following-feed__list" role="status">
+              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
+              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
+              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
+            </div>
           ) : following.items.activities.length ? (
             <div className="following-feed__list">
               {following.items.activities.map((activity) => (
                 <article className="following-feed__item" key={`${activity.type}-${activity.id}`}>
-                  <Link to={`/u/${encodeURIComponent(activity.userId)}`} className="following-feed__person">
-                    {activity.displayName}
-                  </Link>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Link to={`/u/${encodeURIComponent(activity.userId)}`} className="following-feed__person">
+                      {activity.displayName}
+                    </Link>
+                    <time dateTime={activity.createdAt}>{new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(activity.createdAt))}</time>
+                  </div>
                   <p>
                     {activity.type === 'playlist' ? 'created a playlist' : activity.type === 'like' ? 'liked' : 'left a note on'}
                     {' “'}{activity.title}{'”'}
-                    {activity.body ? <span> — {activity.body}</span> : null}
+                    {activity.body ? <span style={{ display: 'block', marginTop: '4px', fontStyle: 'italic' }}> — {activity.body}</span> : null}
                   </p>
-                  <time dateTime={activity.createdAt}>{new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(activity.createdAt))}</time>
                   {activity.playlistId ? <Link className="following-feed__open" to={`/playlists/${activity.playlistId}`}>Open playlist</Link> : null}
                 </article>
               ))}
             </div>
           ) : (
-            <p className="following-feed__empty">
-              Follow people to see their activity here. <Link to="/playlists?tab=discover">Explore community playlists</Link> to find listeners.
-            </p>
+            <div className="following-feed__empty" style={{ padding: '28px', textAlign: 'center', background: 'var(--tp-surf)', borderRadius: '16px', border: '1px solid var(--tp-line)' }}>
+              <p style={{ margin: 0 }}>
+                Follow people to see their activity here. <Link to="/playlists?tab=discover">Explore community playlists</Link> to find listeners.
+              </p>
+            </div>
           )}
         </section>
       ) : null}
