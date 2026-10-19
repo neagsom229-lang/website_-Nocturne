@@ -440,3 +440,16 @@
     transform: translateY(0);
   }
 }
+
+.workspace-player button:focus-visible,
+.workspace-player input[type="range"]:focus-visible,
+.workspace-player .playback-mode-btn:focus-visible,
+.workspace-player .iconbtn:focus-visible {
+  outline: 2px solid var(--tp-acc);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--tp-surf);
+}
+
+.workspace-player .iconbtn.is-liked {
+  color: var(--tp-acc);
+}

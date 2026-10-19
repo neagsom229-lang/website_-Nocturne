@@ -4,6 +4,8 @@ import {
   useEffect,
   useRef,
   useState,
+  useOptimistic,
+  useTransition,
   type ReactNode,
 } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -146,6 +148,41 @@ function PlayerDock() {
   } : nowPlaying?.track;
   const isVideo = externalMedia?.type === 'video' || externalMedia?.mediaType === 'video_podcast';
 
+  const [liked, setLiked] = useState(false);
+  const [optimisticLiked, setOptimisticLiked] = useOptimistic(
+    liked,
+    (_, newLiked: boolean) => newLiked
+  );
+  const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        void toggle();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        seek(Math.max(0, progress - 5));
+        void persistSeek();
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        seek(Math.min(track?.seconds ?? 100, progress + 5));
+        void persistSeek();
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        if (volume > 0) {
+          (window as unknown as Record<string, unknown>).__prevVolume = volume;
+          setVolume(0);
+        } else {
+          setVolume(((window as unknown as Record<string, unknown>).__prevVolume as number) ?? 0.7);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggle, seek, persistSeek, progress, track?.seconds, volume, setVolume]);
+
   return (
     <footer className={`workspace-player${isVideo ? ' workspace-player--video' : ''}`} aria-label="Global audio player">
       <div className="workspace-player__track">
@@ -173,12 +210,31 @@ function PlayerDock() {
             onPlay={(item) => playExternalMedia(item)}
           />
         )}
-        {user && externalMedia ? (
-          <AddToPlaylistButton
-            mediaLibraryId={externalMedia.id}
-            ensureMediaSaved={ensureExternalMediaSaved}
-            label="Add current media to playlist"
-          />
+        {user ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              className={`iconbtn ${optimisticLiked ? 'is-liked' : ''}`}
+              aria-label={optimisticLiked ? 'Unlike current track' : 'Like current track'}
+              aria-pressed={optimisticLiked}
+              disabled={!track}
+              onClick={() => {
+                startTransition(() => {
+                  setOptimisticLiked(!optimisticLiked);
+                  setLiked(!liked);
+                });
+              }}
+            >
+              <Icon name={optimisticLiked ? 'heart-filled' : 'heart'} size={17} />
+            </button>
+            {externalMedia ? (
+              <AddToPlaylistButton
+                mediaLibraryId={externalMedia.id}
+                ensureMediaSaved={ensureExternalMediaSaved}
+                label="Add current media to playlist"
+              />
+            ) : null}
+          </div>
         ) : null}
       </div>
       <div className="workspace-player__controls">
