@@ -153,6 +153,13 @@ function PlayerDock() {
     liked,
     (_, newLiked: boolean) => newLiked
   );
+
+  const isPlaying = Boolean(externalMedia ? externalPlaying : nowPlaying?.isPlaying);
+  const [optimisticPlaying, setOptimisticPlaying] = useOptimistic(
+    isPlaying,
+    (_, nextPlaying: boolean) => nextPlaying
+  );
+
   const [, startTransition] = useTransition();
 
   useEffect(() => {
@@ -160,7 +167,10 @@ function PlayerDock() {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.code === 'Space') {
         e.preventDefault();
-        void toggle();
+        startTransition(() => {
+          setOptimisticPlaying(!optimisticPlaying);
+          void toggle();
+        });
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
         seek(Math.max(0, progress - 5));
@@ -181,176 +191,199 @@ function PlayerDock() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggle, seek, persistSeek, progress, track?.seconds, volume, setVolume]);
+  }, [toggle, seek, persistSeek, progress, track?.seconds, volume, setVolume, optimisticPlaying]);
 
   return (
-    <footer className={`workspace-player${isVideo ? ' workspace-player--video' : ''}`} aria-label="Global audio player">
-      <div className="workspace-player__track">
-        {track ? (
-          <span className="workspace-player__art">
-            {externalMedia?.thumbnailUrl
-              ? <SmartImage src={externalMedia.thumbnailUrl} alt="" loading="lazy" />
-              : <CoverArt seed={track.cover} ratio="square" />}
+    <>
+      <style>{`
+        .workspace-player .iconbtn:hover,
+        .workspace-player .playback-mode-btn:hover,
+        .workspace-player__toggle:hover {
+          transform: scale(1.05);
+          background: var(--tp-surf-2);
+        }
+        .workspace-player button:focus-visible,
+        .workspace-player input[type="range"]:focus-visible {
+          outline: 2px solid var(--tp-acc);
+          outline-offset: 2px;
+        }
+        .workspace-player__seek::-webkit-slider-thumb:hover {
+          transform: scale(1.2);
+        }
+      `}</style>
+      <footer className={`workspace-player${isVideo ? ' workspace-player--video' : ''}`} aria-label="Global audio player">
+        <div className="workspace-player__track">
+          {track ? (
+            <span className="workspace-player__art">
+              {externalMedia?.thumbnailUrl
+                ? <SmartImage src={externalMedia.thumbnailUrl} alt="" loading="lazy" />
+                : <CoverArt seed={track.cover} ratio="square" />}
+            </span>
+          ) : (
+            <span className="workspace-player__art workspace-player__art--empty">
+              <Icon name="headphones" size={19} />
+            </span>
+          )}
+          <span className="workspace-player__copy">
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--tp-ink, inherit)' }}>
+              {track?.title ?? 'Nothing playing yet'}
+              {!track && <WaveformPlaceholder />}
+            </strong>
+            <span style={{ color: 'var(--tp-mute)' }}>{track?.artist ?? 'Choose something from your listening room'}</span>
           </span>
-        ) : (
-          <span className="workspace-player__art workspace-player__art--empty">
-            <Icon name="headphones" size={19} />
-          </span>
-        )}
-        <span className="workspace-player__copy">
-          <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            {track?.title ?? 'Nothing playing yet'}
-            {!track && <WaveformPlaceholder />}
-          </strong>
-          <span>{track?.artist ?? 'Choose something from your listening room'}</span>
-        </span>
-        {!track && (
-          <IdleRecommendations
-            isIdle={!track}
-            onPlay={(item) => playExternalMedia(item)}
-          />
-        )}
-        {user ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <button
-              type="button"
-              className={`iconbtn ${optimisticLiked ? 'is-liked' : ''}`}
-              aria-label={optimisticLiked ? 'Unlike current track' : 'Like current track'}
-              aria-pressed={optimisticLiked}
-              disabled={!track}
-              onClick={() => {
-                startTransition(() => {
-                  setOptimisticLiked(!optimisticLiked);
-                  setLiked(!liked);
-                });
+          {!track && (
+            <IdleRecommendations
+              isIdle={!track}
+              onPlay={(item) => playExternalMedia(item)}
+            />
+          )}
+          {user ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                className={`iconbtn ${optimisticLiked ? 'is-liked' : ''}`}
+                aria-label={optimisticLiked ? 'Unlike current track' : 'Like current track'}
+                aria-pressed={optimisticLiked}
+                disabled={!track}
+                onClick={() => {
+                  startTransition(() => {
+                    setOptimisticLiked(!optimisticLiked);
+                    setLiked(!liked);
+                  });
+                }}
+              >
+                <Icon name={optimisticLiked ? 'heart-filled' : 'heart'} size={17} />
+              </button>
+              {externalMedia ? (
+                <AddToPlaylistButton
+                  mediaLibraryId={externalMedia.id}
+                  ensureMediaSaved={ensureExternalMediaSaved}
+                  label="Add current media to playlist"
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+        <div className="workspace-player__controls">
+          <button
+            type="button"
+            className="iconbtn"
+            aria-label="Previous track"
+            disabled={!track || (Boolean(externalMedia) && (!externalQueue.length || externalQueueIndex <= 0))}
+            onClick={() => void skip(-1)}
+          >
+            <Icon name="skip-back" size={19} />
+          </button>
+          <button
+            type="button"
+            className="workspace-player__toggle"
+            aria-label={optimisticPlaying ? 'Pause' : 'Play'}
+            disabled={!track}
+            onClick={() => {
+              startTransition(() => {
+                setOptimisticPlaying(!optimisticPlaying);
+                void toggle();
+              });
+            }}
+          >
+            <Icon name={optimisticPlaying ? 'pause' : 'play'} size={18} />
+          </button>
+          <button
+            type="button"
+            className="iconbtn"
+            aria-label="Next track"
+            disabled={!track || (Boolean(externalMedia) && externalQueueIndex >= externalQueue.length - 1)}
+            onClick={() => void skip(1)}
+          >
+            <Icon name="skip-forward" size={19} />
+          </button>
+
+          <button
+            type="button"
+            className={`playback-mode-btn ${shuffle ? 'is-active' : ''}`}
+            aria-label="Shuffle"
+            aria-pressed={shuffle}
+            onClick={toggleShuffle}
+          >
+            <Icon name="trend-up" size={16} />
+          </button>
+
+          <button
+            type="button"
+            className={`playback-mode-btn ${repeat !== 'off' ? 'is-active' : ''}`}
+            aria-label={`Repeat: ${repeat}`}
+            onClick={cycleRepeat}
+          >
+            <Icon name="refresh" size={16} />
+            {repeat === 'one' && <span className="repeat-one-badge">1</span>}
+          </button>
+
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 80 }}>
+            <label className="sr-only" htmlFor="workspace-player-progress">Track progress</label>
+            <input
+              id="workspace-player-progress"
+              className="workspace-player__seek"
+              type="range"
+              min="0"
+              max={track?.seconds ?? 1}
+              value={track?.seconds ? Math.min(progress, track.seconds) : 0}
+              disabled={!track || !track.seconds}
+              onChange={(event) => {
+                const seconds = Number(event.target.value);
+                seek(seconds);
               }}
-            >
-              <Icon name={optimisticLiked ? 'heart-filled' : 'heart'} size={17} />
-            </button>
-            {externalMedia ? (
-              <AddToPlaylistButton
-                mediaLibraryId={externalMedia.id}
-                ensureMediaSaved={ensureExternalMediaSaved}
-                label="Add current media to playlist"
-              />
-            ) : null}
+              onPointerUp={() => void persistSeek()}
+              onKeyUp={() => void persistSeek()}
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const pct = Math.max(0, Math.min(1, x / rect.width));
+                setHoverTime(pct * (track?.seconds ?? 0));
+                setTooltipPos(x);
+              }}
+              onMouseLeave={() => setHoverTime(null)}
+            />
+            {hoverTime !== null && (
+              <div style={{ position: 'absolute', top: -28, left: tooltipPos, transform: 'translateX(-50%)', background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontFamily: 'var(--tp-font-mono)', color: 'var(--tp-ink, inherit)', pointerEvents: 'none', zIndex: 10 }}>
+                {formatClock(hoverTime)}
+              </div>
+            )}
           </div>
-        ) : null}
-      </div>
-      <div className="workspace-player__controls">
-        <button
-          type="button"
-          className="iconbtn"
-          aria-label="Previous track"
-          disabled={!track || (Boolean(externalMedia) && (!externalQueue.length || externalQueueIndex <= 0))}
-          onClick={() => void skip(-1)}
-        >
-          <Icon name="skip-back" size={19} />
-        </button>
-        <button
-          type="button"
-          className="workspace-player__toggle"
-          aria-label={(externalMedia ? externalPlaying : nowPlaying?.isPlaying) ? 'Pause' : 'Play'}
-          disabled={!track}
-          onClick={() => void toggle()}
-        >
-          <Icon name={(externalMedia ? externalPlaying : nowPlaying?.isPlaying) ? 'pause' : 'play'} size={18} />
-        </button>
-        <button
-          type="button"
-          className="iconbtn"
-          aria-label="Next track"
-          disabled={!track || (Boolean(externalMedia) && externalQueueIndex >= externalQueue.length - 1)}
-          onClick={() => void skip(1)}
-        >
-          <Icon name="skip-forward" size={19} />
-        </button>
-
-        <button
-          type="button"
-          className={`playback-mode-btn ${shuffle ? 'is-active' : ''}`}
-          aria-label="Shuffle"
-          aria-pressed={shuffle}
-          onClick={toggleShuffle}
-        >
-          <Icon name="trend-up" size={16} />
-        </button>
-
-        <button
-          type="button"
-          className={`playback-mode-btn ${repeat !== 'off' ? 'is-active' : ''}`}
-          aria-label={`Repeat: ${repeat}`}
-          onClick={cycleRepeat}
-        >
-          <Icon name="refresh" size={16} />
-          {repeat === 'one' && <span className="repeat-one-badge">1</span>}
-        </button>
-
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 80 }}>
-          <label className="sr-only" htmlFor="workspace-player-progress">Track progress</label>
+          <span className="workspace-player__time t-mono" style={{ color: 'var(--tp-mute)' }}>
+            {formatClock(progress)} / {formatClock(track?.seconds ?? 0)}
+          </span>
+        </div>
+        <div className="workspace-player__volume" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <QueueButton
+            queue={queue}
+            currentIndex={externalQueueIndex >= 0 ? externalQueueIndex : 0}
+            onClear={clearQueue}
+            onRemove={removeFromQueue}
+            onSelectIndex={() => {}}
+          />
+          <Suspense fallback={null}>
+            <SleepTimer
+              timerMode={timerMode}
+              timeLeftMinutes={timeLeftMinutes}
+              setTimer={setTimer}
+            />
+          </Suspense>
+          <Icon name={volume === 0 ? 'volume-off' : 'volume'} size={17} />
+          <label className="sr-only" htmlFor="workspace-player-volume">Volume</label>
           <input
-            id="workspace-player-progress"
-            className="workspace-player__seek"
+            id="workspace-player-volume"
             type="range"
             min="0"
-            max={track?.seconds ?? 1}
-            value={track?.seconds ? Math.min(progress, track.seconds) : 0}
-            disabled={!track || !track.seconds}
-            onChange={(event) => {
-              const seconds = Number(event.target.value);
-              seek(seconds);
-            }}
-            onPointerUp={() => void persistSeek()}
-            onKeyUp={() => void persistSeek()}
-            onMouseMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const x = e.clientX - rect.left;
-              const pct = Math.max(0, Math.min(1, x / rect.width));
-              setHoverTime(pct * (track?.seconds ?? 0));
-              setTooltipPos(x);
-            }}
-            onMouseLeave={() => setHoverTime(null)}
+            max="1"
+            step="0.01"
+            value={volume}
+            onChange={(event) => setVolume(Number(event.target.value))}
           />
-          {hoverTime !== null && (
-            <div style={{ position: 'absolute', top: -28, left: tooltipPos, transform: 'translateX(-50%)', background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontFamily: 'var(--tp-font-mono)', pointerEvents: 'none', zIndex: 10 }}>
-              {formatClock(hoverTime)}
-            </div>
-          )}
         </div>
-        <span className="workspace-player__time t-mono">
-          {formatClock(progress)} / {formatClock(track?.seconds ?? 0)}
-        </span>
-      </div>
-      <div className="workspace-player__volume" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <QueueButton
-          queue={queue}
-          currentIndex={externalQueueIndex >= 0 ? externalQueueIndex : 0}
-          onClear={clearQueue}
-          onRemove={removeFromQueue}
-          onSelectIndex={() => {}}
-        />
-        <Suspense fallback={null}>
-          <SleepTimer
-            timerMode={timerMode}
-            timeLeftMinutes={timeLeftMinutes}
-            setTimer={setTimer}
-          />
-        </Suspense>
-        <Icon name={volume === 0 ? 'volume-off' : 'volume'} size={17} />
-        <label className="sr-only" htmlFor="workspace-player-volume">Volume</label>
-        <input
-          id="workspace-player-volume"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={volume}
-          onChange={(event) => setVolume(Number(event.target.value))}
-        />
-      </div>
-      {buffering ? <span className="workspace-player__buffering" role="status"><i /> Loading media…</span> : null}
-      {error ? <span className="workspace-player__error" role="status">{error}</span> : null}
-    </footer>
+        {buffering ? <span className="workspace-player__buffering" role="status"><i /> Loading media…</span> : null}
+        {error ? <span className="workspace-player__error" role="status">{error}</span> : null}
+      </footer>
+    </>
   );
 }
 
