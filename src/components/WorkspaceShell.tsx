@@ -23,6 +23,7 @@ import type { Mix, Track } from '../data/types';
 import { formatClock } from '../lib/hooks';
 import { saveMedia } from '../lib/mediaApi';
 import { useCommandPalette } from '../lib/useCommandPalette';
+import { useFocusTrap } from '../lib/useFocusTrap';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 import { OfflineBanner } from './OfflineBanner';
@@ -419,7 +420,9 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const [playerReady, setPlayerReady] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  useFocusTrap(sidebarRef, mobileMenuOpen);
   type RecentItem = { id: string; title: string; artist?: string; kind: 'track' | 'movie' | 'episode' };
   const [recentlyPlayed, setRecentlyPlayed] = useState<RecentItem[]>(() => {
     try {
@@ -540,6 +543,18 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     }
     routeChangeRef.current = true;
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        (document.querySelector('.workspace-topbar__menu') as HTMLElement | null)?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   async function selectTrack(mix: Mix, track: Track) {
     setError('');
@@ -815,7 +830,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     <PlayerContext.Provider value={player}>
       <OfflineBanner />
       <div className={`workspace${collapsed ? ' workspace--collapsed' : ''}${mobileMenuOpen ? ' workspace--menu-open' : ''}${user ? '' : ' workspace--anonymous'}`}>
-        {user ? <aside className="workspace-sidebar" aria-label="Main navigation">
+        {user ? <aside ref={sidebarRef} className="workspace-sidebar" aria-label="Main navigation">
           <div className="workspace-sidebar__brand">
             <Link to="/tapes" className="workspace-brand">
               <span className="workspace-brand__mark"><Icon name="headphones" size={18} /></span>
@@ -834,7 +849,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
               type="button"
               className="workspace-sidebar__close"
               aria-label="Close navigation"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={() => { setMobileMenuOpen(false); (document.querySelector('.workspace-topbar__menu') as HTMLElement | null)?.focus(); }}
             >
               <Icon name="close" size={19} />
             </button>
@@ -906,7 +921,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
             className="workspace-backdrop"
             type="button"
             aria-label="Close navigation"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => { setMobileMenuOpen(false); (document.querySelector('.workspace-topbar__menu') as HTMLElement | null)?.focus(); }}
           />
         ) : null}
 
