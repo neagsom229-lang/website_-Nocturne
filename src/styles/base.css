@@ -1430,3 +1430,13 @@ h4 {
     display: block;
   }
 }
+
+.skeleton--thumb { width: 52px; height: 52px; flex: none; }
+.skeleton-stack__lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.skeleton--w68 { width: 68%; }
+.skeleton--w42 { width: 42%; }
+.skeleton--w72 { width: 72%; }
+.skeleton--w46 { width: 46%; }
+.skeleton--h10 { height: 10px; }
+.skeleton-rail-card { width: 168px; display: flex; flex-direction: column; gap: 10px; }
+.skeleton-plate { display: flex; flex-direction: column; gap: 10px; }
