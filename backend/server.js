@@ -120,10 +120,14 @@ app.use('/api', (request, response, next) => {
 });
 
 const sessionCookie = 'nocturne_session';
+const configuredSameSite = (process.env.COOKIE_SAME_SITE || '').toLowerCase();
+const sameSite = ['lax', 'strict', 'none'].includes(configuredSameSite)
+  ? configuredSameSite
+  : (process.env.NODE_ENV === 'production' ? 'none' : 'lax');
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  sameSite,
   path: '/',
 };
 
