@@ -147,9 +147,18 @@ export function normalizeMovie(movie) {
 }
 
 export function normalizeMovieDetails(movie, videos) {
-  const trailer = (Array.isArray(videos) ? videos : []).find((video) => (
-    video.site === 'YouTube' && video.type === 'Trailer' && video.key
-  )) ?? (Array.isArray(videos) ? videos : []).find((video) => video.site === 'YouTube' && video.key);
+  const list = Array.isArray(videos) ? videos : [];
+  const ytVideos = list
+    .filter((video) => video?.site === 'YouTube' && typeof video?.key === 'string' && video.key)
+    .map((video) => ({
+      key: String(video.key),
+      name: typeof video.name === 'string' ? video.name : 'Video',
+      type: typeof video.type === 'string' ? video.type : 'Clip',
+      official: Boolean(video.official),
+    }));
+  const trailer = ytVideos.find((video) => video.type === 'Trailer' && video.official)
+    ?? ytVideos.find((video) => video.type === 'Trailer')
+    ?? ytVideos[0];
   return {
     ...normalizeMovie(movie),
     backdrop_url: movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null,
@@ -158,6 +167,7 @@ export function normalizeMovieDetails(movie, videos) {
       : Array.isArray(movie.episode_run_time) && Number.isFinite(movie.episode_run_time[0])
         ? movie.episode_run_time[0]
         : null,
+    tagline: typeof movie.tagline === 'string' ? movie.tagline : null,
     genres: Array.isArray(movie.genres) ? movie.genres.map(({ name }) => name) : [],
     genre_details: Array.isArray(movie.genres)
       ? movie.genres.flatMap(({ id, name }) => Number.isInteger(id) && typeof name === 'string' ? [{ id, name }] : [])
@@ -185,5 +195,6 @@ export function normalizeMovieDetails(movie, videos) {
         }))
       : [],
     trailer_url: trailer ? `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}` : null,
+    videos: ytVideos,
   };
 }

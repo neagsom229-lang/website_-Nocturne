@@ -55,7 +55,7 @@ export const MoviePosterCard = memo(function MoviePosterCard({
           {rating ? <span className="poster-card__rating">{rating}</span> : null}
         </Link>
         <div className="poster-card__actions">
-          <Link to={detailHref} className="poster-card__action" aria-label={`Details for ${movie.title}`}>
+          <Link to={isTv ? detailHref : `${detailHref}?trailer=1`} className="poster-card__action" aria-label={`Play trailer for ${movie.title}`}>
             <Icon name="play" size={16} />
           </Link>
           <button

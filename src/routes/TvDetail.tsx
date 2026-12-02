@@ -5,8 +5,9 @@ import { Icon } from '../components/Icon';
 import { SmartImage } from '../components/SmartImage';
 import { AddToPlaylistButton } from '../components/AddToPlaylistButton';
 import { CommentThread } from '../components/CommentThread';
-import { useWorkspacePlayer } from '../components/WorkspaceShell';
+import { TrailerModal } from '../components/movies/TrailerModal';
 import { fetchMediaLibrary, saveMedia } from '../lib/mediaApi';
+import type { MovieVideo } from '../lib/moviesApi';
 
 export function TvDetail() {
   const { id = '' } = useParams();
@@ -18,7 +19,7 @@ export function TvDetail() {
   const [saved, setSaved] = useState(false);
   const [mediaLibraryId, setMediaLibraryId] = useState<string | null>(null);
   const [selectedSeason, setSelectedSeason] = useState<number>(1);
-  const { playExternalMedia } = useWorkspacePlayer();
+  const [trailerOpen, setTrailerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -97,6 +98,13 @@ export function TvDetail() {
     );
   }
 
+  const videos = Array.isArray(show.videos) ? (show.videos as MovieVideo[]) : [];
+  const trailerUrl = typeof show.trailer_url === 'string' ? show.trailer_url : '';
+  const hasTrailer = videos.length > 0 || Boolean(trailerUrl);
+  const fallbackVideos: MovieVideo[] = trailerUrl
+    ? [{ key: (trailerUrl.match(/[?&]v=([^&]+)/)?.[1] ?? ''), name: 'Official Trailer', type: 'Trailer', official: true }]
+    : [];
+
   return (
     <section className="media-detail-page">
       <div className="media-detail-page__hero">
@@ -108,23 +116,9 @@ export function TvDetail() {
           <h1>{String(show.title ?? show.name ?? '')}</h1>
           <p className="t-mute">{String(show.tagline ?? '')}</p>
           <div className="media-detail-page__actions">
-            {show.trailer_url ? (
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => playExternalMedia({
-                  type: 'video',
-                  mediaType: 'tv',
-                  provider: 'tmdb',
-                  externalId: String(show.id ?? id),
-                  title: String(show.title ?? show.name ?? ''),
-                  artist: String(show.tagline ?? ''),
-                  thumbnailUrl: String(show.poster_path ? `https://image.tmdb.org/t/p/w500${show.poster_path}` : ''),
-                  streamUrl: String(show.trailer_url),
-                  externalUrl: String(show.homepage ?? ''),
-                })}
-              >
-                <Icon name="play" size={16} /> Watch Trailer
+            {hasTrailer ? (
+              <button type="button" className="btn btn--primary" onClick={() => setTrailerOpen(true)}>
+                <Icon name="play" size={16} /> Watch trailer
               </button>
             ) : null}
             {!saved ? (
@@ -158,6 +152,15 @@ export function TvDetail() {
           ) : null}
         </div>
       </div>
+
+      <TrailerModal
+        open={trailerOpen}
+        title={String(show.title ?? show.name ?? '')}
+        year={String(show.first_air_date ?? '').slice(0, 4) || null}
+        videos={videos.length ? videos : fallbackVideos}
+        posterUrl={typeof show.poster_path === 'string' ? `https://image.tmdb.org/t/p/w500${show.poster_path}` : null}
+        onClose={() => setTrailerOpen(false)}
+      />
 
       {mediaLibraryId ? (
         <div id="comments">

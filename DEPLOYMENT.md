@@ -86,7 +86,7 @@ The Continue Watching / Listening shelf is not shown yet because the current
 media library schema does not record `last_played_at`; playback history can be
 added in a later phase. Personalization uses saved artists and media types, and
 uses stored genre metadata for TMDB movies. To add genre storage to an existing
-database, run `migrations/011_movie_genres.sql` in Supabase SQL Editor, then
+database, run `db/migrations/011_movie_genres.sql` in Supabase SQL Editor, then
 configure `DATABASE_URL` and `TMDB_API_KEY` in your local shell and run
 `npm run backfill:movie-genres`. New saved movies are assigned genres during
 the save request. The backfill can be re-run safely; it only processes movies
@@ -143,9 +143,9 @@ you choose to provide it yourself instead, use a unique random value of at
 least 32 characters and keep it private.
 
 For an existing database, apply the applicable incremental SQL files from
-`migrations/` in order. `migrations/009_movie_tv.sql` adds the movie and TV
+`db/migrations/` in order. `db/migrations/009_movie_tv.sql` adds the movie and TV
 library metadata constraints required by the movie routes, and
-`migrations/010_playlists.sql` creates playlist storage. Fresh databases can
+`db/migrations/010_playlists.sql` creates playlist storage. Fresh databases can
 use the complete `migrations.sql` schema.
 
 ## Troubleshooting

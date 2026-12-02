@@ -11,12 +11,10 @@ import type { Mix, Track } from '../../data/types';
 import { formatClock } from '../../lib/hooks';
 import {
   fetchMixes,
-  fetchNowPlaying,
   fetchSwipes,
   saveSwipe,
   fetchRandomAudiusTrack,
   type MixSwipe,
-  type NowPlaying,
 } from '../../lib/musicApi';
 
 const MUSIC_TABS = [
@@ -78,7 +76,6 @@ function SectionTitle({ label, title, link }: { label: string; title: string; li
 
 export function MusicHome() {
   const [mixes, setMixes] = useState<Mix[]>([]);
-  const [nowPlaying, setNowPlaying] = useState<NowPlaying | null>(null);
   const [error, setError] = useState('');
   const [audiusLoading, setAudiusLoading] = useState(false);
   const navigate = useNavigate();
@@ -87,9 +84,8 @@ export function MusicHome() {
   async function loadHome() {
     setError('');
     try {
-      const [loadedMixes, loadedNowPlaying] = await Promise.all([fetchMixes(), fetchNowPlaying()]);
+      const loadedMixes = await fetchMixes();
       setMixes(loadedMixes);
-      setNowPlaying(loadedNowPlaying);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Could not load your music.');
     }
@@ -195,20 +191,6 @@ export function MusicHome() {
           ))}
         </div>
       </section>
-
-      {nowPlaying ? (
-        <Link to="/tapes/now-playing" className="music-now-strip" aria-label={`Open now playing: ${nowPlaying.track.title}`}>
-          <span className="music-now-strip__art"><CoverArt seed={nowPlaying.track.cover} ratio="fill" /></span>
-          <span className="music-now-strip__copy">
-            <span className="music-now-strip__caption t-eyebrow">ON THE TURNTABLE</span>
-            <strong>{nowPlaying.track.title}</strong>
-            <span className="t-small t-mute">{nowPlaying.track.artist}</span>
-          </span>
-          <span className="music-now-strip__state" aria-label={nowPlaying.isPlaying ? 'Playing' : 'Paused'}>
-            {nowPlaying.isPlaying ? <span className="music-equalizer" aria-hidden="true"><i /><i /><i /></span> : <Icon name="pause" size={18} />}
-          </span>
-        </Link>
-      ) : null}
 
       <section className="music-section music-note" aria-label="A note from the listening room">
         <span className="music-note__star" aria-hidden="true">✳</span>

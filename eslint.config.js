@@ -6,7 +6,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', '.git/**'],
+    ignores: ['dist/**', 'node_modules/**', '.git/**', 'scripts/**', 'playwright.*.config.ts', 'playwright.qa*.config.ts'],
   },
   js.configs.recommended,
   {

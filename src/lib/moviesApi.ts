@@ -31,14 +31,23 @@ export type MovieGenre = {
   name: string;
 };
 
+export type MovieVideo = {
+  key: string;
+  name: string;
+  type: string;
+  official: boolean;
+};
+
 export type MovieDetails = MovieSummary & {
   backdrop_url: string | null;
   runtime: number | null;
+  tagline?: string | null;
   genres: string[];
   genre_details?: MovieGenre[];
   cast: MovieCast[];
   crew?: MovieCrew[];
   trailer_url: string | null;
+  videos?: MovieVideo[];
 };
 
 export type MediaKind = 'movie' | 'tv';

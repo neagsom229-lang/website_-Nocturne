@@ -44,8 +44,9 @@ test('movie details select a YouTube trailer and include credits', () => {
     credits: { cast: [{ id: 1, name: 'A. Actor', character: 'The Listener' }] },
   }, [
     { site: 'Vimeo', type: 'Trailer', key: 'ignore' },
-    { site: 'YouTube', type: 'Teaser', key: 'teaser' },
-    { site: 'YouTube', type: 'Trailer', key: 'official-trailer' },
+    { site: 'YouTube', type: 'Teaser', key: 'teaser', name: 'Teaser', official: false },
+    { site: 'YouTube', type: 'Trailer', key: 'trailer-1', name: 'Trailer 1', official: false },
+    { site: 'YouTube', type: 'Trailer', key: 'official-trailer', name: 'Official Trailer', official: true },
   ]);
   assert.equal(details.title, 'Quiet City');
   assert.equal(details.year, '2024');
@@ -55,6 +56,11 @@ test('movie details select a YouTube trailer and include credits', () => {
   assert.deepEqual(details.genres, ['Drama']);
   assert.deepEqual(details.cast, [{ id: 1, name: 'A. Actor', character: 'The Listener', profile_url: null }]);
   assert.equal(details.trailer_url, 'https://www.youtube.com/watch?v=official-trailer');
+  assert.deepEqual(details.videos, [
+    { key: 'teaser', name: 'Teaser', type: 'Teaser', official: false },
+    { key: 'trailer-1', name: 'Trailer 1', type: 'Trailer', official: false },
+    { key: 'official-trailer', name: 'Official Trailer', type: 'Trailer', official: true },
+  ]);
 });
 
 test('trending movie window only accepts supported windows', () => {

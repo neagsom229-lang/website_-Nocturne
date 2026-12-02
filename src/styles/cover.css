@@ -122,3 +122,38 @@
   opacity: 0.9;
   pointer-events: none;
 }
+
+
+/* Generated plate: deterministic, token-derived, never empty */
+.cover--generated {
+  background:
+    radial-gradient(ellipse at 30% 20%, color-mix(in oklab, var(--tp-acc) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse at 75% 80%, color-mix(in oklab, var(--tp-acc-2, var(--tp-acc)) 18%, transparent), transparent 50%),
+    linear-gradient(160deg, color-mix(in oklab, var(--tp-surf-2) 92%, var(--tp-acc) 8%), var(--tp-canvas));
+}
+
+.cover__generated {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.cover__generated-glow {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--tp-acc) 22%, transparent), transparent 70%);
+  filter: blur(2px);
+}
+
+.cover__generated-glyph {
+  position: relative;
+  font-size: clamp(28px, 5vw, 52px);
+  line-height: 1;
+  color: color-mix(in oklab, var(--tp-ink) 28%, transparent);
+  font-family: var(--tp-font-body);
+  user-select: none;
+}

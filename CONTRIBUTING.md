@@ -43,7 +43,7 @@ CI runs the same gates on push/PR to `main` against a Postgres service.
 - **Single topic**: one logical change per PR.
 - **Evidence**: include what you ran and the result (tests, build, screenshots for UI).
 - **No secrets**: never commit `.env` or credentials. Use `.env.example` for new keys.
-- **Migrations**: schema changes go in `migrations/` and must be reflected in `migrations.sql` where applicable; document rollout/rollback risk.
+- **Migrations**: schema changes go in `db/migrations/` and must be reflected in `migrations.sql` where applicable; document rollout/rollback risk.
 - **Tests**: add or update tests for behavior changes. Bug fixes should include a regression test when feasible.
 - **AI assistance**: disclose AI use in the PR description. You are responsible for understanding, reviewing, and verifying every line you submit.
 

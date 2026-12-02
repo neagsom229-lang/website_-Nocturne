@@ -122,7 +122,7 @@ React/
 │   ├── db.js              # PostgreSQL pool setup and connection management
 │   ├── server.js          # Express app initialization and endpoint routing
 │   └── config.js          # Environment validation & startup configuration
-├── migrations/            # Incremental SQL migration files (008 - 018)
+├── db/migrations/        # Incremental SQL migration files (008 - 018)
 ├── migrations.sql         # Consolidated database schema migration script
 ├── src/                   # React frontend source code
 │   ├── auth/              # Authentication context and route guards

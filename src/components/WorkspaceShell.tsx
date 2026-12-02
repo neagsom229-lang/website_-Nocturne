@@ -60,21 +60,21 @@ type NavigationItem = {
 
 const NAV_GROUPS: { label: string; items: NavigationItem[] }[] = [
   {
-    label: 'Discover',
+    label: 'Browse',
     items: [
-      { label: 'Home / Dashboard', to: '/tapes', icon: 'home', end: true },
-      { label: 'Search Hub', to: '/search', icon: 'search' },
       { label: 'Movies', to: '/movies', icon: 'play-circle' },
-      { label: 'Discover Playlists', to: '/playlists?tab=discover', icon: 'library', end: true, queryTab: 'discover' },
+      { label: 'Home', to: '/tapes', icon: 'home', end: true },
+      { label: 'Search', to: '/search', icon: 'search' },
       { label: 'Trending', to: '/trending', icon: 'trend-up' },
     ],
   },
   {
-    label: 'My Media',
+    label: 'Library',
     items: [
       { label: 'Music Library', to: '/library', icon: 'library' },
       { label: 'Playlists', to: '/playlists', icon: 'library', end: true, queryTab: 'mine' },
-      { label: 'Podcast Subscriptions', to: '/static/shows', icon: 'mic' },
+      { label: 'Discover Playlists', to: '/playlists?tab=discover', icon: 'library', end: true, queryTab: 'discover' },
+      { label: 'Podcasts', to: '/static/shows', icon: 'mic' },
       { label: 'Watch Later', to: '/static/saved', icon: 'bookmark' },
     ],
   },
@@ -390,6 +390,15 @@ function PlayerDock() {
 export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   const location = useLocation();
+
+  useEffect(() => {
+    const cinema = location.pathname.startsWith('/movies') || location.pathname.startsWith('/tv');
+    document.documentElement.dataset.theme = cinema ? 'nocturne-cinema' : 'bedroom-pop';
+    return () => {
+      document.documentElement.dataset.theme = 'bedroom-pop';
+    };
+  }, [location.pathname]);
+
   const audioRef = useRef<FilePlayerInstance>(null);
   const videoRef = useRef<YouTubePlayerInstance>(null);
   const soundcloudRef = useRef<SoundCloudPlayerInstance>(null);
@@ -410,9 +419,16 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
-  const [recentlyPlayed, setRecentlyPlayed] = useState<Array<{ id: string; title: string; artist?: string }>>(() => {
+  type RecentItem = { id: string; title: string; artist?: string; kind: 'track' | 'movie' | 'episode' };
+  const [recentlyPlayed, setRecentlyPlayed] = useState<RecentItem[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('nocturne_play_history') || '[]');
+      const raw = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<Record<string, unknown>>;
+      return raw.slice(0, 3).map((item) => ({
+        id: String(item.id ?? ''),
+        title: String(item.title ?? ''),
+        artist: typeof item.artist === 'string' ? item.artist : undefined,
+        kind: item.kind === 'movie' || item.kind === 'episode' ? item.kind : 'track',
+      }));
     } catch {
       return [];
     }
@@ -459,10 +475,14 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
 
   function recordPlayHistory(item: { id: string; title: string; artist?: string }) {
     try {
-      const history = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<{ id: string }>;
-      const next = [item, ...history.filter((i) => i.id !== item.id)].slice(0, 5);
+      const history = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<Record<string, unknown>>;
+      const kind: RecentItem['kind'] = item.id.startsWith('movie-') ? 'movie' : item.id.startsWith('episode-') ? 'episode' : 'track';
+      const entry: RecentItem = { ...item, kind };
+      const next = [entry, ...history
+        .filter((i) => String(i.id) !== item.id)
+        .map((i) => ({ id: String(i.id ?? ''), title: String(i.title ?? ''), artist: typeof i.artist === 'string' ? i.artist : undefined, kind: (i.kind === 'movie' || i.kind === 'episode' ? i.kind : 'track') as RecentItem['kind'] }))].slice(0, 3);
       localStorage.setItem('nocturne_play_history', JSON.stringify(next));
-      setRecentlyPlayed(next as Array<{ id: string; title: string; artist?: string }>);
+      setRecentlyPlayed(next);
     } catch {}
   }
 
@@ -822,10 +842,9 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                       type="button"
                       className="workspace-sidebar__eyebrow-btn"
                       onClick={() => toggleGroup(group.label)}
-                      style={{ background: 'none', border: 'none', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '0 8px 14px' }}
                     >
-                      <span className="workspace-sidebar__eyebrow" style={{ margin: 0 }}>{group.label}</span>
-                      <span style={{ color: 'var(--tp-mute)', display: 'inline-flex' }}>
+                      <span className="workspace-sidebar__eyebrow">{group.label}</span>
+                      <span className="workspace-sidebar__eyebrow-chevron">
                         <Icon name={isGroupCollapsed ? 'chevron-down' : 'chevron-right'} size={14} />
                       </span>
                     </button>
@@ -853,13 +872,13 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                     )}
                   </section>
                   {groupIdx === 0 && recentlyPlayed.length > 0 && !isGroupCollapsed && (
-                    <section className="workspace-nav-group workspace-recent-group" aria-label="Recently Played" style={{ marginTop: '19px' }}>
-                      <p className="workspace-sidebar__eyebrow" style={{ margin: '0 8px 14px' }}>Recently Played</p>
-                      <nav>
-                        {recentlyPlayed.map((track) => (
-                          <div key={track.id} className="workspace-nav-link" style={{ fontSize: '11px', opacity: 0.85, paddingLeft: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            <Icon name="headphones" size={14} />
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{track.title}</span>
+                    <section className="workspace-nav-group workspace-recent-group" aria-label="Recently played">
+                      <p className="workspace-sidebar__eyebrow workspace-recent-group__label">Recently played</p>
+                      <nav className="workspace-recent-list">
+                        {recentlyPlayed.slice(0, 3).map((item) => (
+                          <div key={item.id} className="workspace-nav-link workspace-recent-item">
+                            <Icon name={item.kind === 'movie' ? 'play-circle' : item.kind === 'episode' ? 'mic' : 'headphones'} size={14} />
+                            <span className="workspace-recent-item__title">{item.title}</span>
                           </div>
                         ))}
                       </nav>

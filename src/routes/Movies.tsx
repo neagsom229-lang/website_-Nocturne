@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AddToPlaylistButton } from '../components/AddToPlaylistButton';
 import { CommentThread } from '../components/CommentThread';
@@ -6,11 +6,11 @@ import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { SmartImage } from '../components/SmartImage';
 import { useToast } from '../components/Toast';
-import { useWorkspacePlayer } from '../components/WorkspaceShell';
 import { HeroCarousel } from '../components/movie/HeroCarousel';
 import { GenreMovieRow, MovieRow, PosterGrid } from '../components/movie/MovieRow';
 import { MovieToolbar } from '../components/movie/MovieToolbar';
 import { tmdbSized } from '../components/movie/tmdbImage';
+import { TrailerModal } from '../components/movies/TrailerModal';
 import { fetchMediaLibrary } from '../lib/mediaApi';
 import {
   fetchDiscoverMovies,
@@ -31,7 +31,6 @@ import {
 import { useFetchWithRetry } from '../lib/useFetchWithRetry';
 import { useRecentSearches } from '../lib/useRecentSearches';
 
-const ReactPlayer = lazy(() => import('react-player/youtube'));
 
 const DEFAULT_SORT = 'popularity.desc';
 
@@ -432,21 +431,6 @@ export function MoviesPage() {
   );
 }
 
-function getYouTubeEmbedUrl(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes('youtu.be')) {
-      const id = parsed.pathname.replace('/', '');
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
-    if (parsed.hostname.includes('youtube.com')) {
-      const id = parsed.searchParams.get('v');
-      if (id) return `https://www.youtube.com/embed/${id}`;
-      if (parsed.pathname.startsWith('/embed/')) return url;
-    }
-  } catch { /* ignore */ }
-  return null;
-}
 
 function initials(name: string): string {
   return name
@@ -466,15 +450,17 @@ export function MovieDetailPage() {
   const [error, setError] = useState('');
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [mediaLibraryId, setMediaLibraryId] = useState<string | null>(null);
-  const [showInlineTrailer, setShowInlineTrailer] = useState(searchParams.get('trailer') === '1');
-  const { playExternalMedia } = useWorkspacePlayer();
+  const [trailerOpen, setTrailerOpen] = useState(searchParams.get('trailer') === '1');
+  const [detailTab, setDetailTab] = useState<'overview' | 'cast' | 'videos' | 'similar'>('overview');
+  const [showMiniHeader, setShowMiniHeader] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
   const toast = useToast();
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setShowInlineTrailer(searchParams.get('trailer') === '1');
+    setTrailerOpen(searchParams.get('trailer') === '1');
     void fetchMovieDetails(id).then((res) => {
       if (active) setMovie(res);
     }).catch((loadError: unknown) => {
@@ -496,6 +482,15 @@ export function MovieDetailPage() {
   }, [id, searchParams]);
 
   const saved = savedIds.has(id);
+
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const obs = new IntersectionObserver(([entry]) => setShowMiniHeader(!entry.isIntersecting), { threshold: 0.15 });
+    obs.observe(hero);
+    return () => obs.disconnect();
+  }, [movie?.tmdb_id]);
 
   const similarFetcher = useCallback(
     () => fetchSimilarMovies(id),
@@ -534,30 +529,28 @@ export function MovieDetailPage() {
   }
 
   function playTrailer() {
-    if (!movie?.trailer_url) return;
-    setShowInlineTrailer(true);
-    playExternalMedia({
-      type: 'video',
-      provider: 'youtube',
-      externalId: `tmdb-${movie.tmdb_id}-trailer`,
-      title: `${movie.title} · Trailer`,
-      artist: 'Movie trailer',
-      thumbnailUrl: movie.backdrop_url ?? movie.poster_url,
-      streamUrl: movie.trailer_url,
-      externalUrl: movie.trailer_url,
-    });
+    if (!movie?.trailer_url && !(movie?.videos?.length)) return;
+    setTrailerOpen(true);
   }
 
   if (loading) {
     return (
-      <section className="media-page movie-detail-page">
-        <div className="movie-detail-loading" role="status">Opening the screening room…</div>
+      <section className="media-page movie-detail-page movie-detail-page--cinema">
+        <div className="movie-detail-skeleton" aria-hidden="true">
+          <div className="movie-detail-skeleton__hero" />
+          <div className="movie-detail-skeleton__body">
+            <div className="movie-detail-skeleton__poster" />
+            <div className="movie-detail-skeleton__lines">
+              <div /><div /><div />
+            </div>
+          </div>
+        </div>
       </section>
     );
   }
   if (error && !movie) {
     return (
-      <section className="media-page movie-detail-page">
+      <section className="media-page movie-detail-page movie-detail-page--cinema">
         <div className="music-error" role="alert">{error}</div>
         <button type="button" className="btn btn--ghost" onClick={() => navigate('/movies')}>Back to movies</button>
       </section>
@@ -565,137 +558,184 @@ export function MovieDetailPage() {
   }
   if (!movie) return null;
 
-  const embedUrl = movie.trailer_url ? getYouTubeEmbedUrl(movie.trailer_url) : null;
   const directors = movie.crew?.filter((person) => person.job === 'Director') ?? [];
   const writers = movie.crew?.filter((person) => person.job === 'Writer' || person.job === 'Screenplay') ?? [];
+  const videos = movie.videos?.length ? movie.videos : (movie.trailer_url ? [{ key: (movie.trailer_url.match(/[?&]v=([^&]+)/)?.[1] ?? ''), name: 'Official Trailer', type: 'Trailer', official: true }] : []);
+  const backdrop = tmdbSized(movie.backdrop_url ?? movie.poster_url, 1280) ?? movie.backdrop_url ?? movie.poster_url ?? '';
+
+  async function shareMovie() {
+    if (!movie) return;
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: movie.title, url }); return; } catch { /* cancelled */ }
+    }
+    try { await navigator.clipboard.writeText(url); toast.push('Link copied'); } catch { toast.push(url); }
+  }
 
   return (
-    <section className="media-page movie-detail-page">
-      <div className="movie-detail-hero">
-        {movie.backdrop_url || movie.poster_url ? (
-          <SmartImage
-            className="movie-detail-hero__bg"
-            src={tmdbSized(movie.backdrop_url ?? movie.poster_url, 1280) ?? ''}
-            alt=""
-            loading="eager"
-          />
-        ) : null}
-        <div className="movie-detail-hero__shade" />
-        <div className="movie-detail-hero__content">
-          <Link className="movie-back" to="/movies"><Icon name="arrow-left" size={16} /> Back to store</Link>
-          <p className="t-eyebrow">NOW SHOWING IN NOCTURNE</p>
-          <h1 className="t-h1">{movie.title}</h1>
-          <p className="movie-detail__meta">
-            {movie.year ?? 'Release date unavailable'}
-            {movie.runtime ? ` · ${movie.runtime} min` : ''}
-            {movie.rating !== null ? ` · ★ ${movie.rating.toFixed(1)}` : ''}
-          </p>
-          {movie.genres.length ? <p className="movie-detail__genres">{movie.genres.join(' · ')}</p> : null}
-          <div className="movie-detail__actions">
-            {movie.trailer_url ? (
-              <button className="btn btn--primary" type="button" onClick={playTrailer}>
-                <Icon name="play" size={16} /> {showInlineTrailer ? 'Playing trailer' : 'Watch trailer'}
-              </button>
-            ) : <p className="t-small t-mute">No trailer is available for this title.</p>}
-            <button className="btn btn--ghost" type="button" onClick={() => void keepMovie()} disabled={saving || saved}>
-              <Icon name={saved ? 'check' : 'bookmark'} size={16} /> {saved ? 'Saved to Library' : saving ? 'Saving…' : 'Save to Library'}
-            </button>
-            <AddToPlaylistButton
-              label={`Add ${movie.title} to a playlist`}
-              ensureMediaSaved={() => saveMovie(movie.tmdb_id)}
-            />
+    <section className="media-page movie-detail-page movie-detail-page--cinema">
+      {showMiniHeader ? (
+        <div className="movie-mini-header" aria-label="Movie quick bar">
+          <div className="movie-mini-header__inner">
+            <strong className="movie-mini-header__title">{movie.title}</strong>
+            <div className="movie-mini-header__actions">
+              {videos.length ? <button className="btn btn--primary btn--sm" type="button" onClick={playTrailer}><Icon name="play" size={14} /> Trailer</button> : null}
+              <button className="btn btn--ghost btn--sm" type="button" onClick={() => void keepMovie()} disabled={saving || saved}><Icon name={saved ? 'check' : 'bookmark'} size={14} /> {saved ? 'Saved' : 'Save'}</button>
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
+
+      <header className="movie-cinema-hero" ref={heroRef}>
+        {backdrop ? <SmartImage className="movie-cinema-hero__bg" src={backdrop} alt="" loading="eager" /> : <div className="movie-cinema-hero__bg movie-cinema-hero__bg--empty" />}
+        <div className="movie-cinema-hero__scrim movie-cinema-hero__scrim--side" />
+        <div className="movie-cinema-hero__scrim movie-cinema-hero__scrim--bottom" />
+        <div className="movie-cinema-hero__content">
+          <Link className="movie-back" to="/movies"><Icon name="arrow-left" size={16} /> Back to movies</Link>
+          <p className="movie-cinema-hero__eyebrow">Movie</p>
+          <h1 className="movie-cinema-hero__title">{movie.title}</h1>
+          <div className="movie-cinema-hero__meta">
+            {movie.year ? <span>{movie.year}</span> : null}
+            {movie.runtime ? <span>{movie.runtime} min</span> : null}
+            {movie.rating !== null ? <span className="movie-cinema-hero__rating"><span aria-hidden="true">★</span> {movie.rating.toFixed(1)}</span> : null}
+            {movie.vote_count ? <span className="t-mute">{movie.vote_count.toLocaleString()} votes</span> : null}
+          </div>
+          {movie.genres.length ? (
+            <div className="movie-cinema-hero__genres">
+              {movie.genres.map((g) => <span key={g} className="movie-genre-chip">{g}</span>)}
+            </div>
+          ) : null}
+          {movie.tagline ? <p className="movie-cinema-hero__tagline">{movie.tagline}</p> : null}
+          <p className="movie-cinema-hero__overview">{movie.overview || 'No overview is available yet.'}</p>
+          <div className="movie-cinema-hero__actions">
+            {videos.length ? (
+              <button className="btn btn--primary" type="button" onClick={playTrailer}>
+                <Icon name="play" size={16} /> Watch trailer
+              </button>
+            ) : null}
+            <button className="btn btn--ghost" type="button" onClick={() => void keepMovie()} disabled={saving || saved}>
+              <Icon name={saved ? 'check' : 'bookmark'} size={16} /> {saved ? 'Saved to My List' : saving ? 'Saving…' : 'Save to My List'}
+            </button>
+            <AddToPlaylistButton label="Add to playlist" ensureMediaSaved={() => saveMovie(movie.tmdb_id)} />
+            <button className="btn btn--ghost movie-icon-action" type="button" onClick={() => void shareMovie()} aria-label="Share movie">
+              <Icon name="share" size={16} />
+            </button>
+          </div>
+        </div>
+      </header>
 
       {error ? <div className="music-error" role="alert" style={{ marginTop: 16 }}>{error}</div> : null}
 
-      <div className="movie-detail__layout movie-detail__layout--store">
-        <div className="movie-detail__poster-col">
+      <div className="movie-cinema-body">
+        <aside className="movie-cinema-poster-col">
           {movie.poster_url ? (
-            <SmartImage
-              className="movie-detail__poster"
-              src={tmdbSized(movie.poster_url, 500) ?? movie.poster_url}
-              alt={`Poster for ${movie.title}`}
-            />
+            <SmartImage className="movie-cinema-poster" src={tmdbSized(movie.poster_url, 500) ?? movie.poster_url} alt={`Poster for ${movie.title}`} loading="lazy" />
           ) : null}
-          <div className="movie-detail__facts">
-            <div><span className="t-small t-mute">Release</span><strong>{movie.year ?? '—'}</strong></div>
-            <div><span className="t-small t-mute">Rating</span><strong>{movie.rating !== null ? `★ ${movie.rating.toFixed(1)}` : '—'}</strong></div>
-            <div><span className="t-small t-mute">Runtime</span><strong>{movie.runtime ? `${movie.runtime} min` : '—'}</strong></div>
-            {movie.vote_count ? (
-              <div><span className="t-small t-mute">Votes</span><strong>{movie.vote_count.toLocaleString()}</strong></div>
-            ) : null}
+          <div className="movie-facts-card">
+            <div className="movie-facts-card__row"><span>Release</span><strong>{movie.year ?? '—'}</strong></div>
+            <div className="movie-facts-card__row"><span>Rating</span><strong>{movie.rating !== null ? `★ ${movie.rating.toFixed(1)}` : '—'}</strong></div>
+            <div className="movie-facts-card__row"><span>Runtime</span><strong>{movie.runtime ? `${movie.runtime} min` : '—'}</strong></div>
+            {movie.vote_count ? <div className="movie-facts-card__row"><span>Votes</span><strong>{movie.vote_count.toLocaleString()}</strong></div> : null}
           </div>
-        </div>
+        </aside>
 
-        <div className="movie-detail__copy">
-          <section className="movie-detail__section">
-            <h2 className="t-h2">Overview</h2>
-            <p className="t-body">{movie.overview || 'No overview is available yet.'}</p>
-          </section>
+        <div className="movie-cinema-main">
+          <div className="movie-tabs" role="tablist" aria-label="Movie details">
+            {([
+              ['overview', 'Overview'],
+              ['cast', 'Cast & Crew'],
+              ['videos', 'Videos'],
+              ['similar', 'More like this'],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={detailTab === key}
+                className={`movie-tab${detailTab === key ? ' is-active' : ''}`}
+                onClick={() => setDetailTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
-          {directors.length || writers.length ? (
-            <section className="movie-detail__section">
-              <h2 className="t-h2">Credits</h2>
-              <div className="movie-credits">
-                {directors.length ? (
-                  <p className="movie-credits__line">
-                    <span className="t-small t-mute">Directed by</span>{' '}
-                    {directors.map((person) => person.name).join(', ')}
-                  </p>
-                ) : null}
-                {writers.length ? (
-                  <p className="movie-credits__line">
-                    <span className="t-small t-mute">Written by</span>{' '}
-                    {writers.map((person) => person.name).join(', ')}
-                  </p>
-                ) : null}
-              </div>
+          {detailTab === 'overview' ? (
+            <section className="movie-detail__section" role="tabpanel">
+              <h2 className="t-h2">Overview</h2>
+              <p className="t-body movie-overview">{movie.overview || 'No overview is available yet.'}</p>
+              {directors.length || writers.length ? (
+                <dl className="movie-credits-dl">
+                  {directors.length ? <div><dt>Director</dt><dd>{directors.map((p) => p.name).join(', ')}</dd></div> : null}
+                  {writers.length ? <div><dt>Writers</dt><dd>{writers.map((p) => p.name).join(', ')}</dd></div> : null}
+                </dl>
+              ) : null}
             </section>
           ) : null}
 
-          {showInlineTrailer && embedUrl ? (
-            <section className="movie-detail__section movie-trailer-block" aria-label="Trailer">
-              <div className="movie-section-heading"><h2 className="t-h2">Trailer</h2><span className="t-small t-mute">Watching on Nocturne</span></div>
-              <div className="movie-trailer-frame">
-                <Suspense fallback={<div className="movie-trailer-frame__loading">Loading trailer…</div>}>
-                  <ReactPlayer url={movie.trailer_url ?? embedUrl} width="100%" height="100%" controls playing />
-                </Suspense>
-              </div>
-            </section>
-          ) : movie.trailer_url ? (
-            <section className="movie-detail__section">
-              <div className="movie-trailer-prompt">
-                <div>
-                  <h2 className="t-h2">Watch trailer</h2>
-                  <p className="t-small t-mute">Play the official trailer right here without leaving the store.</p>
+          {detailTab === 'cast' ? (
+            <section className="movie-detail__section" role="tabpanel">
+              <h2 className="t-h2">Cast & Crew</h2>
+              {movie.cast?.length ? (
+                <div className="movie-cast-grid">
+                  {movie.cast.slice(0, 12).map((person) => (
+                    <div className="movie-cast-card" key={`${person.id}-${person.name}`}>
+                      <span className="movie-cast-card__avatar" aria-hidden="true">
+                        {person.profile_url
+                          ? <SmartImage src={tmdbSized(person.profile_url, 185) ?? person.profile_url} alt="" loading="lazy" />
+                          : initials(person.name)}
+                      </span>
+                      <strong>{person.name}</strong>
+                      <span>{person.character || 'Cast'}</span>
+                    </div>
+                  ))}
                 </div>
-                <button className="btn btn--primary" type="button" onClick={playTrailer}><Icon name="play" size={16} /> Play trailer</button>
-              </div>
+              ) : <p className="t-mute">No cast information available.</p>}
+              {directors.length || writers.length ? (
+                <dl className="movie-credits-dl" style={{ marginTop: 24 }}>
+                  {directors.length ? <div><dt>Director</dt><dd>{directors.map((p) => p.name).join(', ')}</dd></div> : null}
+                  {writers.length ? <div><dt>Writers</dt><dd>{writers.map((p) => p.name).join(', ')}</dd></div> : null}
+                </dl>
+              ) : null}
             </section>
           ) : null}
 
-          {movie.cast?.length ? (
-            <section className="movie-detail__section movie-cast">
-              <h2 className="t-h2">Cast</h2>
-              <div className="movie-cast-grid">
-                {movie.cast.slice(0, 8).map((person) => (
-                  <div className="movie-cast-card" key={`${person.id}-${person.name}`}>
-                    <span className="movie-cast-card__avatar" aria-hidden="true">
-                      {person.profile_url
-                        ? <SmartImage src={tmdbSized(person.profile_url, 185) ?? person.profile_url} alt="" loading="lazy" />
-                        : initials(person.name)}
-                    </span>
-                    <strong>{person.name}</strong>
-                    <span>{person.character || 'Cast'}</span>
-                  </div>
-                ))}
-              </div>
+          {detailTab === 'videos' ? (
+            <section className="movie-detail__section" role="tabpanel">
+              <h2 className="t-h2">Videos</h2>
+              {videos.length ? (
+                <div className="movie-videos-list">
+                  {videos.map((v) => (
+                    <button key={v.key} type="button" className="movie-video-card" onClick={() => { setTrailerOpen(true); }}>
+                      <span className="movie-video-card__thumb">
+                        <img src={`https://i.ytimg.com/vi/${encodeURIComponent(v.key)}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="270" />
+                        <span className="movie-video-card__play"><Icon name="play" size={20} /></span>
+                      </span>
+                      <span className="movie-video-card__meta">
+                        <strong>{v.name}</strong>
+                        <span>{v.type}{v.official ? ' · Official' : ''}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : <p className="t-mute">No videos available for this title.</p>}
             </section>
           ) : null}
 
-          <section className="movie-detail__section">
+          {detailTab === 'similar' ? (
+            <section className="movie-detail__section" role="tabpanel">
+              <h2 className="t-h2">More like this</h2>
+              <MovieRow
+                title=""
+                fetcher={similarFetcher}
+                savedIds={savedIds}
+                onSave={handleSaveMovie}
+                emptyText="No similar titles found."
+              />
+            </section>
+          ) : null}
+
+          <section className="movie-detail__section movie-detail__comments">
             {mediaLibraryId ? (
               <div id="comments"><CommentThread mediaLibraryId={mediaLibraryId} /></div>
             ) : (
@@ -708,12 +748,13 @@ export function MovieDetailPage() {
         </div>
       </div>
 
-      <MovieRow
-        title="More like this"
-        fetcher={similarFetcher}
-        savedIds={savedIds}
-        onSave={handleSaveMovie}
-        emptyText="No similar titles found."
+      <TrailerModal
+        open={trailerOpen}
+        title={movie.title}
+        year={movie.year}
+        videos={videos}
+        posterUrl={movie.backdrop_url ?? movie.poster_url}
+        onClose={() => setTrailerOpen(false)}
       />
     </section>
   );

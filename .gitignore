@@ -21,3 +21,6 @@ dist-ssr
 # test / tooling artifacts
 test-results/
 playwright-report/
+
+# visual QA screenshots
+shots/
