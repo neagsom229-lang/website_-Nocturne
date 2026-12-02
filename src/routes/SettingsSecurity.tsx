@@ -174,7 +174,7 @@ export function SettingsSecurity() {
       <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
         <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Password</h2>
         {passwordMessage.text && (
-          <p className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: passwordMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
+          <p className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small'} role={passwordMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: passwordMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
             {passwordMessage.text}
           </p>
         )}
@@ -212,7 +212,7 @@ export function SettingsSecurity() {
         <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Email</h2>
         <p className="t-small t-mute" style={{ marginBottom: '12px' }}>Current email: <strong>{user?.email}</strong> {user?.emailChangePending && <span style={{ color: 'var(--tp-warn, #d97706)' }}>(Change pending confirmation)</span>}</p>
         {emailMessage.text && (
-          <p className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: emailMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
+          <p className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small'} role={emailMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: emailMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
             {emailMessage.text}
           </p>
         )}

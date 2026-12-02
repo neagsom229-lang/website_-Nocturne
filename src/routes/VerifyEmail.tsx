@@ -90,7 +90,7 @@ export function VerifyEmail() {
         {status === 'verifying' && <p className="t-small t-mute">Please wait while we confirm your email address.</p>}
         {status === 'success' && (
           <>
-            <p className="t-small t-mute">Your email has been successfully verified. You can now step into your room.</p>
+            <p className="t-small t-mute" role="status" aria-live="polite">Your email has been successfully verified. You can now step into your room.</p>
             <Link to="/" className="btn btn--primary auth-form__submit" style={{ textDecoration: 'none', marginTop: '14px' }}>
               Open Nocturne
               <Icon name="arrow-right" size={16} />
