@@ -838,3 +838,15 @@
     animation: none;
   }
 }
+
+/* TrackRow */
+.track-row-item { transition: transform var(--tp-dur) var(--tp-ease), background var(--tp-dur) var(--tp-ease), box-shadow var(--tp-dur) var(--tp-ease), border-color var(--tp-dur) var(--tp-ease); }
+.track-row-item:hover { transform: scale(1.01); box-shadow: 0 6px 20px color-mix(in srgb, var(--tp-acc) 12%, transparent); background: var(--tp-surf-2); }
+.track-row-item--active { background: color-mix(in srgb, var(--tp-acc) 15%, var(--tp-surf)); border-color: var(--tp-acc); }
+.track-row-main { background: transparent; border: none; cursor: pointer; text-align: left; width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; color: inherit; }
+.track-row-main:focus-visible, .track-row-like:focus-visible { outline: 2px solid var(--tp-acc); outline-offset: 2px; }
+.track-row-like { width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--tp-mute); transition: transform var(--tp-dur) var(--tp-ease), color var(--tp-dur) var(--tp-ease); }
+.track-row-like:hover { transform: scale(1.1); }
+.track-row-like--on { color: var(--tp-acc); }
+.track-row__art { background: var(--tp-grad); }
+.track-row__eq-bar { background: var(--tp-acc); }
