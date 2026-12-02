@@ -67,6 +67,12 @@ export async function searchMovies(query) {
   return res;
 }
 
+export async function searchTvShows(query) {
+  const res = await requestTmdb('/search/tv', { query }, `search-tv:${query.toLowerCase()}`);
+  if (res.degraded && !res.results) res.results = [];
+  return res;
+}
+
 export async function getMovieDetails(id) {
   const res = await requestTmdb(`/movie/${encodeURIComponent(id)}`, { append_to_response: 'credits' }, `detail:${id}`);
   return res;
@@ -91,6 +97,17 @@ export function getTrendingMovies(timeWindow = 'week') {
     throw new MovieSearchError('timeWindow must be "day" or "week".', 400);
   }
   return requestTmdb(`/trending/movie/${timeWindow}`, {}, `trending:${timeWindow}`);
+}
+
+export function getTrendingTv(timeWindow = 'week') {
+  if (timeWindow !== 'day' && timeWindow !== 'week') {
+    throw new MovieSearchError('timeWindow must be "day" or "week".', 400);
+  }
+  return requestTmdb(`/trending/tv/${timeWindow}`, {}, `trending-tv:${timeWindow}`);
+}
+
+export function getTopRatedTv(page = 1) {
+  return requestTmdb('/tv/top_rated', { page: String(page) }, `top-rated-tv:${page}`);
 }
 
 export async function getUpcomingMovies() {
@@ -120,8 +137,12 @@ export function normalizeMovie(movie) {
     backdrop_url: movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null,
     vote_count: movie.vote_count ?? 0,
     popularity: movie.popularity ?? 0,
-    media_type: movie.media_type ?? 'movie',
-    genre_ids: Array.isArray(movie.genres) ? movie.genres.map(({ id }) => id).filter((id) => Number.isInteger(id)) : [],
+    media_type: movie.media_type ?? (movie.first_air_date || movie.name ? 'tv' : 'movie'),
+    genre_ids: Array.isArray(movie.genres)
+      ? movie.genres.map(({ id }) => id).filter((id) => Number.isInteger(id))
+      : Array.isArray(movie.genre_ids)
+        ? movie.genre_ids.filter((id) => Number.isInteger(id))
+        : [],
   };
 }
 

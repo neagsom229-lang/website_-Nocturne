@@ -31,11 +31,14 @@ import {
   getTvDetails, 
   getTvVideos, 
   getTrendingMovies, 
+  getTrendingTv,
   getUpcomingMovies, 
   getNowPlayingMovies, 
+  getTopRatedTv,
   normalizeMovie, 
   normalizeMovieDetails, 
   searchMovies,
+  searchTvShows,
   requestTmdb,
 } from '../services/movieSearch.js';
 import { getCachedGenreRecommendations, refreshGenreRecommendations } from '../services/movieGenreCache.js';
@@ -44,11 +47,12 @@ const router = Router();
 
 router.get('/search', async (request, response) => {
   const query = typeof request.query.q === 'string' ? request.query.q.trim() : '';
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
   if (!query || query.length > 200) {
     return response.status(400).json({ error: 'A movie search query of 1 to 200 characters is required.' });
   }
   try {
-    const res = await searchMovies(query);
+    const res = mediaType === 'tv' ? await searchTvShows(query) : await searchMovies(query);
     const results = Array.isArray(res.results) ? res.results.map(normalizeMovie) : [];
     return response.json({ results, degraded: Boolean(res.degraded), reason: res.reason || null });
   } catch (error) {
@@ -59,8 +63,9 @@ router.get('/search', async (request, response) => {
 
 router.get('/trending', async (request, response) => {
   const timeWindow = request.query.window === 'day' ? 'day' : 'week';
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
   try {
-    const res = await getTrendingMovies(timeWindow);
+    const res = mediaType === 'tv' ? await getTrendingTv(timeWindow) : await getTrendingMovies(timeWindow);
     const raw = Array.isArray(res.results) ? res.results : (Array.isArray(res) ? res : []);
     const results = raw.map(normalizeMovie);
     return response.json({ results, degraded: Boolean(res.degraded), reason: res.reason || null });
@@ -142,6 +147,7 @@ router.get('/genre/:genreId', async (request, response) => {
 // Discover endpoint with genre/year/sort/pagination/filters
 router.get('/discover', async (request, response) => {
   const page = request.query.page ? Math.max(1, Number(request.query.page)) : 1;
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
   try {
     const genreId = request.query.genre ? Number(request.query.genre) : undefined;
     const year = request.query.year ? Number(request.query.year) : undefined;
@@ -151,8 +157,11 @@ router.get('/discover', async (request, response) => {
     // Validate sortBy
     const validSortFields = ['popularity.desc', 'popularity.asc', 'vote_average.desc', 'vote_average.asc', 'release_date.desc', 'release_date.asc'];
     const sort = validSortFields.includes(sortBy) ? sortBy : 'popularity.desc';
+    const effectiveSort = mediaType === 'tv' && sort.startsWith('release_date')
+      ? sort.replace('release_date', 'first_air_date')
+      : sort;
 
-    const cacheKey = `discover:page-${page}:genre-${genreId || 'none'}:sort-${sort}:year-${year || 'none'}:minrating-${minRating || 'none'}`;
+    const cacheKey = `discover:${mediaType}:page-${page}:genre-${genreId || 'none'}:sort-${effectiveSort}:year-${year || 'none'}:minrating-${minRating || 'none'}`;
     const cached = cacheGet(discoverCache, cacheKey);
     if (cached) {
       const mappedResults = (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie);
@@ -160,14 +169,14 @@ router.get('/discover', async (request, response) => {
     }
 
     const tmdbParams = {
-      sort_by: sort,
+      sort_by: effectiveSort,
       page: String(page),
     };
     if (genreId) tmdbParams.with_genres = String(genreId);
-    if (year) tmdbParams.year = String(year);
-    if (minRating !== undefined) tmdbParams.min_vote_rating = String(minRating);
+    if (year) tmdbParams[mediaType === 'tv' ? 'first_air_date_year' : 'year'] = String(year);
+    if (minRating !== undefined) tmdbParams['vote_average.gte'] = String(minRating);
 
-    const tmdbRes = await requestTmdb('/discover/movie', tmdbParams, cacheKey);
+    const tmdbRes = await requestTmdb(`/discover/${mediaType}`, tmdbParams, cacheKey);
     const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
 
     cacheSet(discoverCache, cacheKey, { results: tmdbRes.results, total_pages: tmdbRes.total_pages });
@@ -183,13 +192,16 @@ router.get('/discover', async (request, response) => {
 // Top-rated endpoint
 router.get('/top-rated', async (request, response) => {
   const page = request.query.page ? Math.max(1, Number(request.query.page)) : 1;
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
   try {
-    const cacheKey = `top-rated:page-${page}`;
+    const cacheKey = `top-rated:${mediaType}:page-${page}`;
     const cached = cacheGet(topRatedCache, cacheKey);
     if (cached) {
       return response.json({ results: (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie), page, total_pages: cached.total_pages, degraded: false, reason: null });
     }
-    const tmdbRes = await requestTmdb('/movie/top_rated', { page: String(page) }, cacheKey);
+    const tmdbRes = mediaType === 'tv'
+      ? await getTopRatedTv(page)
+      : await requestTmdb('/movie/top_rated', { page: String(page) }, cacheKey);
     const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
     cacheSet(topRatedCache, cacheKey, { results: tmdbRes.results, total_pages: tmdbRes.total_pages });
     const totalPages = tmdbRes?.total_pages ?? 1;
@@ -203,16 +215,17 @@ router.get('/top-rated', async (request, response) => {
 // Similar movies endpoint
 router.get('/:id/similar', async (request, response) => {
   const id = request.params.id;
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
   if (!/^\d+$/.test(id)) {
     return response.status(400).json({ error: 'A numeric TMDB movie ID is required.' });
   }
   try {
-    const cacheKey = `similar:movie-${id}`;
+    const cacheKey = `similar:${mediaType}-${id}`;
     const cached = cacheGet(similarCache, cacheKey);
     if (cached) {
       return response.json({ results: (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie), degraded: false, reason: null });
     }
-    const tmdbRes = await requestTmdb(`/movie/${encodeURIComponent(id)}/similar`, {}, cacheKey);
+    const tmdbRes = await requestTmdb(`/${mediaType}/${encodeURIComponent(id)}/similar`, {}, cacheKey);
     const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
     cacheSet(similarCache, cacheKey, { results: tmdbRes.results });
     return response.json({ results: mappedResults, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
@@ -224,12 +237,14 @@ router.get('/:id/similar', async (request, response) => {
 
 // Genres endpoint - return id → name mapping
 router.get('/genres', async (request, response) => {
+  const mediaType = request.query.type === 'tv' ? 'tv' : 'movie';
+  const cacheKey = `genres:${mediaType}`;
   try {
-    const cached = cacheGet(genresCache, 'genres');
+    const cached = cacheGet(genresCache, cacheKey);
     if (cached) {
       return response.json({ genres: cached.genres, degraded: false, reason: null });
     }
-    const tmdbRes = await requestTmdb('/genre/movie/list', {}, `genres:movie`);
+    const tmdbRes = await requestTmdb(`/genre/${mediaType}/list`, {}, cacheKey);
     if (!tmdbRes || !Array.isArray(tmdbRes.genres)) {
       return response.json({ genres: {}, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
     }
@@ -237,7 +252,7 @@ router.get('/genres', async (request, response) => {
       acc[g.id] = g.name;
       return acc;
     }, {});
-    cacheSet(genresCache, 'genres', { genres: genreMap });
+    cacheSet(genresCache, cacheKey, { genres: genreMap });
     return response.json({ genres: genreMap, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
   } catch (error) {
     console.error('Genres endpoint error:', error);

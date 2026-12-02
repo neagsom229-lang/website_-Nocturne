@@ -70,10 +70,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let resolved = false;
     const controller = new AbortController();
 
+    const finish = (next: AuthUser | null) => {
+      if (!active) return;
+      resolved = true;
+      clearTimeout(safetyTimeout);
+      setUser(next);
+      setLoading(false);
+    };
+
     const safetyTimeout = setTimeout(() => {
-      if (active) {
+      if (active && !resolved) {
         controller.abort();
         setUser(null);
         setLoading(false);
@@ -89,10 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             credentials: 'same-origin',
           });
           if (response.status === 204 || response.status === 401 || response.status === 403) {
-            if (active) {
-              setUser(null);
-              setLoading(false);
-            }
+            finish(null);
             return;
           }
           let payload: { user?: AuthUser } = {};
@@ -102,10 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // ignore JSON parse error on non-ok responses
           }
           if (response.ok && payload.user) {
-            if (active) {
-              setUser(payload.user);
-              setLoading(false);
-            }
+            finish(payload.user);
             return;
           }
           const transient = response.status === 502 || response.status === 503 || response.status === 504;
@@ -114,8 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             continue;
           }
           if (active && (attempt === retries || !transient)) {
-            setUser(null);
-            setLoading(false);
+            finish(null);
           }
           if (!transient) return;
         } catch (error: unknown) {
@@ -125,14 +127,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (attempt < retries) {
             await new Promise((resolve) => setTimeout(resolve, delayMs));
           } else if (active) {
-            setUser(null);
-            setLoading(false);
+            finish(null);
           }
         }
       }
       if (active) {
-        setUser(null);
-        setLoading(false);
+        finish(null);
       }
     }
     void checkAuth();

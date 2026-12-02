@@ -103,7 +103,7 @@ body.no-anim *::after {
 .carousel__item {
   flex: none;
   border-radius: var(--tp-r);
-  background: var(--tp-surf2);
+  background: var(--tp-surf-2);
   border: 1px solid var(--tp-line);
   transition: var(--tp-dur) var(--tp-ease);
   min-width: 150px;

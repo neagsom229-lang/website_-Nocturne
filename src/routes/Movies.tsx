@@ -1,179 +1,432 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AddToPlaylistButton } from '../components/AddToPlaylistButton';
 import { CommentThread } from '../components/CommentThread';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { SmartImage } from '../components/SmartImage';
+import { useToast } from '../components/Toast';
 import { useWorkspacePlayer } from '../components/WorkspaceShell';
+import { HeroCarousel } from '../components/movie/HeroCarousel';
+import { GenreMovieRow, MovieRow, PosterGrid } from '../components/movie/MovieRow';
+import { MovieToolbar } from '../components/movie/MovieToolbar';
+import { tmdbSized } from '../components/movie/tmdbImage';
 import { fetchMediaLibrary } from '../lib/mediaApi';
 import {
+  fetchDiscoverMovies,
+  fetchGenres,
   fetchMovieDetails,
   fetchNowPlayingMovies,
+  fetchSimilarMovies,
+  fetchTopRatedMovies,
   fetchTrendingMovies,
   fetchUpcomingMovies,
   saveMovie,
   searchMovies,
+  type GenreMap,
+  type MediaKind,
   type MovieDetails,
   type MovieSummary,
 } from '../lib/moviesApi';
 import { useFetchWithRetry } from '../lib/useFetchWithRetry';
+import { useRecentSearches } from '../lib/useRecentSearches';
 
 const ReactPlayer = lazy(() => import('react-player/youtube'));
 
-function MovieCard({ movie, featured = false }: { movie: MovieSummary; featured?: boolean }) {
+const DEFAULT_SORT = 'popularity.desc';
+
+const GENRE_PICKS: Record<MediaKind, string[]> = {
+  movie: ['Action', 'Comedy', 'Drama', 'Science Fiction', 'Horror', 'Romance'],
+  tv: ['Drama', 'Comedy', 'Action & Adventure', 'Mystery', 'Sci-Fi & Fantasy', 'Romance'],
+};
+
+function GridSkeleton({ count = 10 }: { count?: number }) {
   return (
-    <article className={`media-card movie-card ${featured ? 'movie-card--featured' : ''}`}>
-      <Link to={`/movies/${movie.tmdb_id}`} className="media-card__art" aria-label={`View ${movie.title}`}>
-        {movie.poster_url
-          ? <SmartImage src={movie.poster_url} alt="" loading="lazy" />
-          : <span className="media-card__fallback"><Icon name="play-circle" size={28} /></span>}
-        <span className="media-card__type">MOVIE</span>
-        {movie.rating !== null ? <span className="movie-card__rating">★ {movie.rating.toFixed(1)}</span> : null}
-        <span className="movie-card__hover-play" aria-hidden="true"><Icon name="play" size={18} /> View</span>
-      </Link>
-      <div className="media-card__body">
-        <h2><Link to={`/movies/${movie.tmdb_id}`}>{movie.title}</Link></h2>
-        <p>{movie.year ?? 'Release date unavailable'}</p>
-        <div className="media-card__actions">
-          <AddToPlaylistButton
-            label={`Add ${movie.title} to a playlist`}
-            ensureMediaSaved={() => saveMovie(movie.tmdb_id)}
-          />
-          <Link className="media-card__play-link" to={`/movies/${movie.tmdb_id}`}>
-            Details <Icon name="arrow-right" size={14} />
-          </Link>
+    <div className="movie-results__grid" role="status" aria-label="Loading titles">
+      {Array.from({ length: count }, (_, index) => (
+        <div className="poster-card poster-card--skeleton" key={index}>
+          <div className="poster-card__art skeleton" />
+          <div className="poster-card__body">
+            <span className="skeleton skeleton--line" style={{ width: '72%' }} />
+            <span className="skeleton skeleton--line" style={{ width: '40%', height: 10 }} />
+          </div>
         </div>
-      </div>
-    </article>
+      ))}
+    </div>
   );
 }
 
-function MovieStoreHero({ movie }: { movie: MovieSummary | null }) {
-  if (!movie) return null;
+function ResultsError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <section className="movie-hero" aria-label="Featured movie">
-      <div className="movie-hero__bg">
-        {movie.poster_url ? <SmartImage src={movie.poster_url} alt="" loading="eager" /> : null}
-        <div className="movie-hero__shade" />
-      </div>
-      <div className="movie-hero__content">
-        <p className="t-eyebrow">NOCTURNE MOVIE STORE</p>
-        <h2 className="movie-hero__title">{movie.title}</h2>
-        <p className="movie-hero__meta">
-          {movie.year ?? 'Coming soon'}
-          {movie.rating !== null ? ` · ★ ${movie.rating.toFixed(1)}` : ''}
-        </p>
-        <p className="movie-hero__overview">{movie.overview || 'Discover tonight’s featured screening.'}</p>
-        <div className="movie-hero__actions">
-          <Link className="btn btn--primary" to={`/movies/${movie.tmdb_id}`}>
-            <Icon name="play" size={16} /> Open details & trailer
-          </Link>
-          <AddToPlaylistButton
-            label={`Save ${movie.title}`}
-            ensureMediaSaved={() => saveMovie(movie.tmdb_id)}
-          />
-        </div>
-      </div>
-      <div className="movie-hero__poster">
-        {movie.poster_url ? <SmartImage src={movie.poster_url} alt={`Poster for ${movie.title}`} loading="eager" /> : null}
-      </div>
-    </section>
+    <div className="movie-row__error" role="status">
+      <span>{message}</span>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={onRetry}>
+        <Icon name="refresh" size={14} /> Retry
+      </button>
+    </div>
   );
 }
 
-function MovieRow({ title, movies, empty }: { title: string; movies: MovieSummary[]; empty: string }) {
-  if (!movies.length) {
+function SearchResults({
+  query,
+  mediaType,
+  savedIds,
+  savingIds,
+  onSave,
+}: {
+  query: string;
+  mediaType: MediaKind;
+  savedIds: Set<string>;
+  savingIds: Set<string>;
+  onSave: (movie: MovieSummary) => void;
+}) {
+  const fetcher = useCallback(
+    () => searchMovies(query, undefined, mediaType),
+    [query, mediaType],
+  );
+  const { data, loading, error, retry } = useFetchWithRetry<MovieSummary[]>(fetcher, []);
+
+  if (loading) return <GridSkeleton count={12} />;
+  if (error) return <ResultsError message="Search is unavailable right now." onRetry={retry} />;
+  if (!data.length) {
     return (
-      <section className="movie-section">
-        <div className="movie-section-heading"><h2 className="t-h2">{title}</h2></div>
-        <p className="t-small t-mute">{empty}</p>
-      </section>
+      <EmptyState
+        icon="search"
+        title="No titles found."
+        body={`Nothing matched “${query}”. Try another title, or clear the search to browse the store.`}
+      />
     );
   }
+  return <PosterGrid movies={data} savedIds={savedIds} savingIds={savingIds} onSave={onSave} />;
+}
+
+function BrowseResults({
+  mediaType,
+  genre,
+  sort,
+  year,
+  minRating,
+  savedIds,
+  savingIds,
+  onSave,
+}: {
+  mediaType: MediaKind;
+  genre: number | null;
+  sort: string;
+  year: number | null;
+  minRating: number | null;
+  savedIds: Set<string>;
+  savingIds: Set<string>;
+  onSave: (movie: MovieSummary) => void;
+}) {
+  const [extra, setExtra] = useState<MovieSummary[]>([]);
+  const [nextPage, setNextPage] = useState(2);
+  const [moreLoading, setMoreLoading] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const fetcher = useCallback(
+    () => fetchDiscoverMovies({
+      genre: genre ?? undefined,
+      sort,
+      year: year ?? undefined,
+      minRating: minRating ?? undefined,
+      mediaType,
+    }).then((response) => {
+      setTotalPages(response.total_pages ?? 1);
+      return response.results;
+    }),
+    [genre, sort, year, minRating, mediaType],
+  );
+
+  const { data, loading, error, retry } = useFetchWithRetry<MovieSummary[]>(fetcher, []);
+
+  async function loadMore() {
+    setMoreLoading(true);
+    setMoreError(false);
+    try {
+      const response = await fetchDiscoverMovies({
+        genre: genre ?? undefined,
+        sort,
+        year: year ?? undefined,
+        minRating: minRating ?? undefined,
+        mediaType,
+        page: nextPage,
+      });
+      setExtra((current) => [...current, ...response.results]);
+      setTotalPages(response.total_pages ?? totalPages);
+      setNextPage((current) => current + 1);
+    } catch {
+      setMoreError(true);
+    } finally {
+      setMoreLoading(false);
+    }
+  }
+
+  if (loading) return <GridSkeleton count={12} />;
+  if (error) return <ResultsError message="Browse results are unavailable right now." onRetry={retry} />;
+  if (!data.length) {
+    return (
+      <EmptyState
+        icon="filter"
+        title="No titles match those filters."
+        body="Try a different genre, release year, or rating."
+      />
+    );
+  }
+
   return (
-    <section className="movie-section">
-      <div className="movie-section-heading"><h2 className="t-h2">{title}</h2></div>
-      <div className="media-grid">{movies.map((movie) => <MovieCard key={`${title}-${movie.tmdb_id}`} movie={movie} />)}</div>
-    </section>
+    <div className="movie-results">
+      <PosterGrid movies={[...data, ...extra]} savedIds={savedIds} savingIds={savingIds} onSave={onSave} />
+      {nextPage <= totalPages ? (
+        <div className="movie-results__more">
+          <button type="button" className="btn btn--ghost" onClick={() => void loadMore()} disabled={moreLoading}>
+            {moreLoading ? 'Loading…' : 'Load more'}
+          </button>
+          {moreError ? <span className="t-small t-mute">Couldn’t load more. Try again.</span> : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 export function MoviesPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q')?.trim() ?? '';
-  const [input, setInput] = useState(query);
+  const mediaType: MediaKind = params.get('type') === 'tv' ? 'tv' : 'movie';
+  const genreParam = params.get('genre');
+  const genre = genreParam && Number.isFinite(Number(genreParam)) ? Number(genreParam) : null;
+  const sort = params.get('sort') || DEFAULT_SORT;
+  const yearParam = params.get('year');
+  const year = yearParam && Number.isFinite(Number(yearParam)) ? Number(yearParam) : null;
+  const ratingParam = params.get('rating');
+  const minRating = ratingParam && Number.isFinite(Number(ratingParam)) ? Number(ratingParam) : null;
 
-  useEffect(() => setInput(query), [query]);
+  const { recents, addRecent, removeRecent, clearRecents } = useRecentSearches();
+  const toast = useToast();
 
-  const fetchFn = useCallback(() => {
-    if (query) return searchMovies(query).then((results) => ({ results, upcoming: [] as MovieSummary[], nowPlaying: [] as MovieSummary[] }));
-    return Promise.all([fetchTrendingMovies(), fetchUpcomingMovies(), fetchNowPlayingMovies()]).then(([trending, upcoming, nowPlaying]) => ({
-      results: trending,
-      upcoming,
-      nowPlaying,
-    }));
-  }, [query]);
+  const [genres, setGenres] = useState<GenreMap>({});
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
 
-  const { data, loading, degraded, error, retry } = useFetchWithRetry(fetchFn, { results: [] as MovieSummary[], upcoming: [] as MovieSummary[], nowPlaying: [] as MovieSummary[] });
-  const movies = useMemo(() => (query ? (Array.isArray(data) ? data : (data.results ?? [])) : (data.results ?? [])), [query, data]);
-  const upcoming = useMemo(() => (query ? [] : (data.upcoming ?? [])), [query, data]);
-  const nowPlaying = useMemo(() => (query ? [] : ((data as { nowPlaying?: MovieSummary[] }).nowPlaying ?? [])), [query, data]);
-  const heroMovie = useMemo(() => (query ? null : movies[0] ?? null), [query, movies]);
+  useEffect(() => {
+    let active = true;
+    fetchGenres(undefined, mediaType)
+      .then((map) => { if (active) setGenres(map); })
+      .catch(() => { /* genres are optional chrome */ });
+    return () => { active = false; };
+  }, [mediaType]);
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextQuery = input.trim();
-    setParams(nextQuery ? { q: nextQuery } : {});
-  }
+  useEffect(() => {
+    let active = true;
+    fetchMediaLibrary()
+      .then((items) => {
+        if (!active) return;
+        setSavedIds(new Set(
+          items
+            .filter((item) => item.provider === 'tmdb')
+            .map((item) => item.externalId),
+        ));
+      })
+      .catch(() => { /* library is optional chrome */ });
+    return () => { active = false; };
+  }, []);
+
+  const updateParams = useCallback((patch: Record<string, string | null>) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      for (const [key, value] of Object.entries(patch)) {
+        if (value === null || value === '') next.delete(key);
+        else next.set(key, value);
+      }
+      return next;
+    }, { replace: true });
+  }, [setParams]);
+
+  const handleSave = useCallback(async (movie: MovieSummary) => {
+    const key = String(movie.tmdb_id);
+    if (savedIds.has(key)) {
+      toast.push(`“${movie.title}” is already in your library`);
+      return;
+    }
+    setSavingIds((current) => new Set(current).add(key));
+    try {
+      await saveMovie(movie.tmdb_id, movie.media_type ?? mediaType);
+      setSavedIds((current) => new Set(current).add(key));
+      toast.push(`Saved “${movie.title}” to your library`);
+    } catch {
+      toast.push('Could not save that title. Try again.');
+    } finally {
+      setSavingIds((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, [mediaType, savedIds, toast]);
+
+  const trendingFetcher = useCallback(
+    () => fetchTrendingMovies(undefined, mediaType),
+    [mediaType],
+  );
+  const nowPlayingFetcher = useCallback(() => fetchNowPlayingMovies(), []);
+  const upcomingFetcher = useCallback(() => fetchUpcomingMovies(), []);
+  const topRatedFetcher = useCallback(
+    () => fetchTopRatedMovies(1, undefined, mediaType).then((response) => response.results),
+    [mediaType],
+  );
+
+  const { data: trending, loading: trendingLoading } = useFetchWithRetry<MovieSummary[]>(trendingFetcher, []);
+
+  const genreRows = useMemo(() => {
+    const entries = Object.entries(genres).map(([id, name]) => ({ id: Number(id), name }));
+    return GENRE_PICKS[mediaType]
+      .map((name) => entries.find((entry) => entry.name === name))
+      .filter((entry): entry is { id: number; name: string } => Boolean(entry))
+      .slice(0, 4);
+  }, [genres, mediaType]);
+
+  const browsing = !query && (
+    genre !== null || sort !== DEFAULT_SORT || year !== null || minRating !== null
+  );
+
+  const mediaLabel = mediaType === 'tv' ? 'TV' : 'movies';
 
   return (
     <section className="media-page movie-store">
-      <header className="media-page__heading movie-store__heading">
+      <header className="movie-store__intro">
         <p className="t-eyebrow">THE LATE-NIGHT SCREENING ROOM</p>
-        <h1 className="t-h1">Movie Store<br /><em>browse, preview, save.</em></h1>
-        <p className="t-body">Discover trending titles, watch trailers instantly, and build your personal watch library.</p>
+        <h1 className="t-h1">
+          Movie Store
+          <br />
+          <em>browse, preview, save.</em>
+        </h1>
+        <p className="t-body">
+          Trending screenings, instant trailers, and a watchlist that stays with you.
+        </p>
       </header>
 
-      <form className="movie-search" onSubmit={submitSearch} role="search">
-        <label className="sr-only" htmlFor="movie-search">Search movies</label>
-        <Icon name="search" size={18} />
-        <input
-          id="movie-search"
-          type="search"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Search movies, actors, or titles..."
-          maxLength={200}
-        />
-        {query ? <button type="button" className="btn btn--ghost btn--sm" onClick={() => setParams({})}>Clear</button> : null}
-        <button className="btn btn--primary btn--sm" type="submit">Search</button>
-      </form>
+      <MovieToolbar
+        query={query}
+        onCommitQuery={(value) => updateParams({ q: value || null, genre: null, year: null, rating: null })}
+        mediaType={mediaType}
+        onMediaType={(type) => updateParams({ type: type === 'movie' ? null : type, genre: null })}
+        genres={genres}
+        activeGenre={genre}
+        onGenre={(id) => updateParams({ genre: id === null ? null : String(id), q: null })}
+        sort={sort}
+        onSort={(value) => updateParams({ sort: value === DEFAULT_SORT ? null : value, q: null })}
+        filters={{ year, minRating }}
+        onFilters={(next) => updateParams({
+          year: next.year === null ? null : String(next.year),
+          rating: next.minRating === null ? null : String(next.minRating),
+          q: null,
+        })}
+        recents={recents}
+        onAddRecent={addRecent}
+        onRemoveRecent={removeRecent}
+        onClearRecents={clearRecents}
+      />
 
-      {degraded || error ? (
-        <div className="discovery-retry" role="status" style={{ marginBottom: '16px' }}>
-          <span>Couldn't reach TMDB right now. {movies.length ? 'Showing cached results.' : 'Try again in a moment.'}</span>
-          <button type="button" onClick={retry}>Retry</button>
-        </div>
-      ) : null}
-
-      {loading ? (
-        <div className="media-grid" role="status" aria-label="Loading movies">
-          {Array.from({ length: 8 }, (_, index) => <div className="media-skeleton" key={index}><div className="media-skeleton__art" /></div>)}
-        </div>
-      ) : movies.length ? (
-        <>
-          {!query ? <MovieStoreHero movie={heroMovie} /> : null}
-          <MovieRow title={query ? `Results for “${query}”` : 'Trending this week'} movies={query ? movies : movies.slice(1, 13)} empty="No titles found." />
-          {!query ? <MovieRow title="Now playing" movies={nowPlaying.slice(0, 6)} empty="Now playing titles are unavailable." /> : null}
-          {!query ? <MovieRow title="Coming soon" movies={upcoming.slice(0, 6)} empty="Upcoming titles are unavailable." /> : null}
-        </>
+      {query ? (
+        <section className="movie-results" aria-labelledby="movie-results-heading">
+          <div className="movie-row__head">
+            <h2 className="t-h2" id="movie-results-heading">Results for “{query}”</h2>
+            <button type="button" className="movie-row__seeall" onClick={() => updateParams({ q: null })}>
+              Clear search
+            </button>
+          </div>
+          <SearchResults
+            query={query}
+            mediaType={mediaType}
+            savedIds={savedIds}
+            savingIds={savingIds}
+            onSave={handleSave}
+          />
+        </section>
+      ) : browsing ? (
+        <section className="movie-results" aria-labelledby="movie-results-heading">
+          <div className="movie-row__head">
+            <h2 className="t-h2" id="movie-results-heading">Browse {mediaLabel}</h2>
+            <button
+              type="button"
+              className="movie-row__seeall"
+              onClick={() => updateParams({ genre: null, sort: null, year: null, rating: null })}
+            >
+              Reset filters
+            </button>
+          </div>
+          <BrowseResults
+            key={`${mediaType}-${genre ?? 'all'}-${sort}-${year ?? 'any'}-${minRating ?? 'any'}`}
+            mediaType={mediaType}
+            genre={genre}
+            sort={sort}
+            year={year}
+            minRating={minRating}
+            savedIds={savedIds}
+            savingIds={savingIds}
+            onSave={handleSave}
+          />
+        </section>
       ) : (
-        <EmptyState
-          icon="search"
-          title={degraded ? "Couldn't reach TMDB." : "No movies found."}
-          body={degraded ? "Check your connection or TMDB API key, then retry." : "Try another title or clear your search to see what's trending."}
-        />
+        <>
+          {trendingLoading ? (
+            <div className="hero-carousel hero-carousel--skeleton" aria-hidden="true">
+              <div className="hero-carousel__scrim" />
+              <div className="hero-carousel__content">
+                <span className="skeleton skeleton--line" style={{ width: 160, height: 12 }} />
+                <span className="skeleton skeleton--line" style={{ width: '58%', height: 44 }} />
+                <span className="skeleton skeleton--line" style={{ width: '42%', height: 12 }} />
+              </div>
+            </div>
+          ) : trending.length ? (
+            <HeroCarousel
+              movies={trending.slice(0, 5)}
+              genreMap={genres}
+              savedIds={savedIds}
+              onSave={handleSave}
+            />
+          ) : null}
+
+          {mediaType === 'movie' ? (
+            <>
+              <MovieRow
+                title="Now playing"
+                fetcher={nowPlayingFetcher}
+                savedIds={savedIds}
+                onSave={handleSave}
+                emptyText="Nothing is playing in theatres right now."
+              />
+              <MovieRow
+                title="Coming soon"
+                fetcher={upcomingFetcher}
+                savedIds={savedIds}
+                onSave={handleSave}
+                emptyText="Upcoming releases are unavailable."
+                variant="upcoming"
+              />
+            </>
+          ) : null}
+
+          <MovieRow
+            title={mediaType === 'tv' ? 'Top rated series' : 'Top rated films'}
+            fetcher={topRatedFetcher}
+            savedIds={savedIds}
+            onSave={handleSave}
+            emptyText="Top rated titles are unavailable."
+          />
+
+          {genreRows.map((row) => (
+            <GenreMovieRow
+              key={`${mediaType}-${row.id}`}
+              genreId={row.id}
+              genreName={row.name}
+              mediaType={mediaType}
+              savedIds={savedIds}
+              onSave={handleSave}
+            />
+          ))}
+        </>
       )}
     </section>
   );
@@ -195,23 +448,33 @@ function getYouTubeEmbedUrl(url: string): string | null {
   return null;
 }
 
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+}
+
 export function MovieDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [movie, setMovie] = useState<MovieDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [mediaLibraryId, setMediaLibraryId] = useState<string | null>(null);
-  const [showInlineTrailer, setShowInlineTrailer] = useState(false);
+  const [showInlineTrailer, setShowInlineTrailer] = useState(searchParams.get('trailer') === '1');
   const { playExternalMedia } = useWorkspacePlayer();
+  const toast = useToast();
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setShowInlineTrailer(false);
+    setShowInlineTrailer(searchParams.get('trailer') === '1');
     void fetchMovieDetails(id).then((res) => {
       if (active) setMovie(res);
     }).catch((loadError: unknown) => {
@@ -221,23 +484,48 @@ export function MovieDetailPage() {
     });
     void fetchMediaLibrary().then((items) => {
       if (!active) return;
+      setSavedIds(new Set(
+        items
+          .filter((item) => item.provider === 'tmdb')
+          .map((item) => item.externalId),
+      ));
       const savedMovie = items.find((item) => item.provider === 'tmdb' && item.externalId === id);
-      if (savedMovie?.id) {
-        setMediaLibraryId(savedMovie.id);
-        setSaved(true);
-      }
+      if (savedMovie?.id) setMediaLibraryId(savedMovie.id);
     }).catch((loadError: unknown) => console.warn('Could not check saved movie status:', loadError));
     return () => { active = false; };
-  }, [id]);
+  }, [id, searchParams]);
+
+  const saved = savedIds.has(id);
+
+  const similarFetcher = useCallback(
+    () => fetchSimilarMovies(id),
+    [id],
+  );
+
+  const handleSaveMovie = useCallback(async (item: MovieSummary) => {
+    const key = String(item.tmdb_id);
+    if (savedIds.has(key)) {
+      toast.push(`“${item.title}” is already in your library`);
+      return;
+    }
+    try {
+      await saveMovie(item.tmdb_id, item.media_type ?? 'movie');
+      setSavedIds((current) => new Set(current).add(key));
+      toast.push(`Saved “${item.title}” to your library`);
+    } catch {
+      toast.push('Could not save that title. Try again.');
+    }
+  }, [savedIds, toast]);
 
   async function keepMovie() {
-    if (!movie) return;
+    if (!movie || saved) return;
     setSaving(true);
     setError('');
     try {
-      const libraryId = await saveMovie(movie.tmdb_id);
+      const libraryId = await saveMovie(movie.tmdb_id, 'movie');
       setMediaLibraryId(libraryId);
-      setSaved(true);
+      setSavedIds((current) => new Set(current).add(String(movie.tmdb_id)));
+      toast.push(`Saved “${movie.title}” to your library`);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save this movie.');
     } finally {
@@ -260,17 +548,37 @@ export function MovieDetailPage() {
     });
   }
 
-  if (loading) return <section className="media-page movie-detail-page"><div className="music-loading" role="status">Opening the screening room…</div></section>;
-  if (error && !movie) return <section className="media-page movie-detail-page"><div className="music-error" role="alert">{error}</div><button className="btn btn--ghost" onClick={() => navigate('/movies')}>Back to movies</button></section>;
+  if (loading) {
+    return (
+      <section className="media-page movie-detail-page">
+        <div className="movie-detail-loading" role="status">Opening the screening room…</div>
+      </section>
+    );
+  }
+  if (error && !movie) {
+    return (
+      <section className="media-page movie-detail-page">
+        <div className="music-error" role="alert">{error}</div>
+        <button type="button" className="btn btn--ghost" onClick={() => navigate('/movies')}>Back to movies</button>
+      </section>
+    );
+  }
   if (!movie) return null;
 
   const embedUrl = movie.trailer_url ? getYouTubeEmbedUrl(movie.trailer_url) : null;
+  const directors = movie.crew?.filter((person) => person.job === 'Director') ?? [];
+  const writers = movie.crew?.filter((person) => person.job === 'Writer' || person.job === 'Screenplay') ?? [];
 
   return (
     <section className="media-page movie-detail-page">
       <div className="movie-detail-hero">
         {movie.backdrop_url || movie.poster_url ? (
-          <SmartImage className="movie-detail-hero__bg" src={movie.backdrop_url ?? movie.poster_url ?? ''} alt="" loading="eager" />
+          <SmartImage
+            className="movie-detail-hero__bg"
+            src={tmdbSized(movie.backdrop_url ?? movie.poster_url, 1280) ?? ''}
+            alt=""
+            loading="eager"
+          />
         ) : null}
         <div className="movie-detail-hero__shade" />
         <div className="movie-detail-hero__content">
@@ -304,11 +612,20 @@ export function MovieDetailPage() {
 
       <div className="movie-detail__layout movie-detail__layout--store">
         <div className="movie-detail__poster-col">
-          {movie.poster_url ? <SmartImage className="movie-detail__poster" src={movie.poster_url} alt={`Poster for ${movie.title}`} /> : null}
+          {movie.poster_url ? (
+            <SmartImage
+              className="movie-detail__poster"
+              src={tmdbSized(movie.poster_url, 500) ?? movie.poster_url}
+              alt={`Poster for ${movie.title}`}
+            />
+          ) : null}
           <div className="movie-detail__facts">
             <div><span className="t-small t-mute">Release</span><strong>{movie.year ?? '—'}</strong></div>
             <div><span className="t-small t-mute">Rating</span><strong>{movie.rating !== null ? `★ ${movie.rating.toFixed(1)}` : '—'}</strong></div>
             <div><span className="t-small t-mute">Runtime</span><strong>{movie.runtime ? `${movie.runtime} min` : '—'}</strong></div>
+            {movie.vote_count ? (
+              <div><span className="t-small t-mute">Votes</span><strong>{movie.vote_count.toLocaleString()}</strong></div>
+            ) : null}
           </div>
         </div>
 
@@ -317,6 +634,26 @@ export function MovieDetailPage() {
             <h2 className="t-h2">Overview</h2>
             <p className="t-body">{movie.overview || 'No overview is available yet.'}</p>
           </section>
+
+          {directors.length || writers.length ? (
+            <section className="movie-detail__section">
+              <h2 className="t-h2">Credits</h2>
+              <div className="movie-credits">
+                {directors.length ? (
+                  <p className="movie-credits__line">
+                    <span className="t-small t-mute">Directed by</span>{' '}
+                    {directors.map((person) => person.name).join(', ')}
+                  </p>
+                ) : null}
+                {writers.length ? (
+                  <p className="movie-credits__line">
+                    <span className="t-small t-mute">Written by</span>{' '}
+                    {writers.map((person) => person.name).join(', ')}
+                  </p>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
 
           {showInlineTrailer && embedUrl ? (
             <section className="movie-detail__section movie-trailer-block" aria-label="Trailer">
@@ -339,12 +676,17 @@ export function MovieDetailPage() {
             </section>
           ) : null}
 
-          {movie.cast.length ? (
+          {movie.cast?.length ? (
             <section className="movie-detail__section movie-cast">
               <h2 className="t-h2">Cast</h2>
               <div className="movie-cast-grid">
                 {movie.cast.slice(0, 8).map((person) => (
                   <div className="movie-cast-card" key={`${person.id}-${person.name}`}>
+                    <span className="movie-cast-card__avatar" aria-hidden="true">
+                      {person.profile_url
+                        ? <SmartImage src={tmdbSized(person.profile_url, 185) ?? person.profile_url} alt="" loading="lazy" />
+                        : initials(person.name)}
+                    </span>
                     <strong>{person.name}</strong>
                     <span>{person.character || 'Cast'}</span>
                   </div>
@@ -365,6 +707,14 @@ export function MovieDetailPage() {
           </section>
         </div>
       </div>
+
+      <MovieRow
+        title="More like this"
+        fetcher={similarFetcher}
+        savedIds={savedIds}
+        onSave={handleSaveMovie}
+        emptyText="No similar titles found."
+      />
     </section>
   );
 }

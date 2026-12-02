@@ -19,13 +19,29 @@ export type MovieCast = {
   profile_url?: string | null;
 };
 
+export type MovieCrew = {
+  id: number;
+  name: string;
+  job: string;
+  profile_url?: string | null;
+};
+
+export type MovieGenre = {
+  id: number;
+  name: string;
+};
+
 export type MovieDetails = MovieSummary & {
   backdrop_url: string | null;
   runtime: number | null;
   genres: string[];
+  genre_details?: MovieGenre[];
   cast: MovieCast[];
+  crew?: MovieCrew[];
   trailer_url: string | null;
 };
+
+export type MediaKind = 'movie' | 'tv';
 
 export type MovieListResponse = {
   results: MovieSummary[];
@@ -168,15 +184,23 @@ async function fetchList(path: string, signal?: AbortSignal): Promise<MovieListR
   return request<MovieListResponse>(path, signal ? { signal } : undefined);
 }
 
-export async function searchMovies(query: string, signal?: AbortSignal): Promise<MovieSummary[]> {
+export async function searchMovies(
+  query: string,
+  signal?: AbortSignal,
+  mediaType: MediaKind = 'movie',
+): Promise<MovieSummary[]> {
   const params = new URLSearchParams({ q: query });
+  if (mediaType === 'tv') params.set('type', 'tv');
   const response = await fetchList(`/api/movies/search?${params}`, signal);
   return response.results;
 }
 
-export async function fetchTrendingMovies(signal?: AbortSignal): Promise<MovieSummary[]> {
-  return trendingCache.run('trending', async () => {
-    const response = await fetchList('/api/movies/trending', signal);
+export async function fetchTrendingMovies(
+  signal?: AbortSignal,
+  mediaType: MediaKind = 'movie',
+): Promise<MovieSummary[]> {
+  return trendingCache.run(`trending:${mediaType}`, async () => {
+    const response = await fetchList(`/api/movies/trending${mediaType === 'tv' ? '?type=tv' : ''}`, signal);
     return response.results;
   });
 }
@@ -201,6 +225,7 @@ export type DiscoverParams = {
   sort?: string;
   page?: number;
   minRating?: number;
+  mediaType?: MediaKind;
 };
 
 export async function fetchDiscoverMovies(
@@ -213,27 +238,43 @@ export async function fetchDiscoverMovies(
   if (params.sort) search.set('sort', params.sort);
   if (params.page && params.page > 1) search.set('page', String(params.page));
   if (params.minRating !== undefined) search.set('min_rating', String(params.minRating));
+  if (params.mediaType === 'tv') search.set('type', 'tv');
   const query = search.toString();
   return fetchList(`/api/movies/discover${query ? `?${query}` : ''}`, signal);
 }
 
-export async function fetchTopRatedMovies(page = 1, signal?: AbortSignal): Promise<MovieListResponse> {
-  const key = `top-rated:${page}`;
+export async function fetchTopRatedMovies(
+  page = 1,
+  signal?: AbortSignal,
+  mediaType: MediaKind = 'movie',
+): Promise<MovieListResponse> {
+  const key = `top-rated:${mediaType}:${page}`;
   const results = await topRatedCache.run(key, async () => {
-    const response = await fetchList(`/api/movies/top-rated?page=${page}`, signal);
+    const params = new URLSearchParams({ page: String(page) });
+    if (mediaType === 'tv') params.set('type', 'tv');
+    const response = await fetchList(`/api/movies/top-rated?${params}`, signal);
     return response.results;
   });
   return { results };
 }
 
-export async function fetchSimilarMovies(id: string, signal?: AbortSignal): Promise<MovieSummary[]> {
-  const response = await fetchList(`/api/movies/${encodeURIComponent(id)}/similar`, signal);
+export async function fetchSimilarMovies(
+  id: string,
+  signal?: AbortSignal,
+  mediaType: MediaKind = 'movie',
+): Promise<MovieSummary[]> {
+  const suffix = mediaType === 'tv' ? '?type=tv' : '';
+  const response = await fetchList(`/api/movies/${encodeURIComponent(id)}/similar${suffix}`, signal);
   return response.results;
 }
 
-export async function fetchGenres(signal?: AbortSignal): Promise<GenreMap> {
-  return genreCache.run('genres', async () => {
-    const response = await request<{ genres: GenreMap }>('/api/movies/genres', signal ? { signal } : undefined);
+export async function fetchGenres(
+  signal?: AbortSignal,
+  mediaType: MediaKind = 'movie',
+): Promise<GenreMap> {
+  return genreCache.run(`genres:${mediaType}`, async () => {
+    const suffix = mediaType === 'tv' ? '?type=tv' : '';
+    const response = await request<{ genres: GenreMap }>(`/api/movies/genres${suffix}`, signal ? { signal } : undefined);
     return response.genres ?? {};
   });
 }
@@ -242,10 +283,10 @@ export async function fetchMovieDetails(id: string): Promise<MovieDetails> {
   return loadMovieDetails(id);
 }
 
-export async function saveMovie(tmdbId: number): Promise<string> {
+export async function saveMovie(tmdbId: number, mediaType: MediaKind = 'movie'): Promise<string> {
   const result = await request<{ item: { id: string } }>('/api/movies/save', {
     method: 'POST',
-    body: JSON.stringify({ tmdb_id: tmdbId, media_type: 'movie' }),
+    body: JSON.stringify({ tmdb_id: tmdbId, media_type: mediaType }),
   });
   return result.item.id;
 }
