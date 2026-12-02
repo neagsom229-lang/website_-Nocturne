@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../auth/AuthContext';
+import { apiUrl, apiCredentials } from '../lib/apiBase';
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
@@ -23,11 +24,11 @@ export function VerifyEmail() {
 
         if (accessToken) {
           // Fallback case: Supabase default template redirect with access_token in hash
-          const res = await fetch('/api/auth/callback', {
+          const res = await fetch(apiUrl('/api/auth/callback'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }),
-            credentials: 'same-origin',
+            credentials: apiCredentials(),
           });
           if (!res.ok) {
             const data = await res.json().catch(() => ({}));
@@ -43,11 +44,11 @@ export function VerifyEmail() {
           return;
         }
 
-        const res = await fetch('/api/auth/verify-email', {
+        const res = await fetch(apiUrl('/api/auth/verify-email'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token_hash: tokenHash, type }),
-          credentials: 'same-origin',
+          credentials: apiCredentials(),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {

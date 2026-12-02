@@ -1,9 +1,10 @@
 import type { Playlist, PlaylistItem } from '../types';
+import { apiUrl } from './apiBase';
 
 export type PlaylistPatch = Partial<Pick<Playlist, 'name' | 'description' | 'isPublic' | 'coverUrl'>>;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

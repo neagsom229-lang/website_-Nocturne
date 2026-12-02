@@ -8,6 +8,7 @@ import { CommentThread } from '../components/CommentThread';
 import { useWorkspacePlayer } from '../components/WorkspaceShell';
 import { fetchMediaLibrary, saveMedia } from '../lib/mediaApi';
 import type { DiscoveryMedia } from '../types';
+import { apiUrl } from '../lib/apiBase';
 
 export function VideoPodcastDetail() {
   const { id = '' } = useParams();
@@ -23,7 +24,7 @@ export function VideoPodcastDetail() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch(`/api/search/unified?q=${encodeURIComponent(id)}&type=video_podcast`)
+    fetch(apiUrl(`/api/search/unified?q=${encodeURIComponent(id)}&type=video_podcast`))
       .then((res) => res.json())
       .then((data: { results?: DiscoveryMedia[] }) => {
         if (!active) return;

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { useAuth } from '../auth/AuthContext';
+import { apiUrl } from '../lib/apiBase';
 
 export function SignIn() {
   const { signInWithEmail, signInWithGoogle, signInWithFacebook, resendVerificationEmail } = useAuth();
@@ -42,7 +43,7 @@ export function SignIn() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/magic-link', {
+      const res = await fetch(apiUrl('/api/auth/magic-link'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),

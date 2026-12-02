@@ -1,5 +1,6 @@
 import type { DiscoveryMedia } from '../types';
 import { saveMovie } from './moviesApi';
+import { apiUrl } from './apiBase';
 
 export type MediaType = 'video' | 'podcast' | 'audio' | 'video_podcast';
 export type MediaProvider = 'youtube' | 'itunes' | 'tmdb' | 'omdb' | 'deezer' | 'audius' | 'librivox';
@@ -33,7 +34,7 @@ type VideoPodcastSearchResult = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

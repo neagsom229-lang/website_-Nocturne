@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { apiUrl, apiCredentials } from '../lib/apiBase';
 
 export function AuthCallback() {
   const [searchParams] = useSearchParams();
@@ -25,18 +26,18 @@ export function AuthCallback() {
 
         // Post tokens to backend
 
-        const res = await fetch('/api/auth/callback', {
+        const res = await fetch(apiUrl('/api/auth/callback'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }),
-          credentials: 'same-origin',
+          credentials: apiCredentials(),
         });
 
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || `Callback failed: ${res.status}`);
 
         // Verify cookie is set
-        const meRes = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        const meRes = await fetch(apiUrl('/api/auth/me'), { credentials: apiCredentials() });
         if (!meRes.ok) throw new Error('Session not established');
 
         // Clean the fragment out of the URL bar

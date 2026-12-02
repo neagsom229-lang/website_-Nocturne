@@ -1,3 +1,4 @@
+import { apiUrl } from './apiBase';
 export type MovieSummary = {
   title: string;
   year: string | null;
@@ -105,7 +106,7 @@ function createRequestCache<T>(ttlMs = DEFAULT_TTL_MS) {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

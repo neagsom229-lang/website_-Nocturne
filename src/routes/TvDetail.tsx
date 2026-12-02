@@ -8,6 +8,7 @@ import { CommentThread } from '../components/CommentThread';
 import { TrailerModal } from '../components/movies/TrailerModal';
 import { fetchMediaLibrary, saveMedia } from '../lib/mediaApi';
 import type { MovieVideo } from '../lib/moviesApi';
+import { apiUrl } from '../lib/apiBase';
 
 export function TvDetail() {
   const { id = '' } = useParams();
@@ -25,7 +26,7 @@ export function TvDetail() {
     let active = true;
     setLoading(true);
     setError('');
-    fetch(`/api/movies/tv/${encodeURIComponent(id)}`)
+    fetch(apiUrl(`/api/movies/tv/${encodeURIComponent(id)}`))
       .then((res) => {
         if (!res.ok) {
           if (res.status === 404) throw new Error('TV show not found');

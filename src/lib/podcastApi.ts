@@ -1,4 +1,5 @@
 import type { Episode, Show } from '../data/types';
+import { apiUrl } from './apiBase';
 
 export type PodcastEpisode = Episode & {
   audioUrl: string;
@@ -18,7 +19,7 @@ export type PodcastPlayerState = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

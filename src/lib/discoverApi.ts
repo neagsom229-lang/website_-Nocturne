@@ -1,10 +1,11 @@
 import type { DiscoveryMedia, PublicPlaylistCard } from '../types';
+import { apiUrl, apiCredentials } from './apiBase';
 
 async function request<T>(path: string, retries = 3, delayMs = 500): Promise<T> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const response = await fetch(path, { credentials: 'same-origin' });
+      const response = await fetch(apiUrl(path), { credentials: apiCredentials() });
       const payload: unknown = await response.json().catch(() => ({}));
       if (!response.ok) {
         const message = typeof payload === 'object' && payload !== null

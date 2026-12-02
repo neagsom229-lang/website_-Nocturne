@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../Icon';
 import { SmartImage } from '../SmartImage';
 import type { ExternalMedia } from '../../lib/workspaceHooks';
+import { apiUrl } from '../../lib/apiBase';
 
 export type RecommendationItem = {
   id: string;
@@ -26,7 +27,7 @@ export function IdleRecommendations({ isIdle, onPlay }: { isIdle: boolean; onPla
     }
     const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch('/api/discover/trending');
+        const res = await fetch(apiUrl('/api/discover/trending'));
         const data = await res.json();
         const trending = data.trending || data;
         const list = [...(trending.music || []), ...(trending.podcasts || [])].slice(0, 3);

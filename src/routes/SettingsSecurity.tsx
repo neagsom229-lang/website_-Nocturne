@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { apiUrl, apiCredentials } from '../lib/apiBase';
 
 type SessionItem = {
   id: string | number;
@@ -49,8 +50,8 @@ export function SettingsSecurity() {
   async function loadSecurityData() {
     try {
       const [sessRes, actRes] = await Promise.all([
-        fetch('/api/auth/sessions', { credentials: 'same-origin' }),
-        fetch('/api/auth/activity', { credentials: 'same-origin' })
+        fetch(apiUrl('/api/auth/sessions'), { credentials: apiCredentials() }),
+        fetch(apiUrl('/api/auth/activity'), { credentials: apiCredentials() })
       ]);
       if (sessRes.ok) {
         const data = await sessRes.json();
@@ -72,11 +73,11 @@ export function SettingsSecurity() {
     setChangingPassword(true);
     setPasswordMessage({ type: '', text: '' });
     try {
-      const res = await fetch('/api/auth/change-password', {
+      const res = await fetch(apiUrl('/api/auth/change-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword, newPassword }),
-        credentials: 'same-origin',
+        credentials: apiCredentials(),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to change password');
@@ -96,11 +97,11 @@ export function SettingsSecurity() {
     setChangingEmail(true);
     setEmailMessage({ type: '', text: '' });
     try {
-      const res = await fetch('/api/auth/change-email', {
+      const res = await fetch(apiUrl('/api/auth/change-email'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ newEmail }),
-        credentials: 'same-origin',
+        credentials: apiCredentials(),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Failed to request email change');
@@ -115,9 +116,9 @@ export function SettingsSecurity() {
 
   async function handleRevokeOthers() {
     try {
-      const res = await fetch('/api/auth/sessions/revoke-others', {
+      const res = await fetch(apiUrl('/api/auth/sessions/revoke-others'), {
         method: 'POST',
-        credentials: 'same-origin',
+        credentials: apiCredentials(),
       });
       if (res.ok) {
         loadSecurityData();
@@ -131,9 +132,9 @@ export function SettingsSecurity() {
     if (deleteConfirmText !== 'DELETE') return;
     setDeleting(true);
     try {
-      const res = await fetch('/api/users/me', {
+      const res = await fetch(apiUrl('/api/users/me'), {
         method: 'DELETE',
-        credentials: 'same-origin',
+        credentials: apiCredentials(),
       });
       if (res.ok) {
         await signOut();

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { apiUrl, apiCredentials } from '../lib/apiBase';
 
 export type AuthUser = {
   id: string;
@@ -39,9 +40,9 @@ class AuthError extends Error {
 }
 
 async function authRequest<T>(path: string, body?: object): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     method: body ? 'POST' : 'GET',
-    credentials: 'same-origin',
+    credentials: apiCredentials(),
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -93,9 +94,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         if (!active) return;
         try {
-          const response = await fetch('/api/auth/me', {
+          const response = await fetch(apiUrl('/api/auth/me'), {
             signal: controller.signal,
-            credentials: 'same-origin',
+            credentials: apiCredentials(),
           });
           if (response.status === 204 || response.status === 401 || response.status === 403) {
             finish(null);

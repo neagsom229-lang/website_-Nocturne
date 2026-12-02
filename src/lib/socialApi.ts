@@ -1,4 +1,5 @@
 import type { DiscoveryMedia } from '../types';
+import { apiUrl } from './apiBase';
 
 export type UserProfile = {
   id: string;
@@ -54,7 +55,7 @@ export type FollowingActivity = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

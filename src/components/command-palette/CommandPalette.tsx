@@ -11,6 +11,7 @@ import { RecentSearches } from './RecentSearches';
 import { CommandPaletteRow } from './CommandPaletteRow';
 import { useFocusTrap } from '../../lib/useFocusTrap';
 import '../../styles/command-palette.css';
+import { apiUrl } from '../../lib/apiBase';
 
 export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
       else if (value === 'playlists') navigate('/playlists');
       else if (value === 'random') {
         try {
-          const res = await fetch('/api/music/random-audius');
+          const res = await fetch(apiUrl('/api/music/random-audius'));
           const data = await res.json();
           const track = data?.track || data;
           if (track?.stream_url || track?.streamUrl) {

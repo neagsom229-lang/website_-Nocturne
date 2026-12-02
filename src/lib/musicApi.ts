@@ -1,4 +1,5 @@
 import type { Mix, Track } from '../data/types';
+import { apiUrl } from './apiBase';
 
 export type NowPlaying = {
   mix: Pick<Mix, 'id' | 'title' | 'note' | 'cover'>;
@@ -24,7 +25,7 @@ export type AudiusTrack = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),

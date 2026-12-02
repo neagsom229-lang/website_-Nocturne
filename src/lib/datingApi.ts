@@ -1,4 +1,5 @@
 import type { Message, Profile } from '../data/types';
+import { apiUrl } from './apiBase';
 
 export type DatingMatch = Profile & {
   matchedAt: string;
@@ -21,7 +22,7 @@ export type PersonalDatingProfile = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
