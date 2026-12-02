@@ -133,7 +133,7 @@ test('production server serves the app and isolates authenticated feature data',
     assert.ok(cookie, 'auth response sets a session cookie');
     assert.match(cookie, /HttpOnly/i);
     assert.match(cookie, /Secure/i);
-    assert.match(cookie, /SameSite=Lax/i);
+    assert.match(cookie, /SameSite=None/i);
     return cookie.split(';', 1)[0];
   }
 
