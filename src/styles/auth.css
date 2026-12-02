@@ -214,3 +214,14 @@
 .settings-security__modal-input { margin-bottom: 16px; }
 .settings-security__modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .settings-security__modal-delete { background: var(--tp-danger); color: var(--tp-danger-ink, #fff); }
+
+/* Auth form helpers */
+.auth-form__hint { margin-bottom: 16px; }
+.auth-form__success { color: var(--tp-ok); margin: 8px 0 16px; }
+.auth-form__actions { display: grid; gap: 10px; }
+.auth-form__actions-row { display: flex; gap: 8px; margin-top: 10px; }
+.auth-form__label-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.auth-form__magic { flex: 1; font-size: 13px; }
+.auth-link { color: var(--tp-acc); text-decoration: none; }
+.auth-link-btn { background: none; border: none; color: var(--tp-acc); cursor: pointer; padding: 0; font: inherit; }
+.auth-footer--spaced { margin-top: 20px; text-align: center; }

@@ -99,28 +99,27 @@ export function SignIn() {
         <section className="auth-card" aria-labelledby="verify-prompt-title">
           <span className="auth-card__lamp" aria-hidden="true">✦</span>
           <h1 id="verify-prompt-title" className="t-h1">Verify your email</h1>
-          <p className="t-small t-mute" style={{ marginBottom: '16px' }}>
+          <p className="t-small t-mute auth-form__hint">
             Your account exists, but your email hasn't been verified yet. Check your inbox or resend the verification link.
           </p>
           {resendSuccess ? (
-            <p className="t-small" style={{ color: 'var(--tp-ok)', marginBottom: '16px' }}>Verification email resent successfully!</p>
+            <p className="t-small auth-form__success" role="status" aria-live="polite">Verification email resent successfully!</p>
           ) : null}
-          <div style={{ display: 'grid', gap: '10px' }}>
+          <div className="auth-form__actions">
             <button
               type="button"
               className="btn btn--primary auth-form__submit"
               onClick={() => void handleResendVerification()}
               disabled={resending}
             >
-              {resending ? 'Sending…' : 'Resend verification email'}
+              {resending ? 'Sending...' : 'Resend verification email'}
             </button>
             <button
               type="button"
-              className="btn"
-              style={{ background: 'none', border: 'none', color: 'var(--tp-acc)', cursor: 'pointer' }}
+              className="btn auth-link-btn"
               onClick={() => setError(null)}
             >
-              ← ← Back to sign in
+              ← Back to sign in
             </button>
           </div>
         </section>
@@ -138,7 +137,7 @@ export function SignIn() {
         <p className="t-small t-mute">Step into your room. The night is long.</p>
 
         {error && <p className="auth-form__error" role="alert">{error.message}</p>}
-        {magicSent && <p className="t-small" role="status" style={{ color: 'var(--tp-ok)', margin: '8px 0' }}>Magic link sent! Check your email.</p>}
+        {magicSent && <p className="t-small auth-form__success" role="status" aria-live="polite">Magic link sent! Check your email.</p>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-field">
@@ -151,13 +150,13 @@ export function SignIn() {
               className="input auth-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="••••••••"
             />
           </div>
           <div className="auth-field">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="auth-form__label-row">
               <label className="auth-label" htmlFor="password">Password</label>
-              <Link to="/auth/forgot-password" className="t-small" style={{ color: 'var(--tp-acc)', textDecoration: 'none' }}>Forgot?</Link>
+              <Link to="/auth/forgot-password" className="t-small auth-link">Forgot?</Link>
             </div>
             <input
               id="password"
@@ -171,14 +170,13 @@ export function SignIn() {
             />
           </div>
           <button type="submit" className="btn btn--primary auth-form__submit" disabled={submitting}>
-            {submitting ? 'Stepping inside…' : 'Sign in'}
+            {submitting ? 'Stepping inside...' : 'Sign in'}
             <Icon name="arrow-right" size={16} />
           </button>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+          <div className="auth-form__actions-row">
             <button
               type="button"
-              className="btn btn--secondary"
-              style={{ flex: 1, fontSize: '13px' }}
+              className="btn btn--secondary auth-form__magic"
               onClick={() => void handleMagicLink()}
               disabled={submitting}
             >
@@ -198,9 +196,9 @@ export function SignIn() {
           </button>
         </div>
 
-        <div className="auth-footer" style={{ marginTop: '20px', textAlign: 'center' }}>
+        <div className="auth-footer auth-footer--spaced">
           <p className="t-small t-mute">
-            Don't have a room yet? <Link to="/auth/register" style={{ color: 'var(--tp-acc)', textDecoration: 'none' }}>Create one</Link>
+            Don't have a room yet? <Link to="/auth/register" className="auth-link">Create one</Link>
           </p>
         </div>
       </section>
