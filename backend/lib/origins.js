@@ -7,9 +7,11 @@ export function getAllowedOrigins() {
     .filter(Boolean);
 
   const appUrl = process.env.APP_URL;
+  const amplifyAppUrl = process.env.AMPLIFY_APP_URL;
 
   const originsSet = new Set([...envOrigins]);
   if (appUrl) originsSet.add(appUrl);
+  if (amplifyAppUrl) originsSet.add(amplifyAppUrl);
 
   if (!isProd) {
     originsSet.add('http://localhost:5173');
