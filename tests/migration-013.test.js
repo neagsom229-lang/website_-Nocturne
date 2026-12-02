@@ -40,7 +40,7 @@ test('migration 013 correctly alters search_cache primary key to (query, type, s
     `);
 
     // Read and run migration 013
-    const migration013 = await readFile(new URL('../migrations/013_search_events.sql', import.meta.url), 'utf8');
+    const migration013 = await readFile(new URL('../db/migrations/013_search_events.sql', import.meta.url), 'utf8');
     await client.query(migration013);
 
     // Verify search_cache primary key is now (query, type, sort)

@@ -71,7 +71,7 @@ test('Migration 017 backfills email_verified for legacy users with password hash
     { id: 'u3', email: 'oauth@example.com', password_hash: null, email_verified: false, legacy_auth: false, deleted_at: null },
   ]);
 
-  const migration017 = await readFile(new URL('../migrations/017_backfill_email_verified.sql', import.meta.url), 'utf8');
+  const migration017 = await readFile(new URL('../db/migrations/017_backfill_email_verified.sql', import.meta.url), 'utf8');
   await db.prepare(migration017).run();
 
   assert.equal(db.users[0].email_verified, true, 'Legacy user with password should have email_verified backfilled to true');

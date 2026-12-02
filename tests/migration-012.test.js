@@ -7,7 +7,7 @@ import test from 'node:test';
 import { getSslConfig } from '../backend/dbConfig.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
-const migration = await readFile(new URL('../migrations/012_social.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../db/migrations/012_social.sql', import.meta.url), 'utf8');
 const { Pool } = pg;
 
 test('migration 012 handles a clean users table without deleted_at and is repeatable', {

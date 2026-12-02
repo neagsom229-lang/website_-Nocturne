@@ -40,7 +40,7 @@ test('migration 014 allows all whitelisted types in search_cache check constrain
     `);
 
     // Read and run migration 014
-    const migration014 = await readFile(new URL('../migrations/014_search_cache_allow_all.sql', import.meta.url), 'utf8');
+    const migration014 = await readFile(new URL('../db/migrations/014_search_cache_allow_all.sql', import.meta.url), 'utf8');
     await client.query(migration014);
 
     const whitelistedTypes = ['video', 'podcast', 'audio', 'movie', 'music', 'video_podcast', 'all', 'suggest'];
