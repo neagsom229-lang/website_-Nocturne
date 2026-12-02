@@ -4,6 +4,32 @@ BEDROOM POP (Nocturne) is a full-stack, music-centered social listening applicat
 
 ---
 
+## 🎬 Movie Store
+
+The `/movies` route is a streaming-platform-style storefront ("The Late-Night Screening Room") backed by TMDB data:
+
+- **Storefront home** (`/movies`): auto-rotating hero carousel (paused on hover/focus/tab, honours `prefers-reduced-motion`), horizontally scroll-snapped rows (Now playing, Coming soon, Top rated films/series, genre rails), Movies/TV segmented toggle, full-text search with debounced suggestions and recent searches, browse filters (genre/sort/year/min rating), skeletons, and error/retry states.
+- **Detail pages**: `/movies/:id` (film) and `/tv/:id` (series) render backdrop hero with optional `?trailer=1` autoplay, runtime/genres/cast/crew credits, "More like this" row, save-to-library with toast feedback, and comment threads (comments require a saved library item).
+
+### Movie API (`/api/movies`)
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `GET /api/movies/search?q=&type=movie\|tv` | TMDB search (movies or TV) with in-memory cache. |
+| `GET /api/movies/trending?type=&window=day\|week` | Trending movies or TV. |
+| `GET /api/movies/upcoming`, `GET /api/movies/now-playing` | Release schedules. |
+| `GET /api/movies/top-rated?type=&page=` | Top rated movies or TV. |
+| `GET /api/movies/discover?type=&genre=&sort=&year=&min_rating=&page=` | Paginated discover feed (sort validated; TV uses `first_air_date` sort fields). |
+| `GET /api/movies/genres?type=` | TMDB genre id → name map. |
+| `GET /api/movies/:id` | Movie details + YouTube trailer + cast/crew. |
+| `GET /api/movies/tv/:id` | TV series details + YouTube trailer + cast/crew. |
+| `GET /api/movies/:id/similar?type=` | Similar titles. |
+| `POST /api/movies/save` | Save/unsave a title (`tmdb_id` + `media_type: movie\|tv`). |
+
+All TMDB-backed responses use a **5-minute in-memory TTL cache** (per-endpoint keys such as `trending:week`, `detail:603`, `search:<query>`, plus dedicated caches for discover/top-rated/similar/genres). Provider failures degrade gracefully (`degraded: true` with `reason`) instead of erroring.
+
+---
+
 ## 🏗️ Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite, React Router, Vanilla CSS modules / modern styling.

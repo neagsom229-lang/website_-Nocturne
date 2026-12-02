@@ -140,9 +140,13 @@ describe('discovery home and shelf', () => {
     const carousel = screen.getByRole('region', { name: 'Featured discoveries' });
     await waitFor(() => expect(carousel.getAttribute('data-active-index')).toBe('0'));
     expect(screen.getByRole('button', { name: 'Pause carousel' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }));
+    const next = screen.getByRole('button', { name: 'Next slide' });
+    await waitFor(() => expect((next as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(next);
     await waitFor(() => expect(carousel.getAttribute('data-active-index')).toBe('1'));
-    fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }));
+    const prev = screen.getByRole('button', { name: 'Previous slide' });
+    await waitFor(() => expect((prev as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(prev);
     await waitFor(() => expect(carousel.getAttribute('data-active-index')).toBe('0'));
   });
 

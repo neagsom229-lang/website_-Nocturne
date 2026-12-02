@@ -68,6 +68,7 @@ export function HeroCarousel({
     <section
       ref={regionRef}
       className="hero-carousel"
+      role="region"
       aria-roledescription="carousel"
       aria-label="Featured screenings"
       onMouseEnter={() => setPaused(true)}

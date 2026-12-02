@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getTrendingMovies,
+  getTrendingTv,
   searchMovies,
   getNowPlayingMovies,
   MovieSearchError,
@@ -58,6 +59,71 @@ test('movie details select a YouTube trailer and include credits', () => {
 
 test('trending movie window only accepts supported windows', () => {
   assert.throws(() => getTrendingMovies('month'), MovieSearchError);
+});
+
+test('trending tv windows only accept the supported windows', () => {
+  assert.throws(() => getTrendingTv('month'), MovieSearchError);
+});
+
+test('tv normalization returns the series metadata shape', () => {
+  const show = normalizeMovie({
+    id: 77,
+    name: 'Midnight Diner',
+    first_air_date: '2025-09-20',
+    poster_path: '/poster.jpg',
+    vote_average: 8.4,
+    overview: 'Late plates, late nights.',
+    genre_ids: [35],
+  });
+  assert.equal(show.title, 'Midnight Diner');
+  assert.equal(show.year, '2025');
+  assert.equal(show.poster_url, 'https://image.tmdb.org/t/p/w500/poster.jpg');
+  assert.equal(show.tmdb_id, 77);
+  assert.equal(show.rating, 8.4);
+  assert.equal(show.media_type, 'tv');
+  assert.deepEqual(show.genre_ids, [35]);
+});
+
+test('movie normalization falls back to raw genre ids when genres are absent', () => {
+  const movie = normalizeMovie({
+    id: 88,
+    title: 'After the Rain',
+    release_date: '2025-03-12',
+    vote_average: 8.2,
+    genre_ids: [18, 14],
+  });
+  assert.deepEqual(movie.genre_ids, [18, 14]);
+});
+
+test('tv details normalize cast profile urls and director credits', () => {
+  const details = normalizeMovieDetails({
+    id: 99,
+    name: 'Quiet City',
+    first_air_date: '2024-08-09',
+    vote_average: 7.6,
+    episode_run_time: [45],
+    genres: [{ id: 18, name: 'Drama' }],
+    credits: {
+      cast: [{ id: 1, name: 'A. Actor', character: 'The Listener', profile_path: '/cast.jpg' }],
+      crew: [
+        { id: 2, name: 'R. Director', job: 'Director' },
+        { id: 3, name: 'W. Writer', job: 'Writer' },
+        { id: 4, name: 'S. Producer', job: 'Producer' },
+      ],
+    },
+  }, [
+    { site: 'YouTube', type: 'Trailer', key: 'official-trailer' },
+  ]);
+  assert.equal(details.title, 'Quiet City');
+  assert.equal(details.year, '2024');
+  assert.equal(details.runtime, 45);
+  assert.deepEqual(details.genres, ['Drama']);
+  assert.equal(details.media_type, 'tv');
+  assert.deepEqual(details.cast, [{ id: 1, name: 'A. Actor', character: 'The Listener', profile_url: 'https://image.tmdb.org/t/p/w185/cast.jpg' }]);
+  assert.deepEqual(details.crew, [
+    { id: 2, name: 'R. Director', job: 'Director', profile_url: null },
+    { id: 3, name: 'W. Writer', job: 'Writer', profile_url: null },
+  ]);
 });
 
 test('searchMovies returns degraded true when provider fails and cache is empty', async () => {
