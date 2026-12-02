@@ -451,6 +451,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const { queue, addToQueue, removeFromQueue, clearQueue, reorderQueue } = useQueue(externalQueue);
   const { shuffle, repeat, toggleShuffle, cycleRepeat } = usePlaybackModes();
   const [sleepToast, setSleepToast] = useState('');
+  const [routeAnnouncement, setRouteAnnouncement] = useState('');
   const { timerMode, timeLeftMinutes, setTimer } = useSleepTimer(() => {
     if (externalPlaying || nowPlaying?.isPlaying) {
       void toggle();
@@ -540,8 +541,14 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     if (routeChangeRef.current) {
       const main = document.getElementById('main-content');
       main?.focus({ preventScroll: true });
+      const timer = window.setTimeout(() => {
+        const title = document.title?.trim();
+        setRouteAnnouncement(title ? `Navigated to ${title}` : 'Page loaded');
+      }, 150);
+      return () => window.clearTimeout(timer);
     }
     routeChangeRef.current = true;
+    return undefined;
   }, [location.pathname]);
 
   useEffect(() => {
@@ -1192,6 +1199,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
         </Suspense>
         ) : null}
         {sleepToast && <div role="status" aria-live="polite" className="sr-only">{sleepToast}</div>}
+        <div className="sr-only" aria-live="polite" aria-atomic="true" data-testid="route-announcer">{routeAnnouncement}</div>
         <PlayerDock />
       </div>
     </PlayerContext.Provider>
