@@ -45,6 +45,7 @@ export function ComingSoon({
         <form onSubmit={handleSubmit} className="coming-soon-waitlist">
           <input
             type="email"
+            aria-label="Email address for early access"
             placeholder="Enter your email for early access…"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

@@ -107,6 +107,7 @@ export function VerifyEmail() {
                 <>
                   <input
                     type="email"
+                    aria-label="Email address for verification resend"
                     placeholder="Enter your email to resend"
                     className="diary-field input"
                     style={{ minHeight: '40px', padding: '8px 12px', border: '1px solid var(--tp-line)', borderRadius: 'var(--tp-r-sm)', background: 'var(--tp-surf)', color: 'var(--tp-ink)' }}

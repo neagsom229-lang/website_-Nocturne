@@ -294,6 +294,7 @@ export function SettingsSecurity() {
             <input
               type="text"
               className="input auth-input"
+              aria-label="Type DELETE to confirm account deletion"
               placeholder="Type DELETE"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}

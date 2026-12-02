@@ -348,12 +348,12 @@ export function TrailerModal({ open, title, year, videos, initialKey, posterUrl,
               <input
                 className="trailer-modal__scrub"
                 type="range"
+                aria-label="Seek trailer"
                 min={0}
                 max={duration || 0}
                 step={0.25}
                 value={Math.min(current, duration || 0)}
                 onChange={(e) => onSeek(Number(e.target.value))}
-                aria-label="Seek trailer"
                 style={{ ['--progress' as string]: `${progress}%` }}
               />
             </div>

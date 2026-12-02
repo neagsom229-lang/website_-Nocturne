@@ -139,7 +139,7 @@ export function CommentThread({ mediaLibraryId }: { mediaLibraryId: string }) {
                 </div>
                 {editingId === comment.id ? (
                   <div className="comment-edit">
-                    <textarea value={editBody} maxLength={1000} onChange={(event) => setEditBody(event.target.value)} />
+                    <textarea aria-label="Edit comment" value={editBody} maxLength={1000} onChange={(event) => setEditBody(event.target.value)} />
                     <button type="button" onClick={() => void saveEdit(comment)} disabled={!editBody.trim()}>Save</button>
                     <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
                   </div>
