@@ -159,26 +159,26 @@ export function SettingsSecurity() {
   }
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 16px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+    <div className="settings-security">
+      <div className="settings-security__header">
         <div>
-          <h1 className="t-h1" style={{ margin: 0 }}>Account Security</h1>
+          <h1 className="t-h1 settings-security__title">Account Security</h1>
           <p className="t-small t-mute">Manage your password, email, active sessions, and security log.</p>
         </div>
-        <Link to="/settings" className="btn" style={{ textDecoration: 'none' }}>
+        <Link to="/settings" className="btn settings-security__back">
           Back to Settings
         </Link>
       </div>
 
       {/* Change Password */}
-      <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
-        <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Password</h2>
+      <section className="auth-card settings-security__card">
+        <h2 className="t-h2 settings-security__card-title">Change Password</h2>
         {passwordMessage.text && (
-          <p className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small'} role={passwordMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: passwordMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
+          <p role={passwordMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: passwordMessage.type === 'success' ? 'var(--tp-ok)' : undefined }} className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small settings-security__message'}>
             {passwordMessage.text}
           </p>
         )}
-        <form onSubmit={handlePasswordChange} style={{ display: 'grid', gap: '12px' }}>
+        <form onSubmit={handlePasswordChange} className="settings-security__form">
           <div>
             <label className="auth-label" htmlFor="currentPassword">Current Password</label>
             <input
@@ -201,22 +201,22 @@ export function SettingsSecurity() {
               onChange={(e) => setNewPassword(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn--primary" disabled={changingPassword} style={{ width: 'fit-content' }}>
+          <button type="submit" className="btn btn--primary settings-security__submit" disabled={changingPassword}>
             {changingPassword ? 'Updating…' : 'Update Password'}
           </button>
         </form>
       </section>
 
       {/* Change Email */}
-      <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
-        <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Email</h2>
-        <p className="t-small t-mute" style={{ marginBottom: '12px' }}>Current email: <strong>{user?.email}</strong> {user?.emailChangePending && <span style={{ color: 'var(--tp-warn, #d97706)' }}>(Change pending confirmation)</span>}</p>
+      <section className="auth-card settings-security__card">
+        <h2 className="t-h2 settings-security__card-title">Change Email</h2>
+        <p className="t-small t-mute settings-security__message">Current email: <strong>{user?.email}</strong> {user?.emailChangePending && <span className="settings-security__pending">(Change pending confirmation)</span>}</p>
         {emailMessage.text && (
-          <p className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small'} role={emailMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: emailMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
+          <p role={emailMessage.type === 'error' ? 'alert' : 'status'} aria-live="polite" style={{ color: emailMessage.type === 'success' ? 'var(--tp-ok)' : undefined }} className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small settings-security__message'}>
             {emailMessage.text}
           </p>
         )}
-        <form onSubmit={handleEmailChange} style={{ display: 'grid', gap: '12px' }}>
+        <form onSubmit={handleEmailChange} className="settings-security__form">
           <div>
             <label className="auth-label" htmlFor="newEmail">New Email Address</label>
             <input
@@ -229,18 +229,18 @@ export function SettingsSecurity() {
               placeholder="new@example.com"
             />
           </div>
-          <button type="submit" className="btn btn--primary" disabled={changingEmail} style={{ width: 'fit-content' }}>
+          <button type="submit" className="btn btn--primary settings-security__submit" disabled={changingEmail}>
             {changingEmail ? 'Sending confirmation…' : 'Change Email'}
           </button>
         </form>
       </section>
 
       {/* Active Sessions */}
-      <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h2 className="t-h2" style={{ fontSize: '1.2rem', margin: 0 }}>Active Sessions</h2>
+      <section className="auth-card settings-security__card">
+        <div className="settings-security__sessions-head">
+          <h2 className="t-h2 settings-security__card-title settings-security__card-title--tight">Active Sessions</h2>
           {sessions.length > 1 && (
-            <button type="button" className="btn" onClick={() => void handleRevokeOthers()} style={{ fontSize: '0.85rem' }}>
+            <button type="button" className="btn settings-security__revoke" onClick={() => void handleRevokeOthers()}>
               Sign out all other sessions
             </button>
           )}
@@ -250,15 +250,15 @@ export function SettingsSecurity() {
         ) : sessions.length === 0 ? (
           <p className="t-small t-mute">No active sessions found.</p>
         ) : (
-          <div style={{ display: 'grid', gap: '10px' }}>
+          <div className="settings-security__list">
             {sessions.map((s) => (
-              <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: 'var(--tp-surf)', borderRadius: 'var(--tp-r-sm)', border: '1px solid var(--tp-line)' }}>
+              <div key={s.id} className="settings-security__item">
                 <div>
-                  <div style={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="settings-security__device">
                     {s.device}
-                    {s.isCurrent && <span className="badge" style={{ background: 'var(--tp-acc)', color: 'var(--tp-acc-ink, #fff)', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px' }}>This device</span>}
+                    {s.isCurrent && <span className="badge settings-security__badge">This device</span>}
                   </div>
-                  <div className="t-small t-mute" style={{ marginTop: '4px' }}>IP: {s.ip} • Last active: {new Date(s.lastUsedAt ?? Date.now()).toLocaleString()}</div>
+                  <div className="t-small t-mute settings-security__meta">IP: {s.ip} • Last active: {new Date(s.lastUsedAt ?? Date.now()).toLocaleString()}</div>
                 </div>
               </div>
             ))}
@@ -268,15 +268,15 @@ export function SettingsSecurity() {
 
       {/* Activity Log */}
       <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
-        <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Recent Security Activity</h2>
+        <h2 className="t-h2 settings-security__card-title">Recent Security Activity</h2>
         {activity.length === 0 ? (
           <p className="t-small t-mute">No recent security events logged.</p>
         ) : (
-          <div style={{ display: 'grid', gap: '8px', maxHeight: '250px', overflowY: 'auto' }}>
+          <div className="settings-security__activity">
             {activity.map((ev) => (
-              <div key={ev.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--tp-surf)', borderRadius: 'var(--tp-r-sm)', fontSize: '0.9rem' }}>
+              <div key={ev.id} className="settings-security__event">
                 <div>
-                  <strong style={{ textTransform: 'capitalize' }}>{(ev.eventType ?? '').replaceAll('_', ' ')}</strong>
+                  <strong className="settings-security__event-type">{(ev.eventType ?? '').replaceAll('_', ' ')}</strong>
                   <div className="t-small t-mute">{ev.ip || 'Unknown IP'} • {ev.userAgent ? ev.userAgent.substring(0, 40) : 'Browser'}</div>
                 </div>
                 <div className="t-small t-mute">{new Date(ev.createdAt ?? Date.now()).toLocaleString()}</div>
@@ -287,37 +287,35 @@ export function SettingsSecurity() {
       </section>
 
       {/* Delete Account */}
-      <section className="auth-card" style={{ maxWidth: '100%', padding: '24px', border: '1px solid color-mix(in oklab, var(--tp-danger) 20%, transparent)' }}>
-        <h2 className="t-h2" style={{ fontSize: '1.2rem', color: 'var(--tp-danger)', marginBottom: '8px' }}>Delete Account</h2>
-        <p className="t-small t-mute" style={{ marginBottom: '16px' }}>Permanently deactivate your Nocturne account and remove your personal data.</p>
-        <button type="button" className="btn" onClick={() => setShowDeleteModal(true)} style={{ background: 'color-mix(in oklab, var(--tp-danger) 12%, transparent)', color: 'var(--tp-danger)', border: '1px solid color-mix(in oklab, var(--tp-danger) 35%, transparent)' }}>
+      <section className="auth-card settings-security__card settings-security__card--danger">
+        <h2 className="t-h2 settings-security__card-title settings-security__card-title--danger">Delete Account</h2>
+        <p className="t-small t-mute settings-security__message">Permanently deactivate your Nocturne account and remove your personal data.</p>
+        <button type="button" className="btn settings-security__delete-btn" onClick={() => setShowDeleteModal(true)}>
           Delete Account…
         </button>
       </section>
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }} role="presentation" onClick={() => { if (!deleting) setShowDeleteModal(false); }}>
-          <div ref={deleteDialogRef} role="dialog" aria-modal="true" aria-labelledby="delete-account-title" style={{ background: 'var(--tp-surf)', padding: '24px', borderRadius: '12px', maxWidth: '400px', width: '100%', border: '1px solid var(--tp-line)' }} onClick={(e) => e.stopPropagation()}>
-            <h3 id="delete-account-title" className="t-h3" style={{ color: 'var(--tp-danger)', marginBottom: '12px' }}>Are you absolutely sure?</h3>
-            <p className="t-small t-mute" style={{ marginBottom: '16px' }}>This action cannot be undone. Type <strong>DELETE</strong> below to confirm.</p>
+        <div className="settings-security__modal-backdrop" role="presentation" onClick={() => { if (!deleting) setShowDeleteModal(false); }}>
+          <div ref={deleteDialogRef} role="dialog" aria-modal="true" aria-labelledby="delete-account-title" className="settings-security__modal" onClick={(e) => e.stopPropagation()}>
+            <h3 id="delete-account-title" className="t-h3 settings-security__modal-title">Are you absolutely sure?</h3>
+            <p className="t-small t-mute settings-security__message">This action cannot be undone. Type <strong>DELETE</strong> below to confirm.</p>
             <input
               type="text"
-              className="input auth-input"
+              className="input auth-input settings-security__modal-input"
               aria-label="Type DELETE to confirm account deletion"
               placeholder="Type DELETE"
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
-              style={{ marginBottom: '16px' }}
             />
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <div className="settings-security__modal-actions">
               <button type="button" className="btn" onClick={() => setShowDeleteModal(false)} disabled={deleting}>Cancel</button>
               <button
                 type="button"
-                className="btn"
+                className="btn settings-security__modal-delete"
                 disabled={deleteConfirmText !== 'DELETE' || deleting}
                 onClick={() => void handleDeleteAccount()}
-                style={{ background: 'var(--tp-danger)', color: 'var(--tp-danger-ink, #fff)' }}
               >
                 {deleting ? 'Deleting…' : 'Delete Account'}
               </button>

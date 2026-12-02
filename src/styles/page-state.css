@@ -146,3 +146,23 @@
   padding: 0 24px;
   width: 100%;
 }
+
+
+.page-state__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.page-state__actions .btn {
+  text-decoration: none;
+}
+
+.page-state__action-secondary {
+  border: 1px solid var(--tp-line);
+  padding: 10px 20px;
+  border-radius: 12px;
+  color: var(--tp-ink);
+}
