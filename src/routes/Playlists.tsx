@@ -19,7 +19,7 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
         <span className="playlist-card__title">{playlist.name}</span>
         <span className="playlist-card__meta">{playlist.itemCount ?? 0} {playlist.itemCount === 1 ? 'item' : 'items'}</span>
         <span className={`playlist-card__badge${playlist.isPublic ? ' is-public' : ''}`}>
-          {playlist.isPublic ? '🌐 Public' : '🔒 Private'}
+          {playlist.isPublic ? 'Public' : 'Private'}
         </span>
         {playlist.ownerDisplayName ? <span className="playlist-card__owner">by {playlist.ownerDisplayName}</span> : null}
       </span>

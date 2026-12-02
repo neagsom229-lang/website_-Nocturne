@@ -1,6 +1,7 @@
 import {
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -473,7 +474,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     setCollapsedGroups((prev) => ({ ...prev, [groupLabel]: !prev[groupLabel] }));
   }
 
-  function recordPlayHistory(item: { id: string; title: string; artist?: string }) {
+  const recordPlayHistory = useCallback((item: { id: string; title: string; artist?: string }) => {
     try {
       const history = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<Record<string, unknown>>;
       const kind: RecentItem['kind'] = item.id.startsWith('movie-') ? 'movie' : item.id.startsWith('episode-') ? 'episode' : 'track';
@@ -484,7 +485,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       localStorage.setItem('nocturne_play_history', JSON.stringify(next));
       setRecentlyPlayed(next);
     } catch {}
-  }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -528,7 +529,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       audioRef.current?.seekTo(nowPlaying.progressSeconds, 'seconds');
       recordPlayHistory({ id: nowPlaying.track.id, title: nowPlaying.track.title, artist: nowPlaying.track.artist });
     }
-  }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying]);
+  }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying, recordPlayHistory]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -904,6 +905,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
         ) : null}
 
         <div className="workspace-main">
+          <a className="skip-link" href="#main-content">Skip to content</a>
           {user ? <header className="workspace-topbar">
             <button
               type="button"
@@ -931,7 +933,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
             <UserMenu />
           </header> : null}
 
-          <main className="workspace-content route-outlet" key={location.pathname}>
+          <main id="main-content" className="workspace-content route-outlet" key={location.pathname} tabIndex={-1}>
             {children ?? <Outlet />}
           </main>
         </div>

@@ -70,6 +70,25 @@ ol {
   border-radius: var(--tp-r-sm);
 }
 
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--tp-surf);
+  color: var(--tp-ink);
+  border: 1px solid var(--tp-line);
+  box-shadow: var(--tp-elev-2, 0 8px 24px rgba(0,0,0,.2));
+  transform: translateY(-200%);
+  transition: transform .15s ease;
+  z-index: 1000;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 ::selection {
   background: var(--tp-acc);
   color: var(--tp-acc-ink);
