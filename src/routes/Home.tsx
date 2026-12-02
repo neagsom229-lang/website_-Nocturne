@@ -173,7 +173,7 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
     <div className="discovery-home">
       <Breadcrumbs items={crumbs} />
       {failedCount >= 3 ? (
-        <div className="discovery-banner-error" role="alert" style={{ background: 'var(--tp-surf-2)', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid var(--tp-line)' }}>
+        <div className="discovery-banner-error discovery-banner-error--inline" role="alert">
           <span>Some sections are temporarily unavailable. We are trying to reconnect.</span>
         </div>
       ) : null}
@@ -253,7 +253,7 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
       ) : authLoaded ? (
         <section className="discovery-shelf" aria-label="For You">
           <div className="discovery-shelf__heading"><h2>For You</h2></div>
-          <p className="t-small t-mute" style={{ padding: '0 8px 16px' }}>Sign in to see personalized recommendations. <Link to="/auth/login" style={{ color: 'var(--tp-acc)' }}>Sign in</Link></p>
+          <p className="t-small t-mute discovery-shelf__hint">Sign in to see personalized recommendations. <Link to="/auth/login" className="auth-link">Sign in</Link></p>
         </section>
       ) : null}
       {signedIn ? (
@@ -262,21 +262,21 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
             <div><p className="discovery-eyebrow">YOUR COMMUNITY</p><h2>From People You Follow</h2></div>
           </header>
           {following.error ? (
-            <div className="discovery-retry" role="status" style={{ padding: '24px', textAlign: 'center' }}>
-              <span style={{ color: 'var(--tp-mute)' }}>Couldn't load community activity.</span>
-              <button type="button" onClick={following.retry} style={{ marginLeft: '12px', background: 'var(--tp-acc)', color: 'var(--tp-acc-ink)', border: 'none', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer' }}>Retry</button>
+            <div className="discovery-retry" role="status">
+              <span className="discovery-retry__text">Couldn't load community activity.</span>
+              <button type="button" className="btn btn--primary btn--sm discovery-retry__btn" onClick={following.retry}>Retry</button>
             </div>
           ) : following.loading ? (
             <div className="following-feed__list" role="status">
-              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
-              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
-              <div className="following-feed__item" style={{ gridColumn: 'span 4', height: '140px', background: 'var(--tp-surf-2)', opacity: 0.6 }} />
+              <div className="following-feed__item following-feed__item--skeleton" />
+              <div className="following-feed__item following-feed__item--skeleton" />
+              <div className="following-feed__item following-feed__item--skeleton" />
             </div>
           ) : following.items.activities.length ? (
             <div className="following-feed__list">
               {following.items.activities.map((activity) => (
                 <article className="following-feed__item" key={`${activity.type}-${activity.id}`}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div className="following-feed__meta">
                     <Link to={`/u/${encodeURIComponent(activity.userId)}`} className="following-feed__person">
                       {activity.displayName}
                     </Link>
@@ -285,17 +285,15 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
                   <p>
                     {activity.type === 'playlist' ? 'created a playlist' : activity.type === 'like' ? 'liked' : 'left a note on'}
                     {' "'}{activity.title}{'"'}
-                    {activity.body ? <span style={{ display: 'block', marginTop: '4px', fontStyle: 'italic' }}> "{activity.body}"</span> : null}
+                    {activity.body ? <span className="following-feed__quote"> "{activity.body}"</span> : null}
                   </p>
                   {activity.playlistId ? <Link className="following-feed__open" to={`/playlists/${activity.playlistId}`}>Open playlist</Link> : null}
                 </article>
               ))}
             </div>
           ) : (
-            <div className="following-feed__empty" style={{ padding: '28px', textAlign: 'center', background: 'var(--tp-surf)', borderRadius: '16px', border: '1px solid var(--tp-line)' }}>
-              <p style={{ margin: 0 }}>
-                Follow people to see their activity here. <Link to="/playlists?tab=discover">Explore community playlists</Link> to find listeners.
-              </p>
+            <div className="following-feed__empty">
+              <p className="following-feed__empty-text">Follow people to see their activity here. <Link to="/playlists?tab=discover">Explore community playlists</Link> to find listeners.</p>
             </div>
           )}
         </section>

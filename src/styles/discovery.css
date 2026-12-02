@@ -577,3 +577,15 @@
     transition: none;
   }
 }
+
+/* Home inline-style cleanup */
+.discovery-banner-error--inline { background: var(--tp-surf-2); padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--tp-line); }
+.discovery-shelf__hint { padding: 0 8px 16px; }
+.discovery-retry { padding: 24px; text-align: center; }
+.discovery-retry__text { color: var(--tp-mute); }
+.discovery-retry__btn { margin-left: 12px; }
+.following-feed__item--skeleton { grid-column: span 4; height: 140px; background: var(--tp-surf-2); opacity: 0.6; }
+.following-feed__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.following-feed__quote { display: block; margin-top: 4px; font-style: italic; }
+.following-feed__empty { padding: 28px; text-align: center; background: var(--tp-surf); border-radius: 16px; border: 1px solid var(--tp-line); }
+.following-feed__empty-text { margin: 0; }
