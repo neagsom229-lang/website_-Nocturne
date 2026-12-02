@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Icon } from '../../components/Icon';
 import { PageBar } from '../../components/PageBar';
 import { TabBar } from '../../components/TabBar';
+import { useFocusTrap } from '../../lib/useFocusTrap';
 import { SWIPE_PROMPTS } from '../../data/dating';
 import type { Message, Profile } from '../../data/types';
 import {
@@ -46,10 +47,19 @@ function DatingError({ message }: { message: string }) {
 }
 
 function MatchDialog({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(dialogRef, true);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="dating-match-scrim" role="presentation">
-      <section className="dating-match-dialog" role="dialog" aria-modal="true" aria-labelledby="match-title">
-        <span className="dating-match-dialog__spark" aria-hidden="true">✳</span>
+    <div className="dating-match-scrim" role="presentation" onClick={onClose}>
+      <section ref={dialogRef} className="dating-match-dialog" role="dialog" aria-modal="true" aria-labelledby="match-title" onClick={(e) => e.stopPropagation()}>
+        <span className="dating-match-dialog__spark" aria-hidden="true">✦</span>
         <div className="dating-match-dialog__art"><CoverArt seed={profile.photo} ratio="square" /></div>
         <p className="t-eyebrow">THE SAME SONG FOUND ITS WAY TO YOU</p>
         <h2 id="match-title">You and {profile.name} are a match.</h2>
