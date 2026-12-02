@@ -115,6 +115,11 @@
   outline: none;
   width: 260px;
 }
+ .page-state__suggestions-search input:focus-visible {
+  outline: 2px solid var(--tp-acc);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 
 /* Offline Banner */
 .offline-banner {
