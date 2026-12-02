@@ -6,6 +6,7 @@ import type { Playlist } from '../types';
 import { useToast } from './Toast';
 import { PlaylistFormModal } from './PlaylistFormModal';
 import { Icon } from './Icon';
+import { useFocusTrap } from '../lib/useFocusTrap';
 
 export function AddToPlaylistButton({
   mediaLibraryId,
@@ -21,6 +22,7 @@ export function AddToPlaylistButton({
   const { user, loading } = useAuth();
   const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -28,13 +30,21 @@ export function AddToPlaylistButton({
   const [error, setError] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const lastFetchedAt = useRef(0);
+  useFocusTrap(popoverRef, open);
 
   useEffect(() => {
     function dismiss(event: MouseEvent) {
       if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
     }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
     document.addEventListener('pointerdown', dismiss);
-    return () => document.removeEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   async function toggle() {
@@ -100,7 +110,7 @@ export function AddToPlaylistButton({
         <Icon name="plus" size={16} />
       </button>
       {open ? (
-        <div className="add-playlist__popover" role="dialog" aria-label="Add item to playlist">
+        <div ref={popoverRef} className="add-playlist__popover" role="dialog" aria-modal="false" aria-label="Add item to playlist">
           {loading ? <p className="t-small t-mute">Checking your sign-in…</p> : user ? (
             <>
               <strong className="add-playlist__title">Add to a playlist</strong>

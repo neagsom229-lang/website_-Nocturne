@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { apiUrl, apiCredentials } from '../lib/apiBase';
+import { useFocusTrap } from '../lib/useFocusTrap';
 
 type SessionItem = {
   id: string | number;
@@ -42,6 +43,15 @@ export function SettingsSecurity() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const deleteDialogRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(deleteDialogRef, showDeleteModal);
+
+  useEffect(() => {
+    if (!showDeleteModal) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !deleting) setShowDeleteModal(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showDeleteModal, deleting]);
 
   useEffect(() => {
     loadSecurityData();
@@ -164,7 +174,7 @@ export function SettingsSecurity() {
       <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
         <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Password</h2>
         {passwordMessage.text && (
-          <p className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: passwordMessage.type === 'success' ? '#639f75' : undefined, marginBottom: '12px' }}>
+          <p className={passwordMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: passwordMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
             {passwordMessage.text}
           </p>
         )}
@@ -200,9 +210,9 @@ export function SettingsSecurity() {
       {/* Change Email */}
       <section className="auth-card" style={{ maxWidth: '100%', marginBottom: '24px', padding: '24px' }}>
         <h2 className="t-h2" style={{ fontSize: '1.2rem', marginBottom: '16px' }}>Change Email</h2>
-        <p className="t-small t-mute" style={{ marginBottom: '12px' }}>Current email: <strong>{user?.email}</strong> {user?.emailChangePending && <span style={{ color: '#d97706' }}>(Change pending confirmation)</span>}</p>
+        <p className="t-small t-mute" style={{ marginBottom: '12px' }}>Current email: <strong>{user?.email}</strong> {user?.emailChangePending && <span style={{ color: 'var(--tp-warn, #d97706)' }}>(Change pending confirmation)</span>}</p>
         {emailMessage.text && (
-          <p className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: emailMessage.type === 'success' ? '#639f75' : undefined, marginBottom: '12px' }}>
+          <p className={emailMessage.type === 'error' ? 'auth-form__error' : 't-small'} style={{ color: emailMessage.type === 'success' ? 'var(--tp-ok)' : undefined, marginBottom: '12px' }}>
             {emailMessage.text}
           </p>
         )}
@@ -280,16 +290,16 @@ export function SettingsSecurity() {
       <section className="auth-card" style={{ maxWidth: '100%', padding: '24px', border: '1px solid color-mix(in oklab, var(--tp-danger) 20%, transparent)' }}>
         <h2 className="t-h2" style={{ fontSize: '1.2rem', color: 'var(--tp-danger)', marginBottom: '8px' }}>Delete Account</h2>
         <p className="t-small t-mute" style={{ marginBottom: '16px' }}>Permanently deactivate your Nocturne account and remove your personal data.</p>
-        <button type="button" className="btn" onClick={() => setShowDeleteModal(true)} style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444455' }}>
+        <button type="button" className="btn" onClick={() => setShowDeleteModal(true)} style={{ background: 'color-mix(in oklab, var(--tp-danger) 12%, transparent)', color: 'var(--tp-danger)', border: '1px solid color-mix(in oklab, var(--tp-danger) 35%, transparent)' }}>
           Delete Account…
         </button>
       </section>
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div style={{ background: 'var(--tp-surf)', padding: '24px', borderRadius: '12px', maxWidth: '400px', width: '100%', border: '1px solid var(--tp-line)' }}>
-            <h3 className="t-h3" style={{ color: 'var(--tp-danger)', marginBottom: '12px' }}>Are you absolutely sure?</h3>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }} role="presentation" onClick={() => { if (!deleting) setShowDeleteModal(false); }}>
+          <div ref={deleteDialogRef} role="dialog" aria-modal="true" aria-labelledby="delete-account-title" style={{ background: 'var(--tp-surf)', padding: '24px', borderRadius: '12px', maxWidth: '400px', width: '100%', border: '1px solid var(--tp-line)' }} onClick={(e) => e.stopPropagation()}>
+            <h3 id="delete-account-title" className="t-h3" style={{ color: 'var(--tp-danger)', marginBottom: '12px' }}>Are you absolutely sure?</h3>
             <p className="t-small t-mute" style={{ marginBottom: '16px' }}>This action cannot be undone. Type <strong>DELETE</strong> below to confirm.</p>
             <input
               type="text"
@@ -301,7 +311,7 @@ export function SettingsSecurity() {
               style={{ marginBottom: '16px' }}
             />
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button type="button" className="btn" onClick={() => setShowDeleteModal(false)}>Cancel</button>
+              <button type="button" className="btn" onClick={() => setShowDeleteModal(false)} disabled={deleting}>Cancel</button>
               <button
                 type="button"
                 className="btn"

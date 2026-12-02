@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon';
+import { useFocusTrap } from '../lib/useFocusTrap';
 
 type SheetProps = {
   open: boolean;
@@ -11,6 +12,7 @@ type SheetProps = {
 /** Bottom sheet for secondary content — never a new page. */
 export function Sheet({ open, title, onClose, children }: SheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(sheetRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +40,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
         <div className="sheet__grip" aria-hidden="true" />
         <div className="sheet__head">
           <h2 className="t-h3">{title}</h2>
-          <button className="iconbtn" onClick={onClose} aria-label="Close">
+          <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
             <Icon name="close" size={18} />
           </button>
         </div>

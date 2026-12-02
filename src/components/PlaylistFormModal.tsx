@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Playlist } from '../types';
 import { Icon } from './Icon';
+import { useFocusTrap } from '../lib/useFocusTrap';
 
 type PlaylistFormValues = {
   name: string;
@@ -24,6 +25,8 @@ export function PlaylistFormModal({
   const [isPublic, setIsPublic] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useFocusTrap(dialogRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -32,6 +35,13 @@ export function PlaylistFormModal({
     setIsPublic(initial?.isPublic ?? false);
     setError('');
   }, [open, initial]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && !submitting) onClose(); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, submitting, onClose]);
 
   if (!open) return null;
 
@@ -53,7 +63,7 @@ export function PlaylistFormModal({
     <div className="playlist-modal-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !submitting) onClose();
     }}>
-      <section className="playlist-modal" role="dialog" aria-modal="true" aria-labelledby="playlist-modal-title">
+      <section ref={dialogRef} className="playlist-modal" role="dialog" aria-modal="true" aria-labelledby="playlist-modal-title">
         <button className="iconbtn playlist-modal__close" type="button" onClick={onClose} aria-label="Close dialog">
           <Icon name="close" size={18} />
         </button>
