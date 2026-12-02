@@ -24,6 +24,11 @@ test('movie normalization returns the search-card metadata shape', () => {
     tmdb_id: 42,
     rating: 8.2,
     overview: 'A story about starting again.',
+    backdrop_url: null,
+    vote_count: 0,
+    popularity: 0,
+    media_type: 'movie',
+    genre_ids: [],
   });
 });
 
@@ -47,7 +52,7 @@ test('movie details select a YouTube trailer and include credits', () => {
   assert.deepEqual(details.genre_ids, [18]);
   assert.equal(details.runtime, 45);
   assert.deepEqual(details.genres, ['Drama']);
-  assert.deepEqual(details.cast, [{ id: 1, name: 'A. Actor', character: 'The Listener' }]);
+  assert.deepEqual(details.cast, [{ id: 1, name: 'A. Actor', character: 'The Listener', profile_url: null }]);
   assert.equal(details.trailer_url, 'https://www.youtube.com/watch?v=official-trailer');
 });
 

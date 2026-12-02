@@ -58,7 +58,7 @@
   border: 1px solid color-mix(in oklab, var(--tp-acc) 30%, transparent);
   border-radius: 8px;
   color: var(--tp-acc);
-  background: rgba(var(--tp-cinema-bg-rgb), 0.78);
+  background: color-mix(in oklab, var(--tp-cinema-bg) 78%, transparent);
   font-size: 11px;
   font-weight: 700;
 }
@@ -158,10 +158,6 @@
   border-radius: 28px;
   overflow: hidden;
   background: var(--tp-cinema-bg);
-  /* scrim layered over backdrop: uses cinema scrim token */
-  background:
-    var(--tp-cinema-scrim),
-    var(--tp-cinema-bg);
 }
 .movie-hero__bg,
 .movie-detail-hero__bg {
@@ -232,8 +228,9 @@
   align-items: center;
   padding: 7px 10px;
   border-radius: 999px;
-  background: var(--tp-cinema-scrim);
-  color: #fff;
+  background: color-mix(in oklab, var(--tp-cinema-bg) 82%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--tp-ink);
   font-size: 12px;
   font-weight: 600;
   opacity: 0;
@@ -277,7 +274,7 @@
   color: var(--tp-ink);
 }
 .movie-detail-hero .movie-detail__meta {
-  color: rgba(var(--tp-ink-rgb), 0.78);
+  color: color-mix(in oklab, var(--tp-ink) 78%, transparent);
 }
 .movie-detail-hero .movie-detail__genres {
   color: color-mix(in oklab, var(--tp-acc) 70%, var(--tp-ink));

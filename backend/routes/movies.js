@@ -1,17 +1,42 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { db } from '../db.js';
-import {
-  getMovieDetails,
-  getMovieVideos,
-  getTvDetails,
-  getTvVideos,
-  getTrendingMovies,
-  getUpcomingMovies,
-  getNowPlayingMovies,
-  normalizeMovie,
-  normalizeMovieDetails,
+
+/** Simple in-memory cache with TTL for API responses (TTL: 5 minutes). */
+const discoverCache = new Map();
+const topRatedCache = new Map();
+const similarCache = new Map();
+const genresCache = new Map();
+
+function ttlMs(seconds = 300) { return seconds * 1000; }
+
+function cacheGet(cache, key) {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt < Date.now()) {
+    cache.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function cacheSet(cache, key, value) {
+  cache.set(key, { ...value, expiresAt: Date.now() + ttlMs() });
+}
+
+/* Route imports */
+import { 
+  getMovieDetails, 
+  getMovieVideos, 
+  getTvDetails, 
+  getTvVideos, 
+  getTrendingMovies, 
+  getUpcomingMovies, 
+  getNowPlayingMovies, 
+  normalizeMovie, 
+  normalizeMovieDetails, 
   searchMovies,
+  requestTmdb,
 } from '../services/movieSearch.js';
 import { getCachedGenreRecommendations, refreshGenreRecommendations } from '../services/movieGenreCache.js';
 
@@ -111,6 +136,112 @@ router.get('/genre/:genreId', async (request, response) => {
   } catch (error) {
     console.error('Genre recommendation error:', error);
     return response.json({ results: [], degraded: true, reason: 'genre_unavailable' });
+  }
+});
+
+// Discover endpoint with genre/year/sort/pagination/filters
+router.get('/discover', async (request, response) => {
+  const page = request.query.page ? Math.max(1, Number(request.query.page)) : 1;
+  try {
+    const genreId = request.query.genre ? Number(request.query.genre) : undefined;
+    const year = request.query.year ? Number(request.query.year) : undefined;
+    const sortBy = request.query.sort || 'popularity.desc';
+    const minRating = request.query.min_rating ? Math.max(0, Math.min(10, Number(request.query.min_rating))) : undefined;
+
+    // Validate sortBy
+    const validSortFields = ['popularity.desc', 'popularity.asc', 'vote_average.desc', 'vote_average.asc', 'release_date.desc', 'release_date.asc'];
+    const sort = validSortFields.includes(sortBy) ? sortBy : 'popularity.desc';
+
+    const cacheKey = `discover:page-${page}:genre-${genreId || 'none'}:sort-${sort}:year-${year || 'none'}:minrating-${minRating || 'none'}`;
+    const cached = cacheGet(discoverCache, cacheKey);
+    if (cached) {
+      const mappedResults = (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie);
+      return response.json({ results: mappedResults, page, total_pages: cached.total_pages, degraded: false, reason: null });
+    }
+
+    const tmdbParams = {
+      sort_by: sort,
+      page: String(page),
+    };
+    if (genreId) tmdbParams.with_genres = String(genreId);
+    if (year) tmdbParams.year = String(year);
+    if (minRating !== undefined) tmdbParams.min_vote_rating = String(minRating);
+
+    const tmdbRes = await requestTmdb('/discover/movie', tmdbParams, cacheKey);
+    const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
+
+    cacheSet(discoverCache, cacheKey, { results: tmdbRes.results, total_pages: tmdbRes.total_pages });
+
+    const totalPages = tmdbRes?.total_pages ?? 1;
+    return response.json({ results: mappedResults, page, total_pages: totalPages, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
+  } catch (error) {
+    console.error('Discover movies error:', error);
+    return response.json({ results: [], page, total_pages: 1, degraded: true, reason: 'tmdb_unavailable' });
+  }
+});
+
+// Top-rated endpoint
+router.get('/top-rated', async (request, response) => {
+  const page = request.query.page ? Math.max(1, Number(request.query.page)) : 1;
+  try {
+    const cacheKey = `top-rated:page-${page}`;
+    const cached = cacheGet(topRatedCache, cacheKey);
+    if (cached) {
+      return response.json({ results: (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie), page, total_pages: cached.total_pages, degraded: false, reason: null });
+    }
+    const tmdbRes = await requestTmdb('/movie/top_rated', { page: String(page) }, cacheKey);
+    const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
+    cacheSet(topRatedCache, cacheKey, { results: tmdbRes.results, total_pages: tmdbRes.total_pages });
+    const totalPages = tmdbRes?.total_pages ?? 1;
+    return response.json({ results: mappedResults, page, total_pages: totalPages, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
+  } catch (error) {
+    console.error('Top-rated movies error:', error);
+    return response.json({ results: [], page, total_pages: 1, degraded: true, reason: 'tmdb_unavailable' });
+  }
+});
+
+// Similar movies endpoint
+router.get('/:id/similar', async (request, response) => {
+  const id = request.params.id;
+  if (!/^\d+$/.test(id)) {
+    return response.status(400).json({ error: 'A numeric TMDB movie ID is required.' });
+  }
+  try {
+    const cacheKey = `similar:movie-${id}`;
+    const cached = cacheGet(similarCache, cacheKey);
+    if (cached) {
+      return response.json({ results: (Array.isArray(cached.results) ? cached.results : []).map(normalizeMovie), degraded: false, reason: null });
+    }
+    const tmdbRes = await requestTmdb(`/movie/${encodeURIComponent(id)}/similar`, {}, cacheKey);
+    const mappedResults = (Array.isArray(tmdbRes?.results) ? tmdbRes.results : []).map(normalizeMovie);
+    cacheSet(similarCache, cacheKey, { results: tmdbRes.results });
+    return response.json({ results: mappedResults, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
+  } catch (error) {
+    console.error('Similar movies error:', error);
+    return response.json({ results: [], degraded: true, reason: 'tmdb_unavailable' });
+  }
+});
+
+// Genres endpoint - return id → name mapping
+router.get('/genres', async (request, response) => {
+  try {
+    const cached = cacheGet(genresCache, 'genres');
+    if (cached) {
+      return response.json({ genres: cached.genres, degraded: false, reason: null });
+    }
+    const tmdbRes = await requestTmdb('/genre/movie/list', {}, `genres:movie`);
+    if (!tmdbRes || !Array.isArray(tmdbRes.genres)) {
+      return response.json({ genres: {}, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
+    }
+    const genreMap = tmdbRes.genres.reduce((acc, g) => {
+      acc[g.id] = g.name;
+      return acc;
+    }, {});
+    cacheSet(genresCache, 'genres', { genres: genreMap });
+    return response.json({ genres: genreMap, degraded: Boolean(tmdbRes?.degraded), reason: tmdbRes?.reason || null });
+  } catch (error) {
+    console.error('Genres endpoint error:', error);
+    return response.json({ genres: {}, degraded: true, reason: 'tmdb_unavailable' });
   }
 });
 

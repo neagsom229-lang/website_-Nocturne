@@ -5,15 +5,79 @@ export type MovieSummary = {
   tmdb_id: number;
   rating: number | null;
   overview: string;
+  backdrop_url?: string | null;
+  genre_ids?: number[];
+  vote_count?: number;
+  popularity?: number;
+  media_type?: 'movie' | 'tv';
+};
+
+export type MovieCast = {
+  id: number;
+  name: string;
+  character: string;
+  profile_url?: string | null;
 };
 
 export type MovieDetails = MovieSummary & {
   backdrop_url: string | null;
   runtime: number | null;
   genres: string[];
-  cast: { id: number; name: string; character: string }[];
+  cast: MovieCast[];
   trailer_url: string | null;
 };
+
+export type MovieListResponse = {
+  results: MovieSummary[];
+  page?: number;
+  total_pages?: number;
+  degraded?: boolean;
+  reason?: string | null;
+};
+
+export type GenreMap = Record<number, string>;
+
+type CachedEntry<T> = { value: T; expiresAt: number };
+
+const DEFAULT_TTL_MS = 5 * 60 * 1000;
+const MOVIE_DETAIL_CACHE_MS = 5 * 60 * 1000;
+
+/** Generic TTL cache with in-flight dedupe, keyed per namespace. */
+function createRequestCache<T>(ttlMs = DEFAULT_TTL_MS) {
+  const cache = new Map<string, CachedEntry<T>>();
+  const inflight = new Map<string, Promise<T>>();
+
+  function get(key: string): T | null {
+    const entry = cache.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt <= Date.now()) {
+      cache.delete(key);
+      return null;
+    }
+    return entry.value;
+  }
+
+  function set(key: string, value: T): void {
+    cache.set(key, { value, expiresAt: Date.now() + ttlMs });
+  }
+
+  function run(key: string, loader: () => Promise<T>): Promise<T> {
+    const cached = get(key);
+    if (cached !== null) return Promise.resolve(cached);
+    const active = inflight.get(key);
+    if (active) return active;
+    const promise = loader()
+      .then((value) => {
+        set(key, value);
+        return value;
+      })
+      .finally(() => inflight.delete(key));
+    inflight.set(key, promise);
+    return promise;
+  }
+
+  return { get, set, run };
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -34,8 +98,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-const MOVIE_DETAIL_CACHE_MS = 5 * 60 * 1000;
-const movieDetailsCache = new Map<string, { value: MovieDetails; expiresAt: number }>();
+const movieDetailsCache = new Map<string, CachedEntry<MovieDetails>>();
 const movieDetailsRequests = new Map<string, Promise<MovieDetails>>();
 const prefetchQueue: { id: string; resolve: (value: MovieDetails) => void; reject: (error: unknown) => void }[] = [];
 const queuedPrefetches = new Map<string, Promise<MovieDetails>>();
@@ -94,25 +157,85 @@ export function prefetchMovieDetails(id: string): Promise<MovieDetails> {
   return promise;
 }
 
-export async function searchMovies(query: string): Promise<MovieSummary[]> {
+/* ---- List caches (per-endpoint TTL + dedupe) ---- */
+const trendingCache = createRequestCache<MovieSummary[]>();
+const upcomingCache = createRequestCache<MovieSummary[]>();
+const nowPlayingCache = createRequestCache<MovieSummary[]>();
+const topRatedCache = createRequestCache<MovieSummary[]>();
+const genreCache = createRequestCache<GenreMap>(10 * 60 * 1000);
+
+async function fetchList(path: string, signal?: AbortSignal): Promise<MovieListResponse> {
+  return request<MovieListResponse>(path, signal ? { signal } : undefined);
+}
+
+export async function searchMovies(query: string, signal?: AbortSignal): Promise<MovieSummary[]> {
   const params = new URLSearchParams({ q: query });
-  const response = await request<{ results: MovieSummary[] }>(`/api/movies/search?${params}`);
+  const response = await fetchList(`/api/movies/search?${params}`, signal);
   return response.results;
 }
 
-export async function fetchTrendingMovies(): Promise<MovieSummary[]> {
-  const response = await request<{ results: MovieSummary[] }>('/api/movies/trending');
+export async function fetchTrendingMovies(signal?: AbortSignal): Promise<MovieSummary[]> {
+  return trendingCache.run('trending', async () => {
+    const response = await fetchList('/api/movies/trending', signal);
+    return response.results;
+  });
+}
+
+export async function fetchUpcomingMovies(signal?: AbortSignal): Promise<MovieSummary[]> {
+  return upcomingCache.run('upcoming', async () => {
+    const response = await fetchList('/api/movies/upcoming', signal);
+    return response.results;
+  });
+}
+
+export async function fetchNowPlayingMovies(signal?: AbortSignal): Promise<MovieSummary[]> {
+  return nowPlayingCache.run('now-playing', async () => {
+    const response = await fetchList('/api/movies/now-playing', signal);
+    return response.results;
+  });
+}
+
+export type DiscoverParams = {
+  genre?: number;
+  year?: number;
+  sort?: string;
+  page?: number;
+  minRating?: number;
+};
+
+export async function fetchDiscoverMovies(
+  params: DiscoverParams = {},
+  signal?: AbortSignal,
+): Promise<MovieListResponse> {
+  const search = new URLSearchParams();
+  if (params.genre) search.set('genre', String(params.genre));
+  if (params.year) search.set('year', String(params.year));
+  if (params.sort) search.set('sort', params.sort);
+  if (params.page && params.page > 1) search.set('page', String(params.page));
+  if (params.minRating !== undefined) search.set('min_rating', String(params.minRating));
+  const query = search.toString();
+  return fetchList(`/api/movies/discover${query ? `?${query}` : ''}`, signal);
+}
+
+export async function fetchTopRatedMovies(page = 1, signal?: AbortSignal): Promise<MovieListResponse> {
+  const key = `top-rated:${page}`;
+  const results = await topRatedCache.run(key, async () => {
+    const response = await fetchList(`/api/movies/top-rated?page=${page}`, signal);
+    return response.results;
+  });
+  return { results };
+}
+
+export async function fetchSimilarMovies(id: string, signal?: AbortSignal): Promise<MovieSummary[]> {
+  const response = await fetchList(`/api/movies/${encodeURIComponent(id)}/similar`, signal);
   return response.results;
 }
 
-export async function fetchUpcomingMovies(): Promise<MovieSummary[]> {
-  const response = await request<{ results: MovieSummary[] }>('/api/movies/upcoming');
-  return response.results;
-}
-
-export async function fetchNowPlayingMovies(): Promise<MovieSummary[]> {
-  const response = await request<{ results: MovieSummary[] }>('/api/movies/now-playing');
-  return response.results;
+export async function fetchGenres(signal?: AbortSignal): Promise<GenreMap> {
+  return genreCache.run('genres', async () => {
+    const response = await request<{ genres: GenreMap }>('/api/movies/genres', signal ? { signal } : undefined);
+    return response.genres ?? {};
+  });
 }
 
 export async function fetchMovieDetails(id: string): Promise<MovieDetails> {

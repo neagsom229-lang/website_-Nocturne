@@ -8,6 +8,7 @@ export class MovieSearchError extends Error {
   }
 }
 
+export { requestTmdb };
 async function requestTmdb(path, params = {}, cacheKey) {
   const apiKey = process.env.TMDB_API_KEY;
   if (!apiKey) {
@@ -116,6 +117,11 @@ export function normalizeMovie(movie) {
     tmdb_id: movie.id,
     rating: Number.isFinite(movie.vote_average) ? movie.vote_average : null,
     overview: movie.overview ?? '',
+    backdrop_url: movie.backdrop_path ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}` : null,
+    vote_count: movie.vote_count ?? 0,
+    popularity: movie.popularity ?? 0,
+    media_type: movie.media_type ?? 'movie',
+    genre_ids: Array.isArray(movie.genres) ? movie.genres.map(({ id }) => id).filter((id) => Number.isInteger(id)) : [],
   };
 }
 
@@ -139,7 +145,23 @@ export function normalizeMovieDetails(movie, videos) {
       ? movie.genres.flatMap(({ id }) => Number.isInteger(id) ? [id] : [])
       : [],
     cast: Array.isArray(movie.credits?.cast)
-      ? movie.credits.cast.slice(0, 12).map(({ id, name, character }) => ({ id, name, character }))
+      ? movie.credits.cast.slice(0, 12).map(({ id, name, character, profile_path }) => ({
+        id,
+        name,
+        character,
+        profile_url: profile_path ? `https://image.tmdb.org/t/p/w185${profile_path}` : null,
+      }))
+      : [],
+    crew: Array.isArray(movie.credits?.crew)
+      ? movie.credits.crew
+        .filter((person) => person.job === 'Director' || person.job === 'Writer' || person.job === 'Screenplay')
+        .slice(0, 8)
+        .map(({ id, name, job, profile_path }) => ({
+          id,
+          name,
+          job,
+          profile_url: profile_path ? `https://image.tmdb.org/t/p/w185${profile_path}` : null,
+        }))
       : [],
     trailer_url: trailer ? `https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}` : null,
   };
