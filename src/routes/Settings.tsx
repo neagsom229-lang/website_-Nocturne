@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Avatar } from '../components/Avatar';
 import { FollowButton } from '../components/FollowButton';
 import { WorkspaceShell } from '../components/WorkspaceShell';
-import { deleteMyAccount, getMyProfile, getUserConnections, updateMyProfile, type SocialUser } from '../lib/socialApi';
-import { useFocusTrap } from '../lib/useFocusTrap';
+import { getMyProfile, getUserConnections, updateMyProfile, type SocialUser } from '../lib/socialApi';
 
 export function Settings() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -19,17 +18,7 @@ export function Settings() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const deleteDialogRef = useRef<HTMLElement | null>(null);
   const activeTab = params.get('tab') === 'following' ? 'following' : 'profile';
-  useFocusTrap(deleteDialogRef, confirmDelete);
-
-  useEffect(() => {
-    if (!confirmDelete) return;
-    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setConfirmDelete(false); };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmDelete]);
 
   useEffect(() => {
     let active = true;
@@ -64,16 +53,6 @@ export function Settings() {
     }
   }
 
-  async function removeAccount() {
-    setError('');
-    try {
-      await deleteMyAccount();
-      await signOut();
-    } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Could not delete your account.');
-      setConfirmDelete(false);
-    }
-  }
 
   function selectTab(next: 'profile' | 'following') {
     const nextParams = new URLSearchParams(params);
@@ -134,8 +113,8 @@ export function Settings() {
               <hr />
               <div className="settings-danger">
                 <h3>Danger zone</h3>
-                <p>Soft-delete your account. Your profile will no longer be visible.</p>
-                <button type="button" className="social-button social-button--danger" onClick={() => setConfirmDelete(true)}>Delete account</button>
+                <p>Account deletion and security controls live in Security settings.</p>
+                <Link className="social-button social-button--danger" to="/settings/security">Open security settings</Link>
               </div>
             </section>
           </div>
@@ -153,18 +132,6 @@ export function Settings() {
             ))}
             {!people.length ? <p className="social-empty">You’re not following anyone yet.</p> : null}
           </section>
-        ) : null}
-        {confirmDelete ? (
-          <div className="social-modal-backdrop" role="presentation" onClick={() => setConfirmDelete(false)}>
-            <section ref={deleteDialogRef} className="social-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={(e) => e.stopPropagation()}>
-              <h2 id="delete-account-title">Delete your account?</h2>
-              <p>Your profile will be hidden and your session will end. This cannot be undone here.</p>
-              <div className="social-modal__actions">
-                <button type="button" className="social-button" onClick={() => setConfirmDelete(false)}>Cancel</button>
-                <button type="button" className="social-button social-button--danger" onClick={() => void removeAccount()}>Delete account</button>
-              </div>
-            </section>
-          </div>
         ) : null}
       </main>
     </WorkspaceShell>

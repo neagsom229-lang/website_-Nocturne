@@ -317,7 +317,7 @@ export function SettingsSecurity() {
                 className="btn"
                 disabled={deleteConfirmText !== 'DELETE' || deleting}
                 onClick={() => void handleDeleteAccount()}
-                style={{ background: 'var(--tp-danger)', color: '#fff' }}
+                style={{ background: 'var(--tp-danger)', color: 'var(--tp-danger-ink, #fff)' }}
               >
                 {deleting ? 'Deleting…' : 'Delete Account'}
               </button>
