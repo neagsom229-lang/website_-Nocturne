@@ -531,8 +531,14 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     }
   }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying, recordPlayHistory]);
 
+  const routeChangeRef = useRef(false);
   useEffect(() => {
     setMobileMenuOpen(false);
+    if (routeChangeRef.current) {
+      const main = document.getElementById('main-content');
+      main?.focus({ preventScroll: true });
+    }
+    routeChangeRef.current = true;
   }, [location.pathname]);
 
   async function selectTrack(mix: Mix, track: Track) {
