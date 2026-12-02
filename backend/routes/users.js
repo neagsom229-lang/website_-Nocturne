@@ -190,12 +190,26 @@ export function createUsersRouter({ database, authenticate }) {
     if (!canViewProfile(profile, request.user?.id)) {
       return response.status(profile ? 403 : 404).json({ error: 'Profile not found.' });
     }
+    const limit = Math.min(Math.max(parseInt(request.query.limit, 10) || 20, 1), 100);
+    const offset = Math.max(parseInt(request.query.offset, 10) || 0, 0);
     const items = await database.prepare(`
-      SELECT ml.media_type AS "mediaType", ml.media_id AS "mediaId", ml.created_at AS "createdAt"
-      FROM media_likes ml
-      WHERE ml.user_id = $1
-      ORDER BY ml.created_at DESC
-    `).all(profile.id);
+      SELECT
+        ml.id AS "libraryId",
+        ml.external_id AS "externalId",
+        ml.type,
+        ml.provider,
+        ml.title,
+        ml.artist,
+        ml.media_type AS "mediaType",
+        ml.thumbnail_url AS "thumbnailUrl",
+        ml.stream_url AS "streamUrl",
+        ml.external_url AS "externalUrl"
+      FROM likes l
+      JOIN media_library ml ON ml.id = l.media_library_id
+      WHERE l.user_id = $1
+      ORDER BY l.created_at DESC
+      LIMIT $2 OFFSET $3
+    `).all(profile.id, limit, offset);
     return response.json({ items });
   });
 
