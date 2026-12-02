@@ -16,6 +16,7 @@ import './styles/dating.css';
 import './styles/landing.css';
 import './styles/auth.css';
 import './styles/workspace.css';
+import './styles/movies.css';
 import './styles/playlists.css';
 import './styles/discovery.css';
 import './styles/social.css';

@@ -62,3 +62,29 @@ export function formatClock(totalSeconds: number): string {
   const seconds = safe % 60;
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
+
+/** Scoped hotkey handler — only fires when no text input is focused. */
+export function useHotkeys(handlers: Record<string, (e: KeyboardEvent) => void>) {
+  const focusedRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // If an input or textarea is focused, don't intercept (let browser handle it)
+      const target = e.target as HTMLElement;
+      if (target.isContentEditable) return;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+        focusedRef.current = e.target as HTMLInputElement;
+        return;
+      }
+      // If focus just moved off an input, clear the ref
+      if (focusedRef.current && (e.target as Element).tagName !== 'INPUT' && (e.target as Element).tagName !== 'TEXTAREA') {
+        focusedRef.current = null;
+      }
+      if (focusedRef.current) return;
+      const handler = handlers[e.key];
+      if (handler) handler(e);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [handlers]);
+}

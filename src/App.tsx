@@ -65,34 +65,6 @@ export function App() {
     document.body.classList.toggle("no-anim", noAnim);
   }, []);
 
-  useEffect(() => {
-    // Keyboard shortcuts - prevent default behaviors
-    const handler = (e: KeyboardEvent) => {
-      // Ctrl+/Cmd + F - prevent browser find
-      if ((e.metaKey || e.ctrlKey) && e.key === "f") {
-        e.preventDefault();
-      }
-      // Escape - prevent page scroll
-      if (e.key === "Escape") {
-        e.preventDefault();
-      }
-      // ? - prevent default
-      if (e.key === "?" && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-      }
-      // Ctrl+/Cmd + Z - prevent browser undo
-      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
-        e.preventDefault();
-      }
-      // Ctrl+/Cmd + R - prevent browser reload (we handle this ourselves)
-      if ((e.metaKey || e.ctrlKey) && e.key === "r") {
-        e.preventDefault();
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
-
   return (
     <ErrorBoundary fallback={<ServerErrorPage />}>
       <Suspense fallback={<RouteLoading />}>
