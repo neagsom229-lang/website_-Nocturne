@@ -97,13 +97,13 @@ export function SignIn() {
         <div className="tp-fx auth-page__fx" aria-hidden="true" />
         <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
         <section className="auth-card" aria-labelledby="verify-prompt-title">
-          <span className="auth-card__lamp" aria-hidden="true">✳</span>
+          <span className="auth-card__lamp" aria-hidden="true">✦</span>
           <h1 id="verify-prompt-title" className="t-h1">Verify your email</h1>
           <p className="t-small t-mute" style={{ marginBottom: '16px' }}>
             Your account exists, but your email hasn't been verified yet. Check your inbox or resend the verification link.
           </p>
           {resendSuccess ? (
-            <p className="t-small" style={{ color: '#639f75', marginBottom: '16px' }}>Verification email resent successfully!</p>
+            <p className="t-small" style={{ color: 'var(--tp-ok)', marginBottom: '16px' }}>Verification email resent successfully!</p>
           ) : null}
           <div style={{ display: 'grid', gap: '10px' }}>
             <button
@@ -120,7 +120,7 @@ export function SignIn() {
               style={{ background: 'none', border: 'none', color: 'var(--tp-acc)', cursor: 'pointer' }}
               onClick={() => setError(null)}
             >
-              ← Back to sign in
+              ← ← Back to sign in
             </button>
           </div>
         </section>
@@ -133,12 +133,12 @@ export function SignIn() {
       <div className="tp-fx auth-page__fx" aria-hidden="true" />
       <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
       <section className="auth-card" aria-labelledby="signin-title">
-        <span className="auth-card__lamp" aria-hidden="true">✳</span>
+        <span className="auth-card__lamp" aria-hidden="true">✦</span>
         <h1 id="signin-title" className="t-h1">Welcome back</h1>
         <p className="t-small t-mute">Step into your room. The night is long.</p>
 
         {error && <p className="auth-form__error" role="alert">{error.message}</p>}
-        {magicSent && <p className="t-small" role="status" style={{ color: '#639f75', margin: '8px 0' }}>Magic link sent! Check your email.</p>}
+        {magicSent && <p className="t-small" role="status" style={{ color: 'var(--tp-ok)', margin: '8px 0' }}>Magic link sent! Check your email.</p>}
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="auth-field">
@@ -200,7 +200,7 @@ export function SignIn() {
 
         <div className="auth-footer" style={{ marginTop: '20px', textAlign: 'center' }}>
           <p className="t-small t-mute">
-            Don't have a room yet? <Link to="/auth/signup" style={{ color: 'var(--tp-acc)', textDecoration: 'none' }}>Create one</Link>
+            Don't have a room yet? <Link to="/auth/register" style={{ color: 'var(--tp-acc)', textDecoration: 'none' }}>Create one</Link>
           </p>
         </div>
       </section>

@@ -102,7 +102,7 @@ export function VerifyEmail() {
             <p className="auth-form__error" role="alert">{errorMessage}</p>
             <div style={{ marginTop: '14px', display: 'grid', gap: '10px' }}>
               {resendSent ? (
-                <p className="t-small" style={{ color: '#639f75' }}>New verification email sent!</p>
+                <p className="t-small" style={{ color: 'var(--tp-ok)' }}>New verification email sent!</p>
               ) : (
                 <>
                   <input

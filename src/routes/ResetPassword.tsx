@@ -72,7 +72,7 @@ export function ResetPassword() {
         <h1 id="reset-title" className="t-h1">Set new password</h1>
         {success ? (
           <div>
-            <p className="t-small t-mute" style={{ marginBottom: '16px', color: '#639f75' }}>Your password has been successfully updated.</p>
+            <p className="t-small t-mute" style={{ marginBottom: '16px', color: 'var(--tp-ok)' }}>Your password has been successfully updated.</p>
             <Link to="/auth/login" className="btn btn--primary auth-form__submit" style={{ textDecoration: 'none' }}>
               Sign in with new password
             </Link>

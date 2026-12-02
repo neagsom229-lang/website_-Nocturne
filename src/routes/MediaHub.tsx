@@ -386,7 +386,7 @@ export function MusicLibraryPage() {
           icon="library"
           title="Sign in to see your library."
           body="Save songs, podcasts, and movies to keep them close."
-          action={<Link className="btn btn--primary btn--sm" to="/signin">Sign in</Link>}
+          action={<Link className="btn btn--primary btn--sm" to="/auth/login">Sign in</Link>}
         />
       </section>
     );

@@ -86,7 +86,7 @@ export function ProfilePage() {
   }
 
   const ownProfile = profile?.id === user?.id;
-  if (loading) return <WorkspaceShell><section className="social-page" role="status">Opening this profile…</section></WorkspaceShell>;
+  if (loading) return <WorkspaceShell><section className="social-page" role="status">Opening this profile...</section></WorkspaceShell>;
   if (error && !profile) {
     return <WorkspaceShell><section className="social-page"><div className="music-error" role="alert">{error}</div></section></WorkspaceShell>;
   }
@@ -142,7 +142,7 @@ export function ProfilePage() {
               ))}
             </div>
             {error ? <p className="social-inline-error" role="alert">{error}</p> : null}
-            {contentLoading ? <div className="social-loading" role="status">Gathering this corner…</div> : null}
+            {contentLoading ? <div className="social-loading" role="status">Gathering this corner...</div> : null}
             {!contentLoading && activeTab === 'playlists' ? (
               playlists.length ? (
                 <div className="profile-playlist-grid">

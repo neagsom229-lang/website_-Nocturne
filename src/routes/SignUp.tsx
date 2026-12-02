@@ -23,9 +23,9 @@ export function SignUp() {
     if (/[0-9]/.test(pwd)) score++;
     if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-    if (score <= 2) return { label: 'Weak', color: '#e78377', width: '33%' };
-    if (score <= 3) return { label: 'Medium', color: '#d9ab55', width: '66%' };
-    return { label: 'Strong', color: '#639f75', width: '100%' };
+    if (score <= 2) return { label: 'Weak', color: 'var(--tp-danger)', width: '33%' };
+    if (score <= 3) return { label: 'Medium', color: 'var(--tp-accent, #d9ab55)', width: '66%' };
+    return { label: 'Strong', color: 'var(--tp-ok)', width: '100%' };
   }
 
   const strength = getPasswordStrength(password);

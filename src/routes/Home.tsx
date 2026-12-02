@@ -86,10 +86,6 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
 
   const failedCount = [trending.error, releases.error, playlists.error, forYou.error, following.error].filter(Boolean).length;
 
-  // ── Infinite scroll state ──────────────────────────────────────────────
-  const [hasMore, setHasMore] = useState(true);
-  const markLoadMoreDone = useCallback(() => setHasMore(true), []);
-
   const heroItems = useMemo(() => [
     ...trending.items.movies,
     ...releases.items.podcasts,
@@ -177,7 +173,7 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
     <div className="discovery-home">
       <Breadcrumbs items={crumbs} />
       {failedCount >= 3 ? (
-        <div className="discovery-banner-error" role="alert" style={{ background: 'var(--color-surface-elevated, #222)', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="discovery-banner-error" role="alert" style={{ background: 'var(--tp-surf-2)', padding: '12px 20px', borderRadius: '8px', marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid var(--tp-line)' }}>
           <span>Some sections are temporarily unavailable. We are trying to reconnect.</span>
         </div>
       ) : null}
@@ -257,7 +253,7 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
       ) : authLoaded ? (
         <section className="discovery-shelf" aria-label="For You">
           <div className="discovery-shelf__heading"><h2>For You</h2></div>
-          <p className="t-small t-mute" style={{ padding: '0 8px 16px' }}>Sign in to see personalized recommendations.</p>
+          <p className="t-small t-mute" style={{ padding: '0 8px 16px' }}>Sign in to see personalized recommendations. <Link to="/auth/login" style={{ color: 'var(--tp-acc)' }}>Sign in</Link></p>
         </section>
       ) : null}
       {signedIn ? (
@@ -288,8 +284,8 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
                   </div>
                   <p>
                     {activity.type === 'playlist' ? 'created a playlist' : activity.type === 'like' ? 'liked' : 'left a note on'}
-                    {' “'}{activity.title}{'”'}
-                    {activity.body ? <span style={{ display: 'block', marginTop: '4px', fontStyle: 'italic' }}> — {activity.body}</span> : null}
+                    {' "'}{activity.title}{'"'}
+                    {activity.body ? <span style={{ display: 'block', marginTop: '4px', fontStyle: 'italic' }}> "{activity.body}"</span> : null}
                   </p>
                   {activity.playlistId ? <Link className="following-feed__open" to={`/playlists/${activity.playlistId}`}>Open playlist</Link> : null}
                 </article>
@@ -319,33 +315,6 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
             <small>{playlist.itemCount} tracks · {playlist.ownerDisplayName}</small>
           </Link>
         )} />
-
-      {/* Load more button */}
-      {hasMore && (
-        <button
-          type="button"
-          onClick={() => {
-            markLoadMoreDone();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="discovery-home__load-more"
-          style={{
-            margin: '32px auto 0',
-            display: 'block',
-            padding: '8px 16px',
-            fontSize: 12,
-            color: 'var(--tp-mute)',
-            background: 'var(--tp-surf-2)',
-            border: '1px solid var(--tp-line)',
-            borderRadius: 8,
-            cursor: 'pointer',
-            transition: 'background 0.15s',
-          }}
-        >
-          Load more content
-        </button>
-      )}
-
     </div>
   );
 }

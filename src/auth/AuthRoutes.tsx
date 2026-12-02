@@ -7,7 +7,7 @@ export function ProtectedRoutes() {
   const location = useLocation();
 
   if (loading) {
-    return <main className="auth-loading" role="status">Turning the little key…</main>;
+    return <main className="auth-loading" role="status">Turning the little key...</main>;
   }
   if (!user) {
     return <Navigate to="/auth/login" replace state={{ from: location }} />;

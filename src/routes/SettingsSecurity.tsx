@@ -246,7 +246,7 @@ export function SettingsSecurity() {
                 <div>
                   <div style={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     {s.device}
-                    {s.isCurrent && <span className="badge" style={{ background: 'var(--tp-acc)', color: '#fff', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px' }}>This device</span>}
+                    {s.isCurrent && <span className="badge" style={{ background: 'var(--tp-acc)', color: 'var(--tp-acc-ink, #fff)', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px' }}>This device</span>}
                   </div>
                   <div className="t-small t-mute" style={{ marginTop: '4px' }}>IP: {s.ip} • Last active: {new Date(s.lastUsedAt ?? Date.now()).toLocaleString()}</div>
                 </div>
@@ -277,8 +277,8 @@ export function SettingsSecurity() {
       </section>
 
       {/* Delete Account */}
-      <section className="auth-card" style={{ maxWidth: '100%', padding: '24px', border: '1px solid #ef444433' }}>
-        <h2 className="t-h2" style={{ fontSize: '1.2rem', color: '#ef4444', marginBottom: '8px' }}>Delete Account</h2>
+      <section className="auth-card" style={{ maxWidth: '100%', padding: '24px', border: '1px solid color-mix(in oklab, var(--tp-danger) 20%, transparent)' }}>
+        <h2 className="t-h2" style={{ fontSize: '1.2rem', color: 'var(--tp-danger)', marginBottom: '8px' }}>Delete Account</h2>
         <p className="t-small t-mute" style={{ marginBottom: '16px' }}>Permanently deactivate your Nocturne account and remove your personal data.</p>
         <button type="button" className="btn" onClick={() => setShowDeleteModal(true)} style={{ background: '#ef444422', color: '#ef4444', border: '1px solid #ef444455' }}>
           Delete Account…
@@ -288,8 +288,8 @@ export function SettingsSecurity() {
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '16px' }}>
-          <div style={{ background: '#181b22', padding: '24px', borderRadius: '12px', maxWidth: '400px', width: '100%', border: '1px solid #2a2f3d' }}>
-            <h3 className="t-h3" style={{ color: '#ef4444', marginBottom: '12px' }}>Are you absolutely sure?</h3>
+          <div style={{ background: 'var(--tp-surf)', padding: '24px', borderRadius: '12px', maxWidth: '400px', width: '100%', border: '1px solid var(--tp-line)' }}>
+            <h3 className="t-h3" style={{ color: 'var(--tp-danger)', marginBottom: '12px' }}>Are you absolutely sure?</h3>
             <p className="t-small t-mute" style={{ marginBottom: '16px' }}>This action cannot be undone. Type <strong>DELETE</strong> below to confirm.</p>
             <input
               type="text"
@@ -306,7 +306,7 @@ export function SettingsSecurity() {
                 className="btn"
                 disabled={deleteConfirmText !== 'DELETE' || deleting}
                 onClick={() => void handleDeleteAccount()}
-                style={{ background: '#ef4444', color: '#fff' }}
+                style={{ background: 'var(--tp-danger)', color: '#fff' }}
               >
                 {deleting ? 'Deleting…' : 'Delete Account'}
               </button>

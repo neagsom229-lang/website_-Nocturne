@@ -51,7 +51,7 @@ function RouteLoading() {
   return (
     <main className="route-loading" role="status">
       <span className="route-loading__spinner" aria-hidden="true" />
-      <span>Making a little room…</span>
+      <span>Making a little room...</span>
     </main>
   );
 }
