@@ -191,7 +191,7 @@ function PlayerDock() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggle, seek, persistSeek, progress, track?.seconds, volume, setVolume, optimisticPlaying]);
+  }, [toggle, seek, persistSeek, progress, track?.seconds, volume, setVolume, optimisticPlaying, setOptimisticPlaying]);
 
   return (
     <>

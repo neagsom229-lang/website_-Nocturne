@@ -72,6 +72,24 @@ export function SignIn() {
     }
   }
 
+  async function handleGoogleSignIn() {
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (err: unknown) {
+      setError({ message: (err as Error)?.message || 'Could not start Google sign-in.' });
+    }
+  }
+
+  async function handleFacebookSignIn() {
+    setError(null);
+    try {
+      await signInWithFacebook();
+    } catch (err: unknown) {
+      setError({ message: (err as Error)?.message || 'Could not start Facebook sign-in.' });
+    }
+  }
+
   if (error?.code === 'email_not_verified') {
     return (
       <main className="auth-page">
@@ -128,6 +146,7 @@ export function SignIn() {
               id="email"
               type="email"
               required
+              autoComplete="email"
               className="input auth-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -143,6 +162,7 @@ export function SignIn() {
               id="password"
               type="password"
               required
+              autoComplete="current-password"
               className="input auth-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -169,10 +189,10 @@ export function SignIn() {
         <div className="auth-divider"><span>or continue with</span></div>
 
         <div className="auth-providers">
-          <button type="button" className="btn btn--provider" onClick={() => void signInWithGoogle()}>
+          <button type="button" className="btn btn--provider" onClick={() => void handleGoogleSignIn()}>
             <Icon name="star" size={16} /> Google
           </button>
-          <button type="button" className="btn btn--provider" onClick={() => void signInWithFacebook()}>
+          <button type="button" className="btn btn--provider" onClick={() => void handleFacebookSignIn()}>
             <Icon name="heart" size={16} /> Facebook
           </button>
         </div>

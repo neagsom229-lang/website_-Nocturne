@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "description": "BEDROOM POP — a Design Studio theme demo pack: lo-fi music app, podcast app, music journal, dating app and landing page in one React project.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "vite",
@@ -14,9 +17,15 @@
     "diagnose:discover": "node backend/scripts/diagnose-discover.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test && vitest run",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "node --test",
+    "test:frontend": "vitest run",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

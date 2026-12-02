@@ -22,6 +22,7 @@ import { searchExternalMedia, MediaSearchError } from './mediaSearch.js';
 import { supabaseClient } from './lib/supabaseAdmin.js';
 
 import { createAuthRouter } from './routes/authSupabase.js';
+import { createAuthLimiter } from './lib/authLimiter.js';
 import { validateAndLoadConfig } from './config.js';
 import { isOriginAllowed } from './lib/origins.js';
 
@@ -384,13 +385,9 @@ app.get('/api/admin/cache-stats', (request, response) => {
   return response.json(getCacheStats());
 });
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { error: 'Too many sign-in attempts. Take a breath and try again in a little while.' },
-});
+// Credential budget for POSTs under /api/auth; safe GETs (session probes,
+// OAuth redirect starts) are skipped — see backend/lib/authLimiter.js.
+const authLimiter = createAuthLimiter();
 
 app.use('/api/auth', authLimiter, createAuthRouter({
   database: db,

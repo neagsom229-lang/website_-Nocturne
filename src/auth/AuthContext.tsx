@@ -107,12 +107,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               setLoading(false);
             }
             return;
-          } else {
-            if (active && attempt === retries) {
-              setUser(null);
-              setLoading(false);
-            }
           }
+          const transient = response.status === 502 || response.status === 503 || response.status === 504;
+          if (transient && attempt < retries) {
+            await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+            continue;
+          }
+          if (active && (attempt === retries || !transient)) {
+            setUser(null);
+            setLoading(false);
+          }
+          if (!transient) return;
         } catch (error: unknown) {
           if (!active || (error instanceof Error && error.name === 'AbortError')) {
             return;

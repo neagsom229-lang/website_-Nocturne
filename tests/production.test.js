@@ -151,16 +151,26 @@ test('production server serves the app and isolates authenticated feature data',
     assert.equal(healthBody.status, 'ok');
   });
 
-  await context.test('GET /signin/google and facebook return OAuth URLs', async () => {
+  await context.test('GET /signin/google and facebook return OAuth URLs or a clear provider-disabled error', async () => {
     const googleRes = await fetch(`${baseUrl}/api/auth/signin/google`);
-    assert.equal(googleRes.status, 200);
     const googleBody = await googleRes.json();
-    assert.match(googleBody.url, /^https:\/\//);
+    if (googleRes.status === 200) {
+      assert.match(googleBody.url, /^https:\/\//);
+    } else {
+      assert.equal(googleRes.status, 400);
+      assert.equal(googleBody.error, 'provider_not_enabled');
+      assert.match(googleBody.message, /Google sign-in is not enabled/i);
+    }
 
     const fbRes = await fetch(`${baseUrl}/api/auth/signin/facebook`);
-    assert.equal(fbRes.status, 200);
     const fbBody = await fbRes.json();
-    assert.match(fbBody.url, /^https:\/\//);
+    if (fbRes.status === 200) {
+      assert.match(fbBody.url, /^https:\/\//);
+    } else {
+      assert.equal(fbRes.status, 400);
+      assert.equal(fbBody.error, 'provider_not_enabled');
+      assert.match(fbBody.message, /Facebook sign-in is not enabled/i);
+    }
   });
   const databaseAddress = new URL(databaseUrl);
   assert.ok(

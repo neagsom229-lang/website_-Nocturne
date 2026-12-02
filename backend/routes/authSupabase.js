@@ -395,12 +395,17 @@ export function createAuthRouter({ database, cookieOptions, sessionCookie, initi
         },
       });
       if (error || !data?.url) {
-        return response.status(500).json({ error: 'oauth_init_failed' });
+        const msg = String(error?.msg || error?.message || '');
+        if (msg.toLowerCase().includes('provider is not enabled') || error?.error_code === 'validation_failed') {
+          return response.status(400).json({ error: 'provider_not_enabled', message: 'Google sign-in is not enabled in Supabase. In Supabase Dashboard go to Authentication > Providers > Google, enable it, and add your Google OAuth Client ID/Secret.' });
+        }
+        console.error('[auth] google oauth init failed:', error);
+        return response.status(500).json({ error: 'oauth_init_failed', message: 'Could not start Google sign-in. Please try again.' });
       }
       return response.json({ url: data.url });
     } catch (err) {
       console.error('[auth] google oauth init failed:', err);
-      return response.status(500).json({ error: 'oauth_init_failed' });
+      return response.status(500).json({ error: 'oauth_init_failed', message: 'Could not start Google sign-in. Please try again.' });
     }
   });
 
@@ -415,12 +420,17 @@ export function createAuthRouter({ database, cookieOptions, sessionCookie, initi
         },
       });
       if (error || !data?.url) {
-        return response.status(500).json({ error: 'oauth_init_failed' });
+        const msg = String(error?.msg || error?.message || '');
+        if (msg.toLowerCase().includes('provider is not enabled') || error?.error_code === 'validation_failed') {
+          return response.status(400).json({ error: 'provider_not_enabled', message: 'Facebook sign-in is not enabled in Supabase. In Supabase Dashboard go to Authentication > Providers > Facebook, enable it, and add your Facebook App ID/Secret.' });
+        }
+        console.error('[auth] facebook oauth init failed:', error);
+        return response.status(500).json({ error: 'oauth_init_failed', message: 'Could not start Facebook sign-in. Please try again.' });
       }
       return response.json({ url: data.url });
     } catch (err) {
       console.error('[auth] facebook oauth init failed:', err);
-      return response.status(500).json({ error: 'oauth_init_failed' });
+      return response.status(500).json({ error: 'oauth_init_failed', message: 'Could not start Facebook sign-in. Please try again.' });
     }
   });
 

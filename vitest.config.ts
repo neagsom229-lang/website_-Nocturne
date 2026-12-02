@@ -8,5 +8,8 @@ export default defineConfig({
     include: ['tests/**/*.test.tsx', 'tests/**/*.test.ts'],
     exclude: ['tests/e2e/**'],
     clearMocks: true,
+    // Spawning one jsdom worker per core over-subscribes Windows machines and
+    // trips vitest's worker heartbeat ("Timeout waiting for worker to respond").
+    maxWorkers: 2,
   },
 });

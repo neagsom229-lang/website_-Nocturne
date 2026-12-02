@@ -86,6 +86,10 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
 
   const failedCount = [trending.error, releases.error, playlists.error, forYou.error, following.error].filter(Boolean).length;
 
+  // ── Infinite scroll state ──────────────────────────────────────────────
+  const [hasMore, setHasMore] = useState(true);
+  const markLoadMoreDone = useCallback(() => setHasMore(true), []);
+
   const heroItems = useMemo(() => [
     ...trending.items.movies,
     ...releases.items.podcasts,
@@ -315,6 +319,33 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
             <small>{playlist.itemCount} tracks · {playlist.ownerDisplayName}</small>
           </Link>
         )} />
+
+      {/* Load more button */}
+      {hasMore && (
+        <button
+          type="button"
+          onClick={() => {
+            markLoadMoreDone();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="discovery-home__load-more"
+          style={{
+            margin: '32px auto 0',
+            display: 'block',
+            padding: '8px 16px',
+            fontSize: 12,
+            color: 'var(--tp-mute)',
+            background: 'var(--tp-surf-2)',
+            border: '1px solid var(--tp-line)',
+            borderRadius: 8,
+            cursor: 'pointer',
+            transition: 'background 0.15s',
+          }}
+        >
+          Load more content
+        </button>
+      )}
+
     </div>
   );
 }

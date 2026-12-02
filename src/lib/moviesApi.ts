@@ -110,6 +110,11 @@ export async function fetchUpcomingMovies(): Promise<MovieSummary[]> {
   return response.results;
 }
 
+export async function fetchNowPlayingMovies(): Promise<MovieSummary[]> {
+  const response = await request<{ results: MovieSummary[] }>('/api/movies/now-playing');
+  return response.results;
+}
+
 export async function fetchMovieDetails(id: string): Promise<MovieDetails> {
   return loadMovieDetails(id);
 }

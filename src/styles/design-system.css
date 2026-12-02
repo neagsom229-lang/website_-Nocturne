@@ -4,3 +4,359 @@
   --tp-acc-ink: #2a1c24;
   --tp-grad: linear-gradient(135deg, var(--tp-acc), var(--tp-acc-2));
 }
+
+/* --- streambert-inspired enhancements --- */
+
+/* Compact mode - reduces spacing for power users */
+body.compact-mode {
+  --tp-sh: 0 6px 16px rgba(20,20,40,.08);
+  --tp-sh-sm: 0 4px 12px rgba(20,20,40,.07);
+}
+
+/* No-animations mode for accessibility */
+body.no-anim *,
+body.no-anim *::before,
+body.no-anim *::after {
+  transition-duration: 0.001ms !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Trending badge style */
+.badge--trending {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--tp-acc);
+  color: var(--tp-acc-ink);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  animation: tp-pulse 2s ease-in-out infinite;
+}
+
+/* Progress bar */
+.progress-- streaming {
+  height: 4px;
+  background: var(--tp-surf-2);
+  border-radius: 2px;
+}
+
+.progress-- streaming__bar {
+  height: 100%;
+  background: var(--tp-acc);
+  border-radius: 2px;
+  transition: width var(--tp-dur) var(--tp-ease);
+}
+
+/* Sidebar-style navigation for web */
+.sidebar-nav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 72px;
+  background: var(--tp-surf);
+  border-right: 1px solid var(--tp-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 6px;
+  z-index: 100;
+  box-shadow: var(--tp-sh);
+}
+
+/* Trending carousel */
+.carousel__container {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tp-r-lg);
+  background: var(--tp-surf);
+  border: 1px solid var(--tp-line);
+  box-shadow: var(--tp-sh);
+}
+
+.carousel__track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+/• Item */
+.carousel__item {
+  flex: none;
+  border-radius: var(--tp-r);
+  background: var(--tp-surf2);
+  border: 1px solid var(--tp-line);
+  transition: var(--tp-dur) var(--tp-ease);
+  min-width: 150px;
+}
+
+.carousel__item:hover {
+  border-color: var(--tp-acc);
+  transform: translateY(-2px);
+}
+
+/* Toast notification */
+.toast--success {
+  position: fixed;
+  bottom: 24px;
+  left: calc(var(--sidebar-width) + 24px);
+  z-index: 500;
+  background: var(--tp-surf2);
+  border: 1px solid var(--tp-line);
+  color: var(--tp-ink);
+  padding: 12px 20px;
+  border-radius: var(--tp-r-btn);
+  font-size: 13px;
+  box-shadow: var(--tp-sh);
+  animation: toast-slide-in 240ms var(--tp-ease) both;
+}
+
+@keyframes toast-slide-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Keyboard shortcut indicator */
+.shortcut-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--tp-r-btn);
+  background: var(--tp-surf-2);
+  color: var(--tp-mute);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* Season/episode badge */
+.badge--season {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Rating badge */
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--tp-r-sm);
+  background: var(--tp-surf-2);
+  color: var(--tp-mute);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 48px;
+  text-align: center;
+  color: var(--tp-mute);
+}
+
+.empty-state svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.3;
+}
+
+.empty-state h3 {
+  font-family: var(--tp-font-display);
+  font-size: 28px;
+  color: var(--tp-ink);
+}
+
+.empty-state p {
+  font-size: 14px;
+  max-width: 300px;
+  line-height: 1.6;
+}
+
+/* Card hover enhancement */
+.card--tap {
+  transition: transform var(--tp-dur) var(--tp-ease),
+    border-color var(--tp-dur) var(--tp-ease);
+}
+
+.card--tap:hover {
+  border-color: var(--tp-acc);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.card--tap:active {
+  transform: scale(var(--tp-press));
+}
+
+/* Grid compact mode */
+body.compact-mode .cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 10px;
+}
+
+body.compact-mode .card-info {
+  padding: 6px 8px;
+}
+
+body.compact-mode .card-title {
+  font-size: 11px;
+}
+
+body.compact-mode .card-year {
+  font-size: 10px;
+}
+
+/* Search with history */
+.search-history {
+  padding: 8px 4px 4px;
+}
+
+.search-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px 8px;
+}
+
+.search-history-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--tp-mute);
+}
+
+.search-history-clear {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--tp-mute);
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.search-history-clear:hover {
+  color: var(--tp-acc);
+}
+
+.search-history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--tp-r-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.search-history-item:hover {
+  background: var(--tp-surf2);
+}
+
+.search-history-item .search-history-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--tp-mute);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.search-history-item:hover .search-history-remove {
+  opacity: 1;
+}
+
+.search-history-item:hover .search-history-remove:hover {
+  color: var(--tp-acc);
+}
+
+/* Player progress */
+.player-progress {
+  margin-top: 6px;
+  height: 2px;
+  background: var(--tp-border);
+  border-radius: 1px;
+}
+
+.player-progress-fill {
+  height: 100%;
+  background: var(--tp-acc);
+  border-radius: 1px;
+  transition: width 0.3s;
+}
+
+/* Avatar with accent */
+.avatar--acc {
+  background: var(--tp-grad);
+  color: var(--tp-acc-ink);
+  border-color: transparent;
+}
+
+/* Divider */
+.divider {
+  height: var(--tp-bw);
+  background: var(--tp-line);
+  border: none;
+}
+
+.divider--labelled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--tp-mute);
+  font-family: var(--tp-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--tp-line);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tp-acc);
+}

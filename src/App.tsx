@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ServerErrorPage } from './components/ServerErrorPage';
@@ -57,6 +57,42 @@ function RouteLoading() {
 }
 
 export function App() {
+  useEffect(() => {
+    // Apply classes based on localStorage
+    const compact = localStorage.getItem("compact-mode") === "true";
+    const noAnim = localStorage.getItem("no-animations") === "true";
+    document.body.classList.toggle("compact-mode", compact);
+    document.body.classList.toggle("no-anim", noAnim);
+  }, []);
+
+  useEffect(() => {
+    // Keyboard shortcuts - prevent default behaviors
+    const handler = (e: KeyboardEvent) => {
+      // Ctrl+/Cmd + F - prevent browser find
+      if ((e.metaKey || e.ctrlKey) && e.key === "f") {
+        e.preventDefault();
+      }
+      // Escape - prevent page scroll
+      if (e.key === "Escape") {
+        e.preventDefault();
+      }
+      // ? - prevent default
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+      }
+      // Ctrl+/Cmd + Z - prevent browser undo
+      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
+        e.preventDefault();
+      }
+      // Ctrl+/Cmd + R - prevent browser reload (we handle this ourselves)
+      if ((e.metaKey || e.ctrlKey) && e.key === "r") {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
   return (
     <ErrorBoundary fallback={<ServerErrorPage />}>
       <Suspense fallback={<RouteLoading />}>
