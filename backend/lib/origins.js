@@ -6,7 +6,8 @@ export function getAllowedOrigins() {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  const appUrl = process.env.APP_URL;
+const appUrl = process.env.APP_URL || process.env.AMPLIFY_APP_URL;
+
   const amplifyAppUrl = process.env.AMPLIFY_APP_URL;
 
   const originsSet = new Set([...envOrigins]);
