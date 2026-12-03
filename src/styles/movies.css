@@ -1422,6 +1422,16 @@
 .movie-cinema-hero__scrim--bottom {
   background: linear-gradient(to top, var(--tp-bg) 0%, rgba(11,11,15,.72) 22%, rgba(11,11,15,0) 58%);
 }
+@keyframes movie-hero-bg-in {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+.movie-cinema-hero__bg {
+  animation: movie-hero-bg-in 1200ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .movie-cinema-hero__bg { animation: none; }
+}
 .movie-cinema-hero__content {
   position: relative;
   z-index: 2;
@@ -1456,6 +1466,10 @@
   font-weight: 500;
   color: var(--tp-ink-2, var(--tp-ink));
 }
+.movie-cinema-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
+.movie-cinema-hero__meta svg { flex: none; }
+.movie-cinema-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
+.movie-cinema-hero__meta svg { flex: none; }
 .movie-cinema-hero__rating { color: var(--tp-acc); font-weight: 700; }
 .movie-cinema-hero__genres { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .movie-genre-chip {
@@ -1479,6 +1493,18 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.movie-cinema-hero__overview.is-expanded {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.movie-cinema-hero__overview-actions { margin-top: 10px; }
+.movie-cinema-hero__overview-actions .btn { min-height: 38px; padding: 0 14px; font-size: 13px; }
+.movie-cinema-hero__overview.is-expanded {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.movie-cinema-hero__overview-actions { margin-top: 10px; }
+.movie-cinema-hero__overview-actions .btn { min-height: 38px; padding: 0 14px; font-size: 13px; }
 .movie-cinema-hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1486,6 +1512,16 @@
   margin-top: 24px;
 }
 .movie-cinema-hero__actions .btn { min-height: 46px; }
+.movie-cinema-hero__actions .btn--ghost.is-saved {
+  border-color: color-mix(in oklab, var(--tp-acc) 55%, transparent);
+  color: var(--tp-acc);
+  background: color-mix(in oklab, var(--tp-acc) 10%, transparent);
+}
+.movie-cinema-hero__trailer-unavailable {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--tp-mute);
+}
 
 .movie-cinema-body {
   position: relative;
@@ -1556,6 +1592,14 @@
 .movie-tab:focus-visible { outline: 2px solid var(--tp-focus, var(--tp-acc)); outline-offset: -2px; border-radius: 8px; }
 .movie-overview { max-width: 70ch; line-height: 1.75; }
 .movie-error { margin-top: 16px; }
+.movie-detail-error {
+  margin: 40px auto;
+  max-width: 640px;
+  padding: 24px;
+  border: 1px solid var(--tp-line);
+  border-radius: 16px;
+  background: var(--tp-surf);
+}
 .movie-credits-dl--margin-top { margin-top: 24px; }
 .movie-credits-dl { margin: 20px 0 0; display: grid; gap: 12px; }
 .movie-credits-dl div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; }

@@ -62,20 +62,20 @@ type NavigationItem = {
 
 const NAV_GROUPS: { label: string; items: NavigationItem[] }[] = [
   {
-    label: 'Browse',
+    label: 'Discover',
     items: [
-      { label: 'Movies', to: '/movies', icon: 'play-circle' },
       { label: 'Home', to: '/tapes', icon: 'home', end: true },
       { label: 'Search', to: '/search', icon: 'search' },
       { label: 'Trending', to: '/trending', icon: 'trend-up' },
+      { label: 'Movies', to: '/movies', icon: 'play-circle' },
     ],
   },
   {
     label: 'Library',
     items: [
       { label: 'Music Library', to: '/library', icon: 'library' },
-      { label: 'Playlists', to: '/playlists', icon: 'library', end: true, queryTab: 'mine' },
-      { label: 'Discover Playlists', to: '/playlists?tab=discover', icon: 'library', end: true, queryTab: 'discover' },
+      { label: 'Playlists', to: '/playlists', icon: 'list', end: true, queryTab: 'mine' },
+      { label: 'Discover Playlists', to: '/playlists?tab=discover', icon: 'compass', end: true, queryTab: 'discover' },
       { label: 'Podcasts', to: '/static/shows', icon: 'mic' },
       { label: 'Watch Later', to: '/static/saved', icon: 'bookmark' },
     ],
@@ -392,6 +392,7 @@ function PlayerDock() {
 export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   const location = useLocation();
+  const movieContext = location.pathname.startsWith('/movies') || location.pathname.startsWith('/tv');
 
   useEffect(() => {
     const cinema = location.pathname.startsWith('/movies') || location.pathname.startsWith('/tv');
@@ -906,7 +907,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                       <nav className="workspace-recent-list">
                         {recentlyPlayed.slice(0, 3).map((item) => (
                           <div key={item.id} className="workspace-nav-link workspace-recent-item">
-                            <Icon name={item.kind === 'movie' ? 'play-circle' : item.kind === 'episode' ? 'mic' : 'headphones'} size={14} />
+                            <Icon name={item.kind === 'movie' ? 'film' : item.kind === 'episode' ? 'mic' : 'headphones'} size={14} />
                             <span className="workspace-recent-item__title">{item.title}</span>
                           </div>
                         ))}
@@ -953,7 +954,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                 
               >
                 <Icon name="search" size={19} />
-                <span className="workspace-search__placeholder">Search songs, stories, people…</span>
+                <span className="workspace-search__placeholder">{movieContext ? 'Search movies, TV, people…' : 'Search songs, stories, people…'}</span>
                 <kbd>{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
               </button>
             </div>

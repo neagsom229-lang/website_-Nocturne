@@ -133,6 +133,9 @@
 .workspace-nav-group + .workspace-nav-group {
   margin-top: 19px;
 }
+.workspace-recent-group {
+  margin-top: 19px;
+}
 
 .workspace-sidebar__eyebrow {
   margin: 0 8px 14px;

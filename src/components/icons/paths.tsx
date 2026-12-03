@@ -427,6 +427,18 @@ export const ICON_GLYPHS = {
       <rect x="13.6" y="13.6" width="6" height="6" rx="1" />
     </>
   ),
+  film: (
+    <>
+      <path d="M4 3.6h5.6a1.4 1.4 0 0 1 1.4 1.4v8.6H4z" />
+      <path d="M9.6 3.6v2.6a1.4 1.4 0 0 0 1.4 1.4h2.6v-4z" />
+    </>
+  ),
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M12 3.8l5.2 3.4L12 12l-5.2 3.4z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_GLYPHS;
