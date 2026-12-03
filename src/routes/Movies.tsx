@@ -46,8 +46,8 @@ function GridSkeleton({ count = 10 }: { count?: number }) {
         <div className="poster-card poster-card--skeleton" key={index}>
           <div className="poster-card__art skeleton" />
           <div className="poster-card__body">
-            <span className="skeleton skeleton--line" style={{ width: '72%' }} />
-            <span className="skeleton skeleton--line" style={{ width: '40%', height: 10 }} />
+            <span className="skeleton skeleton--line skeleton--w72" />
+            <span className="skeleton skeleton--line skeleton--w40 skeleton--h10" />
           </div>
         </div>
       ))}
@@ -373,9 +373,9 @@ export function MoviesPage() {
             <div className="hero-carousel hero-carousel--skeleton" aria-hidden="true">
               <div className="hero-carousel__scrim" />
               <div className="hero-carousel__content">
-                <span className="skeleton skeleton--line" style={{ width: 160, height: 12 }} />
-                <span className="skeleton skeleton--line" style={{ width: '58%', height: 44 }} />
-                <span className="skeleton skeleton--line" style={{ width: '42%', height: 12 }} />
+                <span className="skeleton skeleton--line skeleton--w160 skeleton--h12" />
+                <span className="skeleton skeleton--line skeleton--w58 skeleton--h44" />
+                <span className="skeleton skeleton--line skeleton--w42 skeleton--h12" />
               </div>
             </div>
           ) : trending.length ? (
@@ -624,7 +624,7 @@ export function MovieDetailPage() {
         </div>
       </header>
 
-      {error ? <div className="music-error" role="alert" style={{ marginTop: 16 }}>{error}</div> : null}
+      {error ? <div className="music-error movie-error" role="alert">{error}</div> : null}
 
       <div className="movie-cinema-body">
         <aside className="movie-cinema-poster-col">
@@ -692,7 +692,7 @@ export function MovieDetailPage() {
                 </div>
               ) : <p className="t-mute">No cast information available.</p>}
               {directors.length || writers.length ? (
-                <dl className="movie-credits-dl" style={{ marginTop: 24 }}>
+                <dl className="movie-credits-dl movie-credits-dl--margin-top">
                   {directors.length ? <div><dt>Director</dt><dd>{directors.map((p) => p.name).join(', ')}</dd></div> : null}
                   {writers.length ? <div><dt>Writers</dt><dd>{writers.map((p) => p.name).join(', ')}</dd></div> : null}
                 </dl>

@@ -1273,6 +1273,12 @@ h4 {
   border: var(--tp-bw) solid transparent;
 }
 
+.skeleton--w40 { width: 40%; }
+.skeleton--w160 { width: 160px; }
+.skeleton--w58 { width: 58%; }
+.skeleton--h12 { height: 12px; }
+.skeleton--h44 { height: 44px; }
+
 .empty {
   display: flex;
   flex-direction: column;
