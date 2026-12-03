@@ -19,7 +19,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
-  const payload: unknown = await response.json();
+  const payload: unknown = response.status === 204 ? null : await response.json();
   if (!response.ok) {
     const message =
       typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
@@ -46,5 +46,16 @@ export async function createJournalEntry(entry: Omit<SavedJournalEntry, 'id' | '
 
 export async function fetchJournalStats(): Promise<JournalStats> {
   return request('/api/journal/stats');
+}
+
+/** POST is an upsert on (user, entryDate), so editing an existing night reuses it. */
+export async function updateJournalEntry(entry: Omit<SavedJournalEntry, 'id' | 'date' | 'entryDate'> & {
+  entryDate: string;
+}): Promise<SavedJournalEntry> {
+  return createJournalEntry(entry);
+}
+
+export async function deleteJournalEntry(entryId: string): Promise<void> {
+  await request<void>(`/api/journal/entries/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
 }
 

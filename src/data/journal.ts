@@ -1,11 +1,11 @@
 import type { JournalEntry, Mood } from './types';
 
-export const MOOD_FACES: Record<Mood, { label: string; icon: 'coffee' | 'moon' | 'headphones' | 'sun' | 'smile-plus'; note: string }> = {
+export const MOOD_FACES: Record<Mood, { label: string; icon: 'heart' | 'wind' | 'moon' | 'sun' | 'cloud-rain'; note: string }> = {
   hopeful: { label: 'hopeful', icon: 'sun', note: 'kept the window open' },
   quiet: { label: 'quiet', icon: 'moon', note: 'said almost nothing all day' },
-  tender: { label: 'tender', icon: 'coffee', note: 'soft about everyone' },
-  restless: { label: 'restless', icon: 'headphones', note: 'could not sit still' },
-  wrecked: { label: 'wrecked', icon: 'smile-plus', note: 'laughed until it hurt' },
+  tender: { label: 'tender', icon: 'heart', note: 'soft about everyone' },
+  restless: { label: 'restless', icon: 'wind', note: 'could not sit still' },
+  wrecked: { label: 'wrecked', icon: 'cloud-rain', note: 'weather that passed through' },
 };
 
 export const ENTRIES: JournalEntry[] = [

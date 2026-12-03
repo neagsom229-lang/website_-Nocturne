@@ -58,6 +58,8 @@ type NavigationItem = {
   icon: IconName;
   end?: boolean;
   queryTab?: 'mine' | 'discover';
+  /** Hash links need their own active check because NavLink ignores the fragment. */
+  hash?: string;
 };
 
 const NAV_GROUPS: { label: string; items: NavigationItem[] }[] = [
@@ -83,9 +85,9 @@ const NAV_GROUPS: { label: string; items: NavigationItem[] }[] = [
   {
     label: 'Personal',
     items: [
-      { label: 'Song Diary', to: '/diary', icon: 'book', end: true },
-      { label: 'Listening Stats', to: '/diary/stats', icon: 'dial' },
-      { label: 'Mood Check-in', to: '/mood', icon: 'sparkle' },
+      { label: 'Song Diary', to: '/diary', icon: 'edit', end: true },
+      { label: 'Listening Stats', to: '/diary/stats', icon: 'gauge' },
+      { label: 'Mood Check-in', to: '/diary#check-in', icon: 'sparkle', hash: '#check-in' },
     ],
   },
   {
@@ -136,10 +138,12 @@ function PlayerDock() {
     persistSeek,
     setVolume,
     playExternalMedia,
+    setError,
   } = useWorkspacePlayer();
 
   const [hoverTime, setHoverTime] = useState<number | null>(null);
   const [tooltipPos, setTooltipPos] = useState(0);
+  const [playerExpanded, setPlayerExpanded] = useState(false);
 
   const track = externalMedia ? {
     id: externalMedia.externalId,
@@ -166,7 +170,11 @@ function PlayerDock() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName)) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        !target || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName) ||
+        target.isContentEditable || target.closest('[role="dialog"], [role="menu"]')
+      ) return;
       if (e.code === 'Space') {
         e.preventDefault();
         startTransition(() => {
@@ -213,7 +221,17 @@ function PlayerDock() {
           transform: scale(1.2);
         }
       `}</style>
-      <footer className={`workspace-player${isVideo ? ' workspace-player--video' : ''}`} aria-label="Global audio player">
+      <footer className={`workspace-player${isVideo ? ' workspace-player--video' : ''}${playerExpanded ? ' workspace-player--expanded' : ''}`} aria-label="Global audio player">
+        <button
+          type="button"
+          className="workspace-player__expand"
+          aria-label={playerExpanded ? 'Collapse player' : 'Expand player'}
+          aria-expanded={playerExpanded}
+          title={playerExpanded ? 'Collapse player' : 'Expand player'}
+          onClick={() => setPlayerExpanded((value) => !value)}
+        >
+          <Icon name={playerExpanded ? 'chevron-down' : 'chevron-up'} size={18} />
+        </button>
         <div className="workspace-player__track">
           {track ? (
             <span className="workspace-player__art">
@@ -271,6 +289,7 @@ function PlayerDock() {
             type="button"
             className="iconbtn"
             aria-label="Previous track"
+            title="Previous track"
             disabled={!track || (Boolean(externalMedia) && (!externalQueue.length || externalQueueIndex <= 0))}
             onClick={() => void skip(-1)}
           >
@@ -280,6 +299,7 @@ function PlayerDock() {
             type="button"
             className="workspace-player__toggle"
             aria-label={optimisticPlaying ? 'Pause' : 'Play'}
+            title={optimisticPlaying ? 'Pause' : 'Play'}
             disabled={!track}
             onClick={() => {
               startTransition(() => {
@@ -294,6 +314,7 @@ function PlayerDock() {
             type="button"
             className="iconbtn"
             aria-label="Next track"
+            title="Next track"
             disabled={!track || (Boolean(externalMedia) && externalQueueIndex >= externalQueue.length - 1)}
             onClick={() => void skip(1)}
           >
@@ -305,6 +326,7 @@ function PlayerDock() {
             className={`playback-mode-btn ${shuffle ? 'is-active' : ''}`}
             aria-label="Shuffle"
             aria-pressed={shuffle}
+            title={shuffle ? 'Shuffle on' : 'Shuffle off'}
             onClick={toggleShuffle}
           >
             <Icon name="trend-up" size={16} />
@@ -314,6 +336,7 @@ function PlayerDock() {
             type="button"
             className={`playback-mode-btn ${repeat !== 'off' ? 'is-active' : ''}`}
             aria-label={`Repeat: ${repeat}`}
+            title={`Repeat: ${repeat}`}
             onClick={cycleRepeat}
           >
             <Icon name="refresh" size={16} />
@@ -375,6 +398,7 @@ function PlayerDock() {
           <input
             id="workspace-player-volume"
             type="range"
+            title="Volume"
             min="0"
             max="1"
             step="0.01"
@@ -383,7 +407,12 @@ function PlayerDock() {
           />
         </div>
         {buffering ? <span className="workspace-player__buffering" role="status"><i /> Loading media…</span> : null}
-        {error ? <span className="workspace-player__error" role="status">{error}</span> : null}
+        {error ? (
+          <span className="workspace-player__error" role="alert">
+            {error}{' '}
+            <button type="button" className="workspace-player__retry" onClick={() => { setError(''); void toggle(); }}>Retry</button>
+          </span>
+        ) : null}
       </footer>
     </>
   );
@@ -419,15 +448,38 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const [volume, setVolumeState] = useState(0.72);
   const [error, setError] = useState('');
   const [playerReady, setPlayerReady] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('nocturne.sidebar.collapsed') === 'true');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement | null>(null);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('nocturne.sidebar.groups') || '{}') as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  });
   useFocusTrap(sidebarRef, mobileMenuOpen);
   const { recentlyPlayed, recordPlay } = usePlayHistory();
 
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
   const lastUserScrollRef = useRef(0);
+
+  useEffect(() => {
+    try { localStorage.setItem('nocturne.sidebar.groups', JSON.stringify(collapsedGroups)); } catch { /* storage may be unavailable */ }
+  }, [collapsedGroups]);
+
+  useEffect(() => {
+    try { localStorage.setItem('nocturne.sidebar.collapsed', String(collapsed)); } catch { /* storage may be unavailable */ }
+  }, [collapsed]);
+
+  useEffect(() => {
+    const active = NAV_GROUPS.find((group) => group.items.some((item) =>
+      item.hash ? location.pathname === item.to.split('#')[0] : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+    ));
+    if (active) {
+      setCollapsedGroups((current) => current[active.label] ? { ...current, [active.label]: false } : current);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const now = Date.now();
@@ -475,6 +527,11 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       }
       try {
         const [loadedMixes, loadedState] = await Promise.all([fetchMixes(), fetchNowPlaying()]);
+        if (!loadedState) {
+          // A fresh account can have no saved playback state yet.
+          if (active) { setMixes(loadedMixes); setNowPlaying(null); }
+          return;
+        }
         let safeState = loadedState;
         if (loadedState.isPlaying) {
           const loadedMix = loadedMixes.find((mix) => mix.id === loadedState.mix.id);
@@ -837,19 +894,20 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
             </button>
           </div>
           <div className="workspace-sidebar__body">
-            {NAV_GROUPS.map((group, groupIdx) => {
-              const isGroupCollapsed = collapsedGroups[group.label];
+            {NAV_GROUPS.filter((group) => group.items.length > 0).map((group, groupIdx) => {
+              const isGroupCollapsed = Boolean(collapsedGroups[group.label]);
               return (
                 <div key={group.label}>
                   <section className="workspace-nav-group" aria-label={group.label}>
                     <button
                       type="button"
                       className="workspace-sidebar__eyebrow-btn"
+                      aria-expanded={!isGroupCollapsed}
                       onClick={() => toggleGroup(group.label)}
                     >
                       <span className="workspace-sidebar__eyebrow">{group.label}</span>
-                      <span className="workspace-sidebar__eyebrow-chevron">
-                        <Icon name={isGroupCollapsed ? 'chevron-down' : 'chevron-right'} size={14} />
+                      <span className={`workspace-sidebar__eyebrow-chevron${isGroupCollapsed ? ' is-collapsed' : ''}`}>
+                        <Icon name="chevron-down" size={14} />
                       </span>
                     </button>
                     {!isGroupCollapsed && (
@@ -861,10 +919,15 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                             end={item.end}
                             title={collapsed ? item.label : undefined}
                             aria-label={collapsed ? item.label : undefined}
+                            onClick={() => { if (item.hash) setMobileMenuOpen(false); }}
                             className={({ isActive }) => {
-                              const active = item.queryTab
-                                ? isActive && (new URLSearchParams(location.search).get('tab') ?? 'mine') === item.queryTab
-                                : isActive;
+                              const active = item.hash
+                                ? isActive && location.hash === item.hash
+                                : item.queryTab
+                                  ? isActive && (new URLSearchParams(location.search).get('tab') ?? 'mine') === item.queryTab
+                                  : item.label === 'Song Diary'
+                                    ? isActive && location.hash !== '#check-in'
+                                    : isActive;
                               return `workspace-nav-link${active ? ' is-active' : ''}`;
                             }}
                           >
@@ -914,6 +977,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
               type="button"
               className="workspace-topbar__menu"
               aria-label="Open navigation"
+              title="Open navigation"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen(true)}
             >
@@ -925,7 +989,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                 className="workspace-search"
                 onClick={() => openPalette()}
                 aria-label="Open command palette"
-                
+                title="Search (Ctrl+K)"
               >
                 <Icon name="search" size={19} />
                 <span className="workspace-search__placeholder">{movieContext ? 'Search movies, TV, people…' : 'Search songs, stories, people…'}</span>

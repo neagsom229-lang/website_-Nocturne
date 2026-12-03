@@ -85,6 +85,7 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="User account menu"
+        title="Account"
         onClick={() => {
           setIsOpen((prev) => !prev);
           setSelectedIndex(0);

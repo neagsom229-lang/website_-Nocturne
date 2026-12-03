@@ -65,19 +65,23 @@
 
 .notification-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  min-width: 16px;
-  height: 16px;
+  top: -4px;
+  right: -4px;
+  z-index: 1;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--tp-font-mono);
   font-weight: 700;
+  line-height: 18px;
   color: var(--tp-acc-ink, #000);
   background: var(--tp-acc);
-  border-radius: 8px;
+  border: 2px solid var(--tp-surf);
+  border-radius: 9px;
   display: grid;
   place-items: center;
+  pointer-events: none;
   box-shadow: 0 0 8px color-mix(in oklab, var(--tp-acc) 50%, transparent);
 }
 

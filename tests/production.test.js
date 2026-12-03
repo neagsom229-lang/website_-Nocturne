@@ -295,6 +295,15 @@ test('production server serves the app and isolates authenticated feature data',
   });
   assert.equal(entry.response.status, 201);
   assert.equal((await call('/api/journal/stats', { cookie: secondCookie })).body.entries, 1);
+  assert.equal((await call(`/api/journal/entries/${entry.body.entry.id}`, {
+    method: 'DELETE',
+    cookie: secondCookie,
+  })).response.status, 204);
+  assert.equal((await call('/api/journal/stats', { cookie: secondCookie })).body.entries, 0);
+  assert.equal((await call('/api/journal/entries/not-a-real-entry', {
+    method: 'DELETE',
+    cookie: secondCookie,
+  })).response.status, 404);
   assert.equal((await call('/api/dating/profiles', { cookie: secondCookie })).body.profiles.length, 4);
 
   const secondRegistration = await call('/api/auth/signup', {

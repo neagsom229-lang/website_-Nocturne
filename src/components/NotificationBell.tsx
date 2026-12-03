@@ -25,6 +25,7 @@ export function NotificationBell() {
         type="button"
         className={`workspace-topbar__notifications ${unreadCount > 0 ? 'has-unread' : ''}`}
         aria-label="Notifications"
+        title="Notifications"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}

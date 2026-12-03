@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
@@ -63,8 +63,15 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
     };
   }, [debouncedQuery]);
 
+  const groupedSuggestions = useMemo(() => [
+    { label: 'Songs', items: suggestions.filter((item) => item.media_type === 'music') },
+    { label: 'Stories', items: suggestions.filter((item) => ['podcast', 'audiobook', 'video_podcast'].includes(item.media_type)) },
+    { label: 'Movies & TV', items: suggestions.filter((item) => item.media_type === 'movie' || item.media_type === 'tv') },
+  ].filter((group) => group.items.length > 0), [suggestions]);
+  const orderedSuggestions = useMemo(() => groupedSuggestions.flatMap((group) => group.items), [groupedSuggestions]);
+
   const hasQuery = query.trim().length >= 2;
-  const totalItems = hasQuery ? suggestions.length : recents.length + 4;
+  const totalItems = hasQuery ? orderedSuggestions.length : recents.length + 4;
 
   const handleSelect = useCallback(async (type: 'action' | 'recent' | 'suggestion', value: unknown) => {
     if (type === 'action') {
@@ -142,8 +149,8 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
           if (actions[actionIndex]) handleSelect('action', actions[actionIndex]);
         }
       } else {
-        if (suggestions[selectedIndex]) {
-          handleSelect('suggestion', suggestions[selectedIndex]);
+        if (orderedSuggestions[selectedIndex]) {
+          handleSelect('suggestion', orderedSuggestions[selectedIndex]);
         }
       }
     } else if (e.key === 'Escape') {
@@ -182,31 +189,55 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
         </div>
         <div className="command-palette-content" role="listbox">
           <div role="status" aria-live="polite" className="sr-only">
-            {hasQuery ? `${suggestions.length} results for '${query}'` : 'Recent searches and quick actions'}
+            {hasQuery ? `${orderedSuggestions.length} results for '${query}'` : 'Recent searches and quick actions'}
           </div>
           {hasQuery ? (
             loading ? (
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="media-skeleton" style={{ height: 44, marginBottom: 8 }} />
               ))
-            ) : suggestions.length > 0 ? (
+            ) : orderedSuggestions.length > 0 ? (
               <div>
-                <div className="command-palette-section-title">Suggestions</div>
-                {suggestions.map((item, index) => (
-                  <CommandPaletteRow
-                    key={`${item.source}-${item.id}`}
-                    thumb={item.thumbnail_url}
-                    title={item.title}
-                    subtitle={`${item.media_type} (${item.source})`}
-                    hint="Enter"
-                    isSelected={selectedIndex === index}
-                    onClick={() => handleSelect('suggestion', item)}
-                  />
-                ))}
+                {groupedSuggestions.map((group, groupIndex) => {
+                  const start = groupedSuggestions
+                    .slice(0, groupIndex)
+                    .reduce((total, previous) => total + previous.items.length, 0);
+                  return (
+                    <div key={group.label}>
+                      <div className="command-palette-section-title">{group.label}</div>
+                      {group.items.map((item, index) => (
+                        <CommandPaletteRow
+                          key={`${item.source}-${item.id}`}
+                          thumb={item.thumbnail_url}
+                          title={item.title}
+                          subtitle={`${item.media_type} (${item.source})`}
+                          hint="Enter"
+                          isSelected={selectedIndex === start + index}
+                          onClick={() => handleSelect('suggestion', item)}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
             ) : (
-              <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--tp-mute)' }}>
+              <div className="command-palette-empty">
                 <p>No results for &ldquo;{query}&rdquo;. Try a different word.</p>
+                <div className="command-palette-empty__ideas">
+                  {['quiet', 'night', 'love'].map((idea) => (
+                    <button key={idea} type="button" onClick={() => { setQuery(idea); setSelectedIndex(0); }}>{idea}</button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addRecent(query.trim());
+                      navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+                      onClose();
+                    }}
+                  >
+                    Search everywhere <Icon name="arrow-right" size={13} />
+                  </button>
+                </div>
               </div>
             )
           ) : (

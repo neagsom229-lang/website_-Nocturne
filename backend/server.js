@@ -807,6 +807,14 @@ app.post('/api/journal/entries', async (request, response) => {
   return response.status(201).json({ entry });
 });
 
+app.delete('/api/journal/entries/:entryId', async (request, response) => {
+  const result = await db.prepare(`
+    DELETE FROM journal_entries WHERE id = $1 AND user_id = $2
+  `).run(request.params.entryId, request.user.id);
+  if (!result.changes) return response.status(404).json({ error: 'Journal entry not found' });
+  return response.status(204).end();
+});
+
 app.get('/api/journal/stats', async (request, response) => {
   const summary = await db.prepare(`
     SELECT COUNT(*) AS entries, COUNT(DISTINCT song || '|' || artist) AS songs,

@@ -439,6 +439,19 @@ export const ICON_GLYPHS = {
       <path d="M12 3.8l5.2 3.4L12 12l-5.2 3.4z" />
     </>
   ),
+  wind: (
+    <>
+      <path d="M3.6 9h9.2a2.6 2.6 0 1 0-2.6-2.6" />
+      <path d="M3.6 13h12.8a2.6 2.6 0 1 1-2.6 2.6" />
+      <path d="M3.6 17h5.6" />
+    </>
+  ),
+  'cloud-rain': (
+    <>
+      <path d="M7.4 15.4a4 4 0 0 1 .4-8 5 5 0 0 1 9.4 1.6 3.3 3.3 0 0 1-.6 6.4" />
+      <path d="M8.6 18.2l-1 2.2M12.6 18.2l-1 2.2M16.6 18.2l-1 2.2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_GLYPHS;
