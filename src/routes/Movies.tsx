@@ -15,6 +15,7 @@ import { MovieToolbar } from '../components/movie/MovieToolbar';
 import { tmdbSized } from '../components/movie/tmdbImage';
 import { TrailerModal } from '../components/movies/TrailerModal';
 import { fetchMediaLibrary } from '../lib/mediaApi';
+import { recordPlay } from '../lib/usePlayHistory';
 import { useAuth } from '../auth/AuthContext';
 import {
   fetchDiscoverMovies,
@@ -467,7 +468,10 @@ export function MovieDetailPage() {
     setError('');
     setTrailerOpen(searchParams.get('trailer') === '1');
     void fetchMovieDetails(id).then((res) => {
-      if (active) setMovie(res);
+      if (active) {
+        setMovie(res);
+        recordPlay({ id: `movie-${res.tmdb_id}`, title: res.title, artist: res.year ? String(res.year) : undefined });
+      }
     }).catch((loadError: unknown) => {
       if (active) setError(loadError instanceof Error ? loadError.message : 'Could not load this movie.');
     }).finally(() => {

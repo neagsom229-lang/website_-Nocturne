@@ -1,7 +1,6 @@
 import {
   lazy,
   Suspense,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -15,6 +14,7 @@ import type SoundCloudPlayerInstance from 'react-player/soundcloud';
 import type YouTubePlayerInstance from 'react-player/youtube';
 import type { OnProgressProps } from 'react-player/base';
 import { useAuth } from '../auth/AuthContext';
+import { usePlayHistory } from '../lib/usePlayHistory';
 import { CoverArt } from './CoverArt';
 import { AddToPlaylistButton } from './AddToPlaylistButton';
 import { SmartImage } from './SmartImage';
@@ -424,20 +424,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   const sidebarRef = useRef<HTMLElement | null>(null);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   useFocusTrap(sidebarRef, mobileMenuOpen);
-  type RecentItem = { id: string; title: string; artist?: string; kind: 'track' | 'movie' | 'episode' };
-  const [recentlyPlayed, setRecentlyPlayed] = useState<RecentItem[]>(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<Record<string, unknown>>;
-      return raw.slice(0, 3).map((item) => ({
-        id: String(item.id ?? ''),
-        title: String(item.title ?? ''),
-        artist: typeof item.artist === 'string' ? item.artist : undefined,
-        kind: item.kind === 'movie' || item.kind === 'episode' ? item.kind : 'track',
-      }));
-    } catch {
-      return [];
-    }
-  });
+  const { recentlyPlayed, recordPlay } = usePlayHistory();
 
   const sidebarBodyRef = useRef<HTMLDivElement>(null);
   const lastUserScrollRef = useRef(0);
@@ -479,19 +466,6 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     setCollapsedGroups((prev) => ({ ...prev, [groupLabel]: !prev[groupLabel] }));
   }
 
-  const recordPlayHistory = useCallback((item: { id: string; title: string; artist?: string }) => {
-    try {
-      const history = JSON.parse(localStorage.getItem('nocturne_play_history') || '[]') as Array<Record<string, unknown>>;
-      const kind: RecentItem['kind'] = item.id.startsWith('movie-') ? 'movie' : item.id.startsWith('episode-') ? 'episode' : 'track';
-      const entry: RecentItem = { ...item, kind };
-      const next = [entry, ...history
-        .filter((i) => String(i.id) !== item.id)
-        .map((i) => ({ id: String(i.id ?? ''), title: String(i.title ?? ''), artist: typeof i.artist === 'string' ? i.artist : undefined, kind: (i.kind === 'movie' || i.kind === 'episode' ? i.kind : 'track') as RecentItem['kind'] }))].slice(0, 3);
-      localStorage.setItem('nocturne_play_history', JSON.stringify(next));
-      setRecentlyPlayed(next);
-    } catch {}
-  }, []);
-
   useEffect(() => {
     let active = true;
     async function loadPlayer() {
@@ -532,9 +506,9 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       progressRef.current = nowPlaying.progressSeconds;
       setProgress(nowPlaying.progressSeconds);
       audioRef.current?.seekTo(nowPlaying.progressSeconds, 'seconds');
-      recordPlayHistory({ id: nowPlaying.track.id, title: nowPlaying.track.title, artist: nowPlaying.track.artist });
+      recordPlay({ id: nowPlaying.track.id, title: nowPlaying.track.title, artist: nowPlaying.track.artist });
     }
-  }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying, recordPlayHistory]);
+  }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying, recordPlay]);
 
   const routeChangeRef = useRef(false);
   useEffect(() => {
@@ -570,7 +544,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     setExternalPlaying(false);
     setDuration(track.seconds);
     audioRef.current?.seekTo(0, 'seconds');
-    recordPlayHistory({ id: track.id, title: track.title, artist: track.artist });
+    recordPlay({ id: track.id, title: track.title, artist: track.artist });
     try {
       const updated = await updateNowPlaying(mix, track, false, 0);
       setNowPlaying(updated);
@@ -592,7 +566,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     setProgress(0);
     progressRef.current = 0;
     setDuration(0);
-    recordPlayHistory({ id: media.externalId, title: media.title, artist: media.artist || undefined });
+    recordPlay({ id: media.externalId, title: media.title, artist: media.artist || undefined });
     if (media.type === 'video') {
       setExternalPlaying(true);
     } else {
@@ -711,7 +685,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       progressRef.current = 0;
       setDuration(0);
       setBuffering(true);
-      recordPlayHistory({ id: nextMedia.externalId, title: nextMedia.title, artist: nextMedia.artist || undefined });
+      recordPlay({ id: nextMedia.externalId, title: nextMedia.title, artist: nextMedia.artist || undefined });
       return;
     }
     if (!nowPlaying || mixes.length === 0) return;
