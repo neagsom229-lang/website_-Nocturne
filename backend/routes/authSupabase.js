@@ -210,13 +210,17 @@ export function createAuthRouter({ database, cookieOptions, sessionCookie, initi
   router.get('/me', async (request, response) => {
     const sessionId = request.cookies[sessionCookie];
     if (!sessionId) {
-      return response.status(401).json({ error: 'Please log in to continue' });
+      // Anonymous visitors are a normal state, not an error: answer 200 with a
+      // null user so clients (and their console logs) never see an auth failure
+      // for "just browsing".
+      return response.status(200).json({ user: null });
     }
     const session = await database.prepare(`
       SELECT user_id AS "userId" FROM sessions WHERE id = $1
     `).get(sessionId);
     if (!session) {
-      return response.status(401).json({ error: 'Please log in to continue' });
+      // Unknown/revoked session reads back as an anonymous user.
+      return response.status(200).json({ user: null });
     }
     const user = await database.prepare(`
       SELECT id, email, supabase_uid AS "supabaseUid", display_name AS "displayName", avatar_url AS "avatarUrl", bio, is_public AS "isPublic", email_verified AS "emailVerified", deleted_at AS "deletedAt"
@@ -224,7 +228,8 @@ export function createAuthRouter({ database, cookieOptions, sessionCookie, initi
       LIMIT 1
     `).get(session.userId);
     if (!user || user.deletedAt) {
-      return response.status(401).json({ error: 'Your account is no longer available' });
+      // Missing/revoked session or deleted account == signed-out state.
+      return response.status(200).json({ user: null });
     }
 
     let emailChangePending = false;

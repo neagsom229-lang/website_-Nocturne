@@ -38,7 +38,8 @@ export function AuthCallback() {
 
         // Verify cookie is set
         const meRes = await fetch(apiUrl('/api/auth/me'), { credentials: apiCredentials() });
-        if (!meRes.ok) throw new Error('Session not established');
+        const meBody = await meRes.json().catch(() => ({}));
+        if (!meRes.ok || !meBody.user) throw new Error('Session not established');
 
         // Clean the fragment out of the URL bar
         if (window.location.hash) {

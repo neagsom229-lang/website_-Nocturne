@@ -102,14 +102,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             finish(null);
             return;
           }
-          let payload: { user?: AuthUser } = {};
-          try {
-            payload = await response.json();
-          } catch {
-            // ignore JSON parse error on non-ok responses
-          }
-          if (response.ok && payload.user) {
-            finish(payload.user);
+          if (response.ok) {
+            // 200 with a null user is the normal signed-out state.
+            let payload: { user?: AuthUser } = {};
+            try {
+              payload = await response.json();
+            } catch {
+              // ignore JSON parse error on empty bodies
+            }
+            if (payload.user) {
+              finish(payload.user);
+              return;
+            }
+            finish(null);
             return;
           }
           const transient = response.status === 502 || response.status === 503 || response.status === 504;
@@ -117,10 +122,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
             continue;
           }
-          if (active && (attempt === retries || !transient)) {
-            finish(null);
-          }
-          if (!transient) return;
+          finish(null);
+          return;
         } catch (error: unknown) {
           if (!active || (error instanceof Error && error.name === 'AbortError')) {
             return;

@@ -336,6 +336,10 @@ test('production server serves the app and isolates authenticated feature data',
   assert.notEqual(otherDeviceCookie, secondCookie);
 
   assert.equal((await call('/api/auth/signout', { method: 'POST', cookie: secondCookie })).response.status, 204);
-  assert.equal((await call('/api/auth/me', { cookie: secondCookie })).response.status, 401);
-  assert.equal((await call('/api/auth/me', { cookie: otherDeviceCookie })).response.status, 200, 'signout revokes only its own session');
+  const revokedMe = await call('/api/auth/me', { cookie: secondCookie });
+  assert.equal(revokedMe.response.status, 200, 'revoked session reads back as anonymous');
+  assert.equal(revokedMe.body.user, null, 'revoked session responds with a null user');
+  const otherDeviceMe = await call('/api/auth/me', { cookie: otherDeviceCookie });
+  assert.equal(otherDeviceMe.response.status, 200, 'signout revokes only its own session');
+  assert.equal(otherDeviceMe.body.user.id, firstUserId);
 });

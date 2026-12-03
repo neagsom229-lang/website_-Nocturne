@@ -60,7 +60,9 @@ test('session probes and OAuth starts are not charged to the sign-in budget', as
     assert.notEqual(res.status, 429, `GET /me #${i + 1} must not be rate limited`);
   }
   const probe = await fetch(`${baseUrl}/api/auth/me`);
-  assert.equal(probe.status, 401, 'unauthenticated /me still answers its normal 401');
+  assert.equal(probe.status, 200, 'unauthenticated /me answers with an anonymous user');
+  const probeBody = await probe.json();
+  assert.equal(probeBody.user, null, 'unauthenticated /me responds with a null user');
 
   // The exact console error: starting Google sign-in must never 429.
   for (let i = 0; i < 25; i += 1) {
