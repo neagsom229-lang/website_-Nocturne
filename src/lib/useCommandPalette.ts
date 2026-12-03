@@ -3,18 +3,26 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 export function useCommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const previousFocusedRef = useRef<HTMLElement | null>(null);
 
   const open = useCallback((trigger?: HTMLElement | null) => {
     if (trigger) triggerRef.current = trigger;
     else if (document.activeElement instanceof HTMLElement) {
       triggerRef.current = document.activeElement;
     }
+    // Store the element that had focus when the palette opens
+    previousFocusedRef.current = document.activeElement as HTMLElement | null;
     setIsOpen(true);
   }, []);
 
   const close = useCallback(() => {
     setIsOpen(false);
-    if (triggerRef.current) {
+    // Try to restore focus to the element that had focus when the palette opened
+    const prev = previousFocusedRef.current;
+    if (prev) {
+      prev.focus();
+      previousFocusedRef.current = null;
+    } else if (triggerRef.current) {
       triggerRef.current.focus();
       triggerRef.current = null;
     }
