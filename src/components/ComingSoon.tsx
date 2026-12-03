@@ -33,14 +33,14 @@ export function ComingSoon({
     <div className="coming-soon-container">
       <div className="coming-soon-mockup" aria-hidden="true" />
       <span className="page-state__icon"><Icon name={icon} size={32} /></span>
-      <h1 className="t-h1" style={{ fontSize: '28px', marginBottom: '6px' }}>{title}</h1>
-      <p className="t-body" style={{ color: 'var(--tp-mute)', marginBottom: '8px' }}>Coming in v0.4</p>
+      <h1 className="t-h1 coming-soon__title">{title}</h1>
+      <p className="t-body coming-soon__soon">Coming in v0.4</p>
       <div className="coming-soon-progress">
         <div className="coming-soon-progress__bar" />
       </div>
-      <p style={{ color: 'var(--tp-mute)', fontSize: '14px', margin: '16px 0' }}>{body}</p>
+      <p className="coming-soon__body">{body}</p>
       {submitted ? (
-        <p style={{ color: 'var(--tp-acc)', margin: '16px 0' }}>You&apos;re on the waitlist!</p>
+        <p className="coming-soon__ok" role="status" aria-live="polite">You&apos;re on the waitlist!</p>
       ) : (
         <form onSubmit={handleSubmit} className="coming-soon-waitlist">
           <input
@@ -51,11 +51,11 @@ export function ComingSoon({
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          <button type="submit" className="btn btn--primary" style={{ padding: '10px 16px', borderRadius: '10px' }}>Join waitlist</button>
+          <button type="submit" className="btn btn--primary coming-soon__submit">Join waitlist</button>
         </form>
       )}
-      <div style={{ marginTop: '24px' }}>
-        <Link to={relatedHref} className="btn btn--ghost" style={{ color: 'var(--tp-acc)', textDecoration: 'none', fontSize: '13px' }}>
+      <div className="coming-soon__related">
+        <Link to={relatedHref} className="btn btn--ghost coming-soon__related-link">
           Explore {relatedLabel} instead <Icon name="arrow-right" size={14} />
         </Link>
       </div>

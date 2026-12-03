@@ -227,11 +227,11 @@ function PlayerDock() {
             </span>
           )}
           <span className="workspace-player__copy">
-            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--tp-ink, inherit)' }}>
+            <strong className="workspace-player__title">
               {track?.title ?? 'Nothing playing yet'}
               {!track && <WaveformPlaceholder />}
             </strong>
-            <span style={{ color: 'var(--tp-mute)' }}>{track?.artist ?? 'Choose something from your listening room'}</span>
+            <span className="workspace-player__artist">{track?.artist ?? 'Choose something from your listening room'}</span>
           </span>
           {!track && (
             <IdleRecommendations
@@ -240,7 +240,7 @@ function PlayerDock() {
             />
           )}
           {user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="workspace-player__inline">
               <button
                 type="button"
                 className={`iconbtn ${optimisticLiked ? 'is-liked' : ''}`}
@@ -320,7 +320,7 @@ function PlayerDock() {
             {repeat === 'one' && <span className="repeat-one-badge">1</span>}
           </button>
 
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 80 }}>
+          <div className="workspace-player__seek-wrap">
             <label className="sr-only" htmlFor="workspace-player-progress">Track progress</label>
             <input
               id="workspace-player-progress"
@@ -346,16 +346,16 @@ function PlayerDock() {
               onMouseLeave={() => setHoverTime(null)}
             />
             {hoverTime !== null && (
-              <div style={{ position: 'absolute', top: -28, left: tooltipPos, transform: 'translateX(-50%)', background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontFamily: 'var(--tp-font-mono)', color: 'var(--tp-ink, inherit)', pointerEvents: 'none', zIndex: 10 }}>
+              <div className="workspace-player__seek-tooltip" style={{ left: tooltipPos }}>
                 {formatClock(hoverTime)}
               </div>
             )}
           </div>
-          <span className="workspace-player__time t-mono" style={{ color: 'var(--tp-mute)' }}>
+          <span className="workspace-player__time t-mono">
             {formatClock(progress)} / {formatClock(track?.seconds ?? 0)}
           </span>
         </div>
-        <div className="workspace-player__volume" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="workspace-player__volume">
           <QueueButton
             queue={queue}
             currentIndex={externalQueueIndex >= 0 ? externalQueueIndex : 0}
@@ -950,10 +950,10 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                 className="workspace-search"
                 onClick={() => openPalette()}
                 aria-label="Open command palette"
-                style={{ cursor: 'pointer', textAlign: 'left', border: '1px solid var(--tp-line)', background: 'color-mix(in oklab, var(--tp-surf) 72%, transparent)' }}
+                
               >
                 <Icon name="search" size={19} />
-                <span style={{ flex: 1, color: 'var(--tp-mute)', fontSize: '13px' }}>Search songs, stories, people…</span>
+                <span className="workspace-search__placeholder">Search songs, stories, people…</span>
                 <kbd>{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
               </button>
             </div>

@@ -1440,3 +1440,9 @@ h4 {
 .skeleton--h10 { height: 10px; }
 .skeleton-rail-card { width: 168px; display: flex; flex-direction: column; gap: 10px; }
 .skeleton-plate { display: flex; flex-direction: column; gap: 10px; }
+
+.media-card-skeleton { background: var(--tp-surf); border: 1px solid var(--tp-line); border-radius: var(--tp-r-sm, 12px); padding: 16px; }
+.media-card-skeleton__art { background: var(--tp-surf-2); height: 160px; border-radius: 8px; margin-bottom: 12px; }
+.media-card-skeleton__line { background: var(--tp-surf-2); height: 18px; width: 80%; margin-bottom: 8px; border-radius: 4px; }
+.media-card-skeleton__line--short { height: 14px; width: 50%; margin-bottom: 0; }
+.media-card__source { color: var(--tp-mute); }

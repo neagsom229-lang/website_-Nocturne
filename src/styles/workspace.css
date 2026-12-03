@@ -1741,3 +1741,12 @@
 .workspace-recent-item { font-size: 12px; opacity: 0.85; padding-left: 14px; }
 .workspace-recent-item__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-sidebar__eyebrow-btn { background: none; border: none; width: 100%; display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 0 8px 10px; color: inherit; }
+
+/* Inline-style cleanup */
+.workspace-player__title { display: inline-flex; align-items: center; gap: 4px; color: var(--tp-ink, inherit); }
+.workspace-player__artist { color: var(--tp-mute); }
+.workspace-player__inline { display: flex; align-items: center; gap: 6px; }
+.workspace-player__seek-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 80px; }
+.workspace-player__seek-tooltip { position: absolute; top: -28px; transform: translateX(-50%); background: var(--tp-surf); border: 1px solid var(--tp-line); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-family: var(--tp-font-mono); color: var(--tp-ink, inherit); pointer-events: none; z-index: 10; }
+.workspace-player__time.t-mono { color: var(--tp-mute); }
+.workspace-search__placeholder { flex: 1; color: var(--tp-mute); font-size: 13px; }

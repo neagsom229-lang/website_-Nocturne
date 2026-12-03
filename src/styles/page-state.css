@@ -166,3 +166,12 @@
   border-radius: 12px;
   color: var(--tp-ink);
 }
+
+/* ComingSoon */
+.coming-soon__title { font-size: 28px; margin-bottom: 6px; }
+.coming-soon__soon { color: var(--tp-mute); margin-bottom: 8px; }
+.coming-soon__body { color: var(--tp-mute); font-size: 14px; margin: 16px 0; }
+.coming-soon__ok { color: var(--tp-ok); margin: 16px 0; }
+.coming-soon__submit { padding: 10px 16px; border-radius: 10px; }
+.coming-soon__related { margin-top: 24px; }
+.coming-soon__related-link { color: var(--tp-acc); text-decoration: none; font-size: 13px; }

@@ -32,10 +32,10 @@ function MediaSkeletons() {
   return (
     <div className="media-grid" role="status" aria-label="Loading media">
       {Array.from({ length: 6 }, (_, index) => (
-        <article className="media-skeleton" key={index} style={{ background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', borderRadius: 'var(--tp-r-sm, 12px)', padding: '16px' }}>
-          <div className="media-skeleton__art" style={{ background: 'var(--tp-surf-2)', height: 160, borderRadius: '8px', marginBottom: '12px' }} />
-          <div className="media-skeleton__line media-skeleton__line--title" style={{ background: 'var(--tp-surf-2)', height: 18, width: '80%', marginBottom: '8px', borderRadius: '4px' }} />
-          <div className="media-skeleton__line" style={{ background: 'var(--tp-surf-2)', height: 14, width: '50%', borderRadius: '4px' }} />
+        <article className="media-skeleton media-card-skeleton" key={index}>
+          <div className="media-skeleton__art media-card-skeleton__art" />
+          <div className="media-skeleton__line media-skeleton__line--title media-card-skeleton__line" />
+          <div className="media-skeleton__line media-card-skeleton__line media-card-skeleton__line--short" />
         </article>
       ))}
     </div>
@@ -64,8 +64,8 @@ function LibraryMediaCard({
   copied?: boolean;
 }) {
   return (
-    <article className="media-card" style={{ background: 'var(--tp-surf)', border: '1px solid var(--tp-line)', borderRadius: 'var(--tp-r-sm, 12px)' }}>
-      <button type="button" className="media-card__art" onClick={onPlay} aria-label={`Play ${item.title}`} style={{ background: 'var(--tp-grad)' }}>
+    <article className="media-card">
+      <button type="button" className="media-card__art" onClick={onPlay} aria-label={`Play ${item.title}`}>
         {item.thumbnailUrl ? (
           <SmartImage src={item.thumbnailUrl} alt="" loading="lazy" />
         ) : (
@@ -85,8 +85,8 @@ function LibraryMediaCard({
         </span>
       </button>
       <div className="media-card__body">
-        <h2 style={{ color: 'var(--tp-ink, inherit)' }}>{item.title}</h2>
-        <p style={{ color: 'var(--tp-mute)' }}>{item.artist || (item.provider === 'youtube' ? 'YouTube' : item.provider === 'audius' ? 'Audius' : 'iTunes')}</p>
+        <h2>{item.title}</h2>
+        <p className="media-card__source">{item.artist || (item.provider === 'youtube' ? 'YouTube' : item.provider === 'audius' ? 'Audius' : 'iTunes')}</p>
         <div className="media-card__actions">
           {onSave ? (
             <button className="btn btn--primary btn--sm" type="button" onClick={onSave} disabled={saved || saving}>
