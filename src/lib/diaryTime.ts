@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 const NIGHT_START_HOUR = 18;
 const NIGHT_END_HOUR = 5;
 
+/** Shared helper: shift a date's hour below NIGHT_END_HOUR → previous night. */
+function shiftForNight(date: Date): Date {
+  const shifted = new Date(date);
+  if (shifted.getHours() < NIGHT_END_HOUR) shifted.setDate(shifted.getDate() - 1);
+  return shifted;
+}
+
 export function localDateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -12,9 +19,7 @@ export function localDateKey(date: Date): string {
 }
 
 export function nightKey(now: Date = new Date()): string {
-  const shifted = new Date(now);
-  if (shifted.getHours() < NIGHT_END_HOUR) shifted.setDate(shifted.getDate() - 1);
-  return localDateKey(shifted);
+  return localDateKey(shiftForNight(now));
 }
 
 export function isNightHour(hour: number): boolean {
@@ -36,18 +41,17 @@ export function formatDiaryDate(date: Date): string {
   return new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(date);
 }
 
-const NIGHT_ENDS_HOUR = 5;
-
 export function getNight(now: Date) {
   const hour = now.getHours();
-  const isPreviousNight = hour < NIGHT_ENDS_HOUR;
+  const isPreviousNight = hour < NIGHT_END_HOUR;
   const nightDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (isPreviousNight ? 1 : 0));
   return { nightDate, isPreviousNight };
 }
 
 export function formatNightLabel(now: Date, locale = "en-US"): string {
   const { nightDate } = getNight(now);
-  return `Night of ${new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(nightDate)}`;
+  const date = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" }).format(nightDate);
+  return `Night of ${date}`;
 }
 
 export function formatDiaryTime(date: Date): { nightDate: string; isPreviousNight: boolean } {

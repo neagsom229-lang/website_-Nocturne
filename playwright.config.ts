@@ -9,7 +9,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:web -- --port 5180 --strictPort',
     url: 'http://localhost:5180',
     reuseExistingServer: false,
     timeout: 120000,
