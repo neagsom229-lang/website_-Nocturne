@@ -24,3 +24,5 @@ playwright-report/
 
 # visual QA screenshots
 shots/
+
+dev.log
