@@ -20,6 +20,16 @@ export function useCommandPalette() {
     // Try to restore focus to the element that had focus when the palette opened
     const prev = previousFocusedRef.current;
     if (prev) {
+      // If the stored element is document.body or not focusable, fall back to the trigger button
+      const isBody = prev === document.body;
+      if (isBody || !(prev instanceof HTMLElement)) {
+        if (triggerRef.current) {
+          triggerRef.current.focus();
+          previousFocusedRef.current = null;
+          triggerRef.current = null;
+          return;
+        }
+      }
       prev.focus();
       previousFocusedRef.current = null;
     } else if (triggerRef.current) {

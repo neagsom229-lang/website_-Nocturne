@@ -20,10 +20,9 @@ import { MOOD_FACES } from '../../data/journal';
 import type { Mood } from '../../data/types';
 import {
   computeNightStats,
-  formatDiaryDate,
-  formatDiaryTime,
   formatMonthLabel,
   formatNightDate,
+  formatNightLabel,
   nightKey,
   useDiaryClock,
 } from '../../lib/diaryTime';
@@ -479,7 +478,7 @@ export function DiaryHome() {
         <p className="t-eyebrow">Bedroom pop · a place to keep it</p>
         <p className="diary-intro__date">
           <Icon name="calendar" size={14} />
-          <time dateTime={todayKey}>{formatDiaryDate(now)} · {formatDiaryTime(now)}</time>
+          <time dateTime={todayKey}>{formatNightLabel(now)}</time>
         </p>
         <h1 className="t-h1">Some nights deserve <em>a little record.</em></h1>
         <p className="t-body">No need to make sense of the whole day. Just leave a song and a small truth.</p>
@@ -501,7 +500,7 @@ export function DiaryHome() {
           </div>
           <p className="diary-checkin__date">
             <Icon name="calendar" size={14} />
-            <time dateTime={todayKey}>{formatNightDate(todayKey)}</time>
+            <time dateTime={todayKey}>{formatNightLabel(now)}</time>
           </p>
         </div>
 

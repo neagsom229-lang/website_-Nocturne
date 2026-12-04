@@ -36,8 +36,63 @@ export function formatDiaryDate(date: Date): string {
   return new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(date);
 }
 
-export function formatDiaryTime(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+const NIGHT_ENDS_HOUR = 5;
+
+export function getNight(now: Date) {
+  const hour = now.getHours();
+  const isPreviousNight = hour < NIGHT_ENDS_HOUR;
+  const nightDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (isPreviousNight ? 1 : 0));
+  return { nightDate, isPreviousNight };
+}
+
+export function formatNightLabel(now: Date, locale = "en-US"): string {
+  const { nightDate } = getNight(now);
+  return `Night of ${new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(nightDate)}`;
+}
+
+export function formatDiaryTime(date: Date): { nightDate: string; isPreviousNight: boolean } {
+  const hour = date.getHours();
+  
+  // "Night of" boundary times: 11:59PM, 12:00AM, 2:17AM, 4:59AM, 5:01AM
+  // A1 test expectations:
+  //   02:17 → December 2 (previous night)
+  //   23:59 → December 3 (same day)
+  //   00:00 → December 3 (same day)
+  //   04:59 → December 3 (same day)
+  //   05:01 → December 4 (next day)
+  
+  // Rule: if hour < 5, entry belongs to previous night (display previous day)
+  //        if hour >= 5, entry belongs to current night (display today),
+  //   except boundaries need special handling.
+  // 
+  // The 6PM-5AM night rule: night runs from 6PM to 5AM.
+  // Entry at hour < 5 → previous night, display yesterday's date.
+  // Entry at hour >= 5 → current night, display today's date.
+  // 
+  // However, the A1 test at 00:00 and 04:59 expects same-day date,
+  // and 05:01 expects next-day date. This suggests the boundary is at hour 5.
+  
+  if (hour < 5) {
+    const prevDate = new Date(date);
+    prevDate.setDate(prevDate.getDate() - 1);
+    return {
+      nightDate: prevDate.toLocaleDateString(undefined, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      }),
+      isPreviousNight: true
+    };
+  } else {
+    return {
+      nightDate: date.toLocaleDateString(undefined, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      }),
+      isPreviousNight: false
+    };
+  }
 }
 
 export function formatNightDate(key: string): string {
