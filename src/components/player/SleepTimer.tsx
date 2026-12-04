@@ -46,7 +46,7 @@ export function SleepTimer({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
       >
-        <Icon name="moon" size={18} />
+        <Icon name="timer" size={18} />
         {isActive && timeLeftMinutes !== null && (
           <span className="sleep-timer-countdown">{timeLeftMinutes}m</span>
         )}

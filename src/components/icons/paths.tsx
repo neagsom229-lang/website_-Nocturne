@@ -452,6 +452,47 @@ export const ICON_GLYPHS = {
       <path d="M8.6 18.2l-1 2.2M12.6 18.2l-1 2.2M16.6 18.2l-1 2.2" />
     </>
   ),
+  flower: (
+    <>
+      <circle cx="12" cy="12" r="2.2" />
+      <path d="M12 9.8a3 3 0 1 0-4.2-4.2 3 3 0 0 0 4.2 4.2Zm0 0a3 3 0 1 1 4.2-4.2 3 3 0 0 1-4.2 4.2Zm0 4.4a3 3 0 1 1 4.2 4.2 3 3 0 0 1-4.2-4.2Zm0 0a3 3 0 1 0-4.2 4.2 3 3 0 0 0 4.2-4.2Z" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M12 3.8a8.2 8.2 0 1 0 0 16.4c1.4 0 2-1 2-2s-.7-1.5-.7-2.3c0-.9.7-1.5 1.6-1.5h1.5A3.6 3.6 0 0 0 20.4 11 8.2 8.2 0 0 0 12 3.8Z" />
+      <circle cx="8.4" cy="10.6" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none" />
+      <circle cx="15.6" cy="10.2" r=".9" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'users-round': (
+    <>
+      <circle cx="9" cy="8.8" r="3.2" />
+      <path d="M3.6 19.4c1.1-3.1 3.2-4.6 5.4-4.6s4.3 1.5 5.4 4.6" />
+      <circle cx="16.8" cy="9.6" r="2.4" />
+      <path d="M16.8 15c1.7 0 3 1.2 3.8 3.4" />
+    </>
+  ),
+  timer: (
+    <>
+      <circle cx="12" cy="13.4" r="7.2" />
+      <path d="M12 9.8v3.6l2.4 1.6M9.6 3.4h4.8" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M12 10.8v5.2" />
+      <circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none" />
+    </>
+  ),
+  'list-music': (
+    <>
+      <path d="M9 7h11M9 12h11M9 17h11" />
+      <path d="M4.8 15.6a2 2 0 1 0 1.8-2V7.2l4-.9v2.3l-4 .9" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_GLYPHS;

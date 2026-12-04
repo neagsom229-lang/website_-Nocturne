@@ -31,7 +31,7 @@ export function QueueButton({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
       >
-        <Icon name="library" size={18} />
+        <Icon name="list-music" size={18} />
         {count > 0 && <span className="queue-badge">{badgeText}</span>}
       </button>
       <Suspense fallback={null}>

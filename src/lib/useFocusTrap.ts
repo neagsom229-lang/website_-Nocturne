@@ -11,6 +11,8 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: b
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
 
+    const previous = document.activeElement as HTMLElement | null;
+    const frame = window.requestAnimationFrame(() => first.focus());
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Tab') return;
       if (e.shiftKey && document.activeElement === first) {
@@ -20,6 +22,10 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: b
       }
     }
     container.addEventListener('keydown', handleKeyDown);
-    return () => container.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      container.removeEventListener('keydown', handleKeyDown);
+      previous?.focus({ preventScroll: true });
+    };
   }, [ref, isOpen]);
 }
