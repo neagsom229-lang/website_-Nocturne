@@ -508,7 +508,6 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   }, [shuffle]);
 
   const { isOpen: isPaletteOpen, open: openPalette, close: closePalette } = useCommandPalette();
-  const { isOpen: isFocusTrapOpen, ...focusTrapProps } = useFocusTrap(sidebarRef, mobileMenuOpen, { restore: false });
   const [isMac, setIsMac] = useState(true);
   useEffect(() => {
     setIsMac(/Mac|iPhone|iPad/.test(
@@ -989,7 +988,6 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
               <button
                 type="button"
                 className="workspace-search"
-                ref={triggerRef}
                 onClick={() => openPalette()}
                 aria-label="Open command palette"
                 title="Search (Ctrl+K)"

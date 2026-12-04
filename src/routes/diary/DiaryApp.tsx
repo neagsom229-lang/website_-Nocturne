@@ -40,9 +40,7 @@ import { useOptionalWorkspacePlayer, type ExternalMedia } from '../../lib/worksp
 
 const MOODS: Mood[] = ['tender', 'restless', 'quiet', 'hopeful', 'wrecked'];
 const NOTE_LIMIT = 800;
-const DRAFT_KEY = 'nocturne.diary.draft';
-const userId = typeof window !== 'undefined' ? (window.localStorage.getItem('userId') || 'anonymous') : 'anonymous';
-const draftKey = `nocturne.diary.draft:${userId}`;
+const draftKey = 'nocturne.diary.draft';
 const SCROLL_KEY = 'nocturne.diary.scroll';
 const PAGE_SIZE = 5;
 
