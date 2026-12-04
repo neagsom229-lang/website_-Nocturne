@@ -8,10 +8,8 @@ export default defineConfig({
     baseURL: 'http://localhost:5180',
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: 'npm run dev:web -- --port 5180 --strictPort',
-    url: 'http://localhost:5180',
-    reuseExistingServer: false,
-    timeout: 120000,
-  },
+  webServer: [
+    { command: 'npm run dev:api', url: 'http://127.0.0.1:4180/api/auth/me', env: { PORT: '4180', API_PORT: '4180' }, reuseExistingServer: false, timeout: 120000 },
+    { command: 'npm run dev:web -- --port 5180 --strictPort', url: 'http://localhost:5180', env: { PORT: '4180', API_PORT: '4180' }, reuseExistingServer: false, timeout: 120000 },
+  ],
 });

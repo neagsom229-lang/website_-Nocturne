@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: boolean) {
+export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: boolean, options?: { restore?: boolean }) {
   useEffect(() => {
     if (!isOpen || !ref.current) return;
     const container = ref.current;
@@ -25,7 +25,8 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: b
     return () => {
       window.cancelAnimationFrame(frame);
       container.removeEventListener('keydown', handleKeyDown);
+      if (options?.restore === false) return;
       previous?.focus({ preventScroll: true });
     };
-  }, [ref, isOpen]);
+  }, [ref, isOpen, options?.restore]);
 }

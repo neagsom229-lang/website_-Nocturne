@@ -41,6 +41,8 @@ import { useOptionalWorkspacePlayer, type ExternalMedia } from '../../lib/worksp
 const MOODS: Mood[] = ['tender', 'restless', 'quiet', 'hopeful', 'wrecked'];
 const NOTE_LIMIT = 800;
 const DRAFT_KEY = 'nocturne.diary.draft';
+const userId = typeof window !== 'undefined' ? (window.localStorage.getItem('userId') || 'anonymous') : 'anonymous';
+const draftKey = `nocturne.diary.draft:${userId}`;
 const SCROLL_KEY = 'nocturne.diary.scroll';
 const PAGE_SIZE = 5;
 
@@ -54,7 +56,7 @@ const EMPTY_DRAFT: Draft = { mood: 'tender', song: '', artist: '', note: '', rat
 
 function readDraft(): Draft {
   try {
-    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') as Partial<Draft>;
+    const raw = JSON.parse(localStorage.getItem(draftKey) || '{}') as Partial<Draft>;
     return {
       ...EMPTY_DRAFT,
       ...raw,
@@ -239,8 +241,14 @@ export function DiaryHome() {
   const currentTrackArtist = player?.externalMedia?.artist ?? player?.nowPlaying?.track.artist ?? '';
 
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* best-effort */ }
-  }, [draft]);
+    if (saving) return;
+    if (!draft.song && !draft.artist && !draft.note) { localStorage.removeItem(draftKey); return; }
+    const t = window.setTimeout(() => localStorage.setItem(draftKey, JSON.stringify({ mood: draft.mood, song: draft.song, artist: draft.artist, note: draft.note, rating: draft.rating })), 500);
+    return () => window.clearTimeout(t);
+  }, [draft, draftKey, saving]);
+  useEffect(() => {
+    try { localStorage.removeItem('nocturne.diary.draft'); } catch { /* best-effort */ }
+  }, []);
 
   useEffect(() => {
     if (!draft.song && currentTrackTitle) {
@@ -276,10 +284,19 @@ export function DiaryHome() {
       navigate('/diary', { replace: true });
       return;
     }
-    if (location.pathname === '/diary' && location.hash === '#check-in') {
-      requestAnimationFrame(() => document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (location.pathname === '/diary') {
+      if (location.hash === '#check-in') {
+        requestAnimationFrame(() => {
+          const el = document.getElementById('check-in');
+          if (el) { el.focus(); }
+        });
+      } else {
+        // Remove tabIndex when navigating away from #check-in
+        const el = document.getElementById('check-in');
+        if (el) { el.tabIndex = -1; }
+      }
     }
-  }, [location.pathname, location.hash, navigate]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     const container = document.querySelector<HTMLElement>('.workspace-content');
@@ -360,7 +377,7 @@ export function DiaryHome() {
       setEntries((current) => [saved, ...current.filter((entry) => entry.entryDate !== todayKey && entry.id !== saved.id)]);
       setEditingId(null);
       setSavedMessage('It’s here whenever you need it.');
-      try { localStorage.removeItem(DRAFT_KEY); } catch { /* best-effort */ }
+      try { localStorage.removeItem(draftKey); } catch { /* best-effort */ }
       setDraft({ ...EMPTY_DRAFT });
       setStats(await fetchJournalStats());
       toast.push(wasEditing ? 'Entry updated' : 'Tonight’s entry saved');
@@ -492,7 +509,7 @@ export function DiaryHome() {
 
       {error ? <DiaryError message={error} onRetry={() => void load()} /> : null}
 
-      <section className="diary-checkin" id="check-in" aria-labelledby="diary-checkin-heading">
+      <section className="diary-checkin" id="check-in" aria-labelledby="diary-checkin-heading" tabIndex={-1}>
         <div className="diary-section-head">
           <div>
             <p className="t-eyebrow">A daily check-in</p>
@@ -696,10 +713,13 @@ export function DiaryStats() {
 
   const nights = useMemo(() => {
     const dates = new Set(entries.map((entry) => entry.entryDate));
-    return Array.from({ length: 49 }, (_, index) => {
-      const date = new Date();
-      date.setDate(date.getDate() - (48 - index));
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const today = new Date();
+    return Array.from({ length: 53 }, (_, index) => {
+      const date = new Date(today);
+      date.setDate(today.getDate() - (52 * 7 - index));
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const key = `${date.getFullYear()}-${month}-${day}`;
       return { key, active: dates.has(key) };
     });
   }, [entries]);
