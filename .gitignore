@@ -25,4 +25,10 @@ playwright-report/
 # visual QA screenshots
 shots/
 
+a1_out.txt
+evidence.txt
+playwright_a1.txt
+vitest.txt
+e2e-full.txt
+
 dev.log

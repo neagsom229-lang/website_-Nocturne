@@ -13,6 +13,6 @@ it.each([
     // The function returns "Night of X" where X is the formatted date
     const result = formatNightLabel(new Date(2026, 11, d, h, m));
     // result is "Night of December 2" etc.
-    expect(result).toBe(`Night of ${expected}`);
+    expect(result).toBe(`Night of ${expected}, 2026`);
   }
 );
