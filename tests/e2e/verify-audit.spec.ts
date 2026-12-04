@@ -398,6 +398,14 @@ test.describe('B â€” flow failures must be caught', () => {
     expect(await page.getByRole('button', { name: 'Pause' }).count()).toBeGreaterThan(0); // Space typed, not toggled
   });
 
+  test('B6 unknown duration disables the seek slider and shows --:--', async ({ page }) => {
+    await openDiary(page, { trending: true });
+    await expect(page.locator('.idle-recommendation-card').first()).toBeVisible();
+    await page.locator('.idle-recommendation-card').first().click();
+    await expect(page.getByRole('slider', { name: 'Track progress' })).toBeDisabled();
+    await expect(page.locator('.workspace-player__time')).toContainText('--:--');
+  });
+
   test('B7 search groups include People, keyboard, recents, no results and Esc focus return', async ({ page }) => {
     await openDiary(page, {
       suggestions: [
