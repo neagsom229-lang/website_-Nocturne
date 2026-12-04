@@ -712,15 +712,24 @@
 
 .diary-heatmap__grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-auto-columns: minmax(10px, 1fr);
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 8px;
 }
 
 .diary-heatmap__cell {
   aspect-ratio: 1;
+  min-width: 10px;
   border: 1px solid var(--tp-line);
-  border-radius: 6px;
+  border-radius: 4px;
   background: color-mix(in oklab, var(--tp-surf-2) 70%, transparent);
+}
+
+.diary-heatmap__cell.is-future {
+  opacity: 0.25;
 }
 
 .diary-heatmap__cell.is-active {

@@ -25,8 +25,11 @@
 
 .workspace-main {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  min-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   margin-left: var(--workspace-sidebar-width);
   transition: margin-left var(--tp-dur) var(--tp-ease);
 }
@@ -561,12 +564,15 @@
 }
 
 .workspace-content {
+  flex: 1;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-top: var(--topbar-h);
-  padding: 24px clamp(16px, 3vw, 42px) calc(var(--player-h) + 32px);
+  /* The player occupies its own grid row; only normal breathing room is needed here. */
+  padding: 24px clamp(16px, 3vw, 42px) 32px;
   animation: workspace-enter 260ms var(--tp-ease) both;
 }
 
@@ -1076,8 +1082,8 @@
   }
 
   .workspace-content {
-    min-height: calc(100dvh - 66px);
-    padding: 10px 13px 170px;
+    min-height: 0;
+    padding: 10px 13px calc(var(--player-h) + 24px);
   }
 
   .workspace-content .app {
@@ -1827,6 +1833,6 @@
   .workspace-player--expanded .workspace-player__seek-wrap { display: flex; }
   .workspace-player--expanded .workspace-player__seek-wrap { grid-row: 3; }
   .workspace-player--expanded .workspace-player__expand { grid-column: 1; grid-row: 1; justify-self: end; }
-  .workspace-content { padding-bottom: calc(var(--player-h) + 24px); }
+  .workspace-content { padding-bottom: 24px; }
 }
 .workspace-search__placeholder { flex: 1; color: var(--tp-mute); font-size: 13px; }
