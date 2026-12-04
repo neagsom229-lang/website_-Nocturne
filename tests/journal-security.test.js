@@ -12,10 +12,8 @@ test('journal DELETE is registered behind global API authentication', () => {
 });
 
 test('journal DELETE is scoped to the session owner', () => {
-  const route = source.slice(
-    source.indexOf("app.delete('/api/journal/entries/:entryId'"),
-    source.indexOf("app.delete('/api/journal/entries/:entryId'") + 400,
-  );
+  const routeStart = source.indexOf("app.delete('/api/journal/entries/:entryId'");
+  const route = source.slice(routeStart, source.indexOf('\n});', routeStart) + 4);
   assert.match(route, /DELETE FROM journal_entries WHERE id = \$1 AND user_id = \$2/);
   assert.match(route, /status\(404\)/);
   assert.match(route, /status\(204\)/);
