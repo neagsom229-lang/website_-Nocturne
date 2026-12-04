@@ -9,7 +9,7 @@ const USER = { id: 'verify-user', email: 'verify@example.com', displayName: 'Ver
 const EMPTY_STATS = { entries: 0, songs: 0, averageRating: 0, streakDays: 0, moodCounts: [] };
 const TRACK = {
   id: 'track-1', title: 'Room Tone', artist: 'Halden', source: 'audius', media_type: 'music',
-  stream_url: '/tone.wav', thumbnail_url: null, external_url: null,
+  seconds: 180, stream_url: '/tone.wav', thumbnail_url: null, external_url: null,
 };
 
 function wavBytes(seconds = 10) {
