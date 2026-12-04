@@ -91,6 +91,14 @@
   border-left: 3px solid var(--tp-acc);
 }
 
+.command-palette-offline {
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--tp-line);
+  color: var(--tp-acc);
+  font-size: 12px;
+}
+
 .command-palette-empty {
   display: grid;
   gap: 16px;
