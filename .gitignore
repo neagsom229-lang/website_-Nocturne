@@ -32,3 +32,8 @@ vitest.txt
 e2e-full.txt
 
 dev.log
+
+e2e-output.txt
+e2e-results.txt
+verify_results.py
+e2e-full.txt

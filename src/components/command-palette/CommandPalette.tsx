@@ -175,7 +175,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   }
 
   // Focus trap
-  useFocusTrap(modalRef, isOpen);
+  useFocusTrap(modalRef, isOpen, { restore: false });
 
   if (!isOpen) return null;
 
