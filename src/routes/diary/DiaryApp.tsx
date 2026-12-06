@@ -711,14 +711,12 @@ export function DiaryStats() {
 
   const nights = useMemo(() => {
     const dates = new Set(entries.map((entry) => entry.entryDate));
-    const today = new Date();
-    return Array.from({ length: 53 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - (52 * 7 - index));
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const key = `${date.getFullYear()}-${month}-${day}`;
-      return { key, active: dates.has(key) };
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - 52 * 7);
+    return Array.from({ length: 53 * 7 }, (_, i) => {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return { key, active: dates.has(key), future: d > now };
     });
   }, [entries]);
 
@@ -768,9 +766,9 @@ export function DiaryStats() {
 
           <section className="diary-heatmap" aria-labelledby="diary-heatmap-heading">
             <div className="diary-section-head">
-              <div><p className="t-eyebrow">Seven weeks of nights</p><h2 className="t-h2" id="diary-heatmap-heading">Your nights, softly lit</h2></div>
+              <div><p className="t-eyebrow">53 weeks of nights</p><h2 className="t-h2" id="diary-heatmap-heading">Your nights, softly lit</h2></div>
             </div>
-            <div className="diary-heatmap__grid" role="img" aria-label={`${nights.filter((night) => night.active).length} nights recorded in the last seven weeks`}>
+            <div className="diary-heatmap__grid" role="img" aria-label={`${nights.filter((night) => night.active).length} nights recorded in the last 53 weeks`}>
               {nights.map((night) => (
                 <span key={night.key} className={`diary-heatmap__cell${night.active ? ' is-active' : ''}`} title={`${formatNightDate(night.key)}${night.active ? ' · entry saved' : ''}`} />
               ))}
