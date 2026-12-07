@@ -37,10 +37,10 @@ import {
 } from '../../lib/journalApi';
 import { searchSuggest, type SuggestionItem } from '../../lib/mediaApi';
 import { useOptionalWorkspacePlayer, type ExternalMedia } from '../../lib/workspaceHooks';
+import { useOptionalAuth } from '../../auth/AuthContext';
 
 const MOODS: Mood[] = ['tender', 'restless', 'quiet', 'hopeful', 'wrecked'];
 const NOTE_LIMIT = 800;
-const draftKey = 'nocturne.diary.draft';
 const SCROLL_KEY = 'nocturne.diary.scroll';
 const PAGE_SIZE = 5;
 
@@ -52,9 +52,9 @@ const DIARY_TABS = [
 type Draft = { mood: Mood; song: string; artist: string; note: string; rating: number };
 const EMPTY_DRAFT: Draft = { mood: 'tender', song: '', artist: '', note: '', rating: 5 };
 
-function readDraft(): Draft {
+function readDraft(key: string): Draft {
   try {
-    const raw = JSON.parse(localStorage.getItem(draftKey) || '{}') as Partial<Draft>;
+    const raw = JSON.parse(localStorage.getItem(key) || '{}') as Partial<Draft>;
     return {
       ...EMPTY_DRAFT,
       ...raw,
@@ -152,7 +152,13 @@ function StatsRibbon({ stats }: { stats: JournalStats }) {
           See your year <Icon name="lock" size={14} />
         </span>
       ) : (
-        <Link to="/diary/stats" className="diary-stats-ribbon__link">
+        <Link
+          to="/diary/stats"
+          className="diary-stats-ribbon__link"
+          onClick={() => {
+            try { sessionStorage.setItem(SCROLL_KEY, String(document.querySelector<HTMLElement>('.workspace-content')?.scrollTop ?? 0)); } catch { /* best-effort */ }
+          }}
+        >
           See your year <Icon name="arrow-right" size={14} />
         </Link>
       )}
@@ -215,8 +221,11 @@ export function DiaryHome() {
   const player = useOptionalWorkspacePlayer();
   const now = useDiaryClock();
   const todayKey = useMemo(() => nightKey(now), [now]);
+  const auth = useOptionalAuth();
+  const draftKey = `nocturne.diary.draft:${auth?.user?.id ?? 'anonymous'}`;
 
-  const [draft, setDraft] = useState<Draft>(readDraft);
+  const [draft, setDraft] = useState<Draft>(() => readDraft(draftKey));
+  const loadedDraftKeyRef = useRef(draftKey);
   const [entries, setEntries] = useState<SavedJournalEntry[]>([]);
   const [stats, setStats] = useState<JournalStats | null>(null);
   const [filter, setFilter] = useState<Mood | 'all'>('all');
@@ -239,14 +248,19 @@ export function DiaryHome() {
   const currentTrackArtist = player?.externalMedia?.artist ?? player?.nowPlaying?.track.artist ?? '';
 
   useEffect(() => {
-    if (saving) return;
-    if (!draft.song && !draft.artist && !draft.note) { localStorage.removeItem(draftKey); return; }
-    const t = window.setTimeout(() => localStorage.setItem(draftKey, JSON.stringify({ mood: draft.mood, song: draft.song, artist: draft.artist, note: draft.note, rating: draft.rating })), 500);
-    return () => window.clearTimeout(t);
-  }, [draft, draftKey, saving]);
+    if (loadedDraftKeyRef.current === draftKey) return;
+    loadedDraftKeyRef.current = draftKey;
+    setDraft(readDraft(draftKey));
+  }, [draftKey]);
+
   useEffect(() => {
-    try { localStorage.removeItem('nocturne.diary.draft'); } catch { /* best-effort */ }
-  }, []);
+    if (loadedDraftKeyRef.current !== draftKey) return;
+    const pristine = !draft.song && !draft.artist && !draft.note;
+    try {
+      if (pristine) localStorage.removeItem(draftKey);
+      else localStorage.setItem(draftKey, JSON.stringify({ mood: draft.mood, song: draft.song, artist: draft.artist, note: draft.note, rating: draft.rating }));
+    } catch { /* best-effort */ }
+  }, [draft, draftKey]);
 
   useEffect(() => {
     if (!draft.song && currentTrackTitle) {
@@ -297,16 +311,35 @@ export function DiaryHome() {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    const container = document.querySelector<HTMLElement>('.workspace-content');
+    if (loading) return;
     const saved = sessionStorage.getItem(SCROLL_KEY);
-    if (saved && !location.hash) {
-      requestAnimationFrame(() => { if (container) container.scrollTop = Number(saved); });
-      sessionStorage.removeItem(SCROLL_KEY);
-    }
-    return () => {
-      try { sessionStorage.setItem(SCROLL_KEY, String(container?.scrollTop ?? 0)); } catch { /* best-effort */ }
+    if (saved == null) return;
+    const target = Number(saved);
+    const el = document.querySelector<HTMLElement>('.workspace-content');
+    if (!el) return;
+    const apply = () => {
+      if (el.scrollHeight - el.clientHeight >= target) {
+        el.scrollTop = target;
+        sessionStorage.removeItem(SCROLL_KEY);
+        ro.disconnect();
+        return true;
+      }
+      return false;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- capture once on mount/unmount
+    const ro = new ResizeObserver(() => { apply(); });
+    if (!apply()) {
+      ro.observe(el);
+      for (const c of Array.from(el.children)) ro.observe(c);
+    }
+    const stop = window.setTimeout(() => {
+      ro.disconnect();
+      sessionStorage.removeItem(SCROLL_KEY);
+    }, 3000);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(stop);
+    };
+  }, [loading]);
 
   useEffect(() => {
     const query = songQuery.trim();
@@ -352,6 +385,8 @@ export function DiaryHome() {
     const wasEditing = Boolean(editingId);
     const previousEntries = entries;
     const previousStats = stats;
+    const draftSnapshot = draft;
+    try { localStorage.removeItem(draftKey); } catch { /* best-effort */ }
     const payload = {
       entryDate: todayKey,
       mood: draft.mood,
@@ -382,6 +417,7 @@ export function DiaryHome() {
     } catch (saveError) {
       setEntries(previousEntries);
       setStats(previousStats);
+      try { localStorage.setItem(draftKey, JSON.stringify({ mood: draftSnapshot.mood, song: draftSnapshot.song, artist: draftSnapshot.artist, note: draftSnapshot.note, rating: draftSnapshot.rating })); } catch { /* best-effort */ }
       const message = saveError instanceof Error ? saveError.message : 'Could not save tonight’s entry.';
       setError(message);
       toast.push(`Could not save: ${message} — try again`);
@@ -436,7 +472,10 @@ export function DiaryHome() {
   function editEntry(entry: SavedJournalEntry) {
     setDraft(entryToDraft(entry));
     setEditingId(entry.id);
-    document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector<HTMLInputElement>('#check-in .diary-form input:not([type="range"])')?.focus();
+    });
   }
 
   async function playEntrySong(entry: SavedJournalEntry) {
