@@ -18,7 +18,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:backend && npm run test:frontend",
-    "test:backend": "node --test",
+    "test:backend": "node --test tests/*.test.js",
     "test:frontend": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",

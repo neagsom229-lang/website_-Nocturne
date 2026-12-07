@@ -120,6 +120,7 @@ test.describe('A1 â€” date and night boundaries', () => {
           if (index === 0) await page.clock.install({ time: new Date(utc) });
           else await page.clock.setFixedTime(new Date(utc));
           await page.reload({ waitUntil: 'domcontentloaded' });
+          await expect(page.locator('h1')).toBeVisible();
           await expect(page.locator('.diary-intro__date')).toContainText(`Night of`);
           await expect(page.locator('.diary-intro__date')).toContainText(expected);
           await expect(page.locator('.diary-checkin__date')).toContainText(`Night of`);
@@ -134,6 +135,7 @@ test.describe('A1 â€” date and night boundaries', () => {
         const utc = Date.UTC(2026, 11, 3, 2, 17) - offset * 3_600_000;
         await page.clock.install({ time: new Date(utc) });
         await page.reload({ waitUntil: 'domcontentloaded' });
+        await expect(page.locator('h1')).toBeVisible();
         await fillCheckIn(page);
         await page.keyboard.press('Control+Enter');
         await expect(page.getByText(/One entry per night/i)).toBeVisible();

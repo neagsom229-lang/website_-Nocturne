@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { formatNightLabel } from "../src/lib/diaryTime";
+import { formatNightLabel, getNight, nightKey } from "../src/lib/diaryTime";
 
 it.each([
   [3, 2, 17, "December 2"],
@@ -16,3 +16,16 @@ it.each([
     expect(result).toBe(`Night of ${expected}, 2026`);
   }
 );
+
+it.each([
+  [3, 2, 17],
+  [3, 23, 59],
+  [4, 0, 0],
+  [4, 4, 59],
+  [4, 5, 1],
+])("key matches label date at %i %i:%i", (d, h, m) => {
+  const now = new Date(2026, 11, d, h, m);
+  const { nightDate } = getNight(now);
+  const k = `${nightDate.getFullYear()}-${String(nightDate.getMonth() + 1).padStart(2, "0")}-${String(nightDate.getDate()).padStart(2, "0")}`;
+  expect(nightKey(now)).toBe(k);
+});
