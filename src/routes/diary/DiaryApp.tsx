@@ -38,10 +38,10 @@ import {
 } from '../../lib/journalApi';
 import { searchSuggest, type SuggestionItem } from '../../lib/mediaApi';
 import { useOptionalWorkspacePlayer, type ExternalMedia } from '../../lib/workspaceHooks';
+import { useAuth } from '../../auth/AuthContext';
 
 const MOODS: Mood[] = ['tender', 'restless', 'quiet', 'hopeful', 'wrecked'];
 const NOTE_LIMIT = 800;
-const DRAFT_KEY = 'nocturne.diary.draft';
 const SCROLL_KEY = 'nocturne.diary.scroll';
 const PAGE_SIZE = 5;
 
@@ -53,9 +53,9 @@ const DIARY_TABS = [
 type Draft = { mood: Mood; song: string; artist: string; note: string; rating: number };
 const EMPTY_DRAFT: Draft = { mood: 'tender', song: '', artist: '', note: '', rating: 5 };
 
-function readDraft(): Draft {
+function readDraft(key: string): Draft {
   try {
-    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') as Partial<Draft>;
+    const raw = JSON.parse(localStorage.getItem(key) || '{}') as Partial<Draft>;
     return {
       ...EMPTY_DRAFT,
       ...raw,
@@ -216,8 +216,12 @@ export function DiaryHome() {
   const player = useOptionalWorkspacePlayer();
   const now = useDiaryClock();
   const todayKey = useMemo(() => nightKey(now), [now]);
+  const { user } = useAuth();
+  const draftKey = `nocturne.diary.draft:${user?.id ?? 'anonymous'}`;
 
-  const [draft, setDraft] = useState<Draft>(readDraft);
+  const [draft, setDraft] = useState<Draft>(() => readDraft(draftKey));
+  const loadedDraftKeyRef = useRef(draftKey);
+  const skipNextDraftPersistRef = useRef(false);
   const [entries, setEntries] = useState<SavedJournalEntry[]>([]);
   const [stats, setStats] = useState<JournalStats | null>(null);
   const [filter, setFilter] = useState<Mood | 'all'>('all');
@@ -240,8 +244,19 @@ export function DiaryHome() {
   const currentTrackArtist = player?.externalMedia?.artist ?? player?.nowPlaying?.track.artist ?? '';
 
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* best-effort */ }
-  }, [draft]);
+    if (loadedDraftKeyRef.current === draftKey) return;
+    loadedDraftKeyRef.current = draftKey;
+    setDraft(readDraft(draftKey));
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (loadedDraftKeyRef.current !== draftKey) return;
+    if (skipNextDraftPersistRef.current) {
+      skipNextDraftPersistRef.current = false;
+      return;
+    }
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* best-effort */ }
+  }, [draft, draftKey]);
 
   useEffect(() => {
     if (!draft.song && currentTrackTitle) {
@@ -361,7 +376,8 @@ export function DiaryHome() {
       setEntries((current) => [saved, ...current.filter((entry) => entry.entryDate !== todayKey && entry.id !== saved.id)]);
       setEditingId(null);
       setSavedMessage('It’s here whenever you need it.');
-      try { localStorage.removeItem(DRAFT_KEY); } catch { /* best-effort */ }
+      try { localStorage.removeItem(draftKey); } catch { /* best-effort */ }
+      skipNextDraftPersistRef.current = true;
       setDraft({ ...EMPTY_DRAFT });
       setStats(await fetchJournalStats());
       toast.push(wasEditing ? 'Entry updated' : 'Tonight’s entry saved');
@@ -422,7 +438,11 @@ export function DiaryHome() {
   function editEntry(entry: SavedJournalEntry) {
     setDraft(entryToDraft(entry));
     setEditingId(entry.id);
-    document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const firstField = document.querySelector<HTMLInputElement>('#check-in .diary-form input:not([type="range"])');
+      firstField?.focus();
+    });
   }
 
   async function playEntrySong(entry: SavedJournalEntry) {
