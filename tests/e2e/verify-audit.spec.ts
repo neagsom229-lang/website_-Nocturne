@@ -81,7 +81,8 @@ async function mockApp(page: Page, options: Options = {}) {
 
 function errors(page: Page) {
   const found: string[] = [];
-  const ignored = /Failed to load resource: net::ERR_/;
+  // Only ignore intentional aborts (e.g. B6 unknown-duration test aborts /tone.wav).
+  const ignored = /Failed to load resource: net::ERR_ABORTED\b/;
   page.on('console', (message) => {
     if (message.type() !== 'error') return;
     const text = message.text();
@@ -92,11 +93,10 @@ function errors(page: Page) {
   return found;
 }
 
-async function gotoStable(page: Page, url: string, ready: () => Promise<void>) {
+async function gotoStable(page: Page, url: string) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       await page.goto(url, { waitUntil: 'domcontentloaded' });
-      await ready();
       return;
     } catch (error) {
       if (attempt === 1) throw error;
@@ -106,9 +106,8 @@ async function gotoStable(page: Page, url: string, ready: () => Promise<void>) {
 
 async function openDiary(page: Page, options: Options = {}) {
   await mockApp(page, options);
-  await gotoStable(page, '/diary', async () => {
-    await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
-  });
+  await gotoStable(page, '/diary');
+  await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
 }
 
 async function fillCheckIn(page: Page, note = 'A quiet small truth') {
@@ -124,9 +123,8 @@ test.describe('A1 â€” date and night boundaries', () => {
 
       test('header and check-in card agree at five clock boundaries', async ({ page }) => {
         await mockApp(page);
-        await gotoStable(page, '/diary', async () => {
-          await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
-        });
+        await gotoStable(page, '/diary');
+        await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
         const cases: Array<[string, string]> = [
           ['02:17', 'December 2'],
           ['23:59', 'December 3'],
@@ -142,12 +140,12 @@ test.describe('A1 â€” date and night boundaries', () => {
           for (let attempt = 0; attempt < 2; attempt += 1) {
             try {
               await page.reload({ waitUntil: 'domcontentloaded' });
-              await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
               break;
             } catch (error) {
               if (attempt === 1) throw error;
             }
           }
+          await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
           await expect(page.locator('.diary-intro__date')).toContainText(`Night of`);
           await expect(page.locator('.diary-intro__date')).toContainText(expected);
           await expect(page.locator('.diary-checkin__date')).toContainText(`Night of`);
@@ -157,20 +155,19 @@ test.describe('A1 â€” date and night boundaries', () => {
 
       test('a 2:17AM entry is saved to the previous night', async ({ page }) => {
         await mockApp(page);
-        await gotoStable(page, '/diary', async () => {
-          await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
-        });
+        await gotoStable(page, '/diary');
+        await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
         const utc = Date.UTC(2026, 11, 3, 2, 17) - offset * 3_600_000;
         await page.clock.install({ time: new Date(utc) });
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
             await page.reload({ waitUntil: 'domcontentloaded' });
-            await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
             break;
           } catch (error) {
             if (attempt === 1) throw error;
           }
         }
+        await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
         await fillCheckIn(page);
         await page.keyboard.press('Control+Enter');
         await expect(page.getByText(/One entry per night/i)).toBeVisible();
@@ -191,9 +188,8 @@ test.describe('A2/B/E â€” player overlap, layout, console, screenshots', ()
       const consoleErrors = errors(page);
       for (const route of ['/diary', '/movies/1458300', '/library', '/diary/stats']) {
         await mockApp(page);
-        await gotoStable(page, route, async () => {
-          await expect(page.locator('.workspace-player')).toBeVisible({ timeout: 10000 });
-        });
+        await gotoStable(page, route);
+        await expect(page.locator('.workspace-player')).toBeVisible({ timeout: 10000 });
         await page.locator('.workspace-content').evaluate((element) => { element.scrollTop = element.scrollHeight; });
         await page.waitForTimeout(300);
         const probe = await page.evaluate(() => {
@@ -510,12 +506,12 @@ test.describe('E â€” regressions, console, axe', () => {
         for (let attempt = 0; attempt < 2; attempt += 1) {
           try {
             await page.goto(route, { waitUntil: 'domcontentloaded' });
-            await expect(page.locator('.workspace-content')).toBeVisible({ timeout: 10000 });
             break;
           } catch (error) {
             if (attempt === 1) throw error;
           }
         }
+        await expect(page.locator('.workspace-content')).toBeVisible({ timeout: 10000 });
         await page.waitForTimeout(500);
         if (route === '/mood') await expect(page).toHaveURL(/\/diary$/);
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
