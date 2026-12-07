@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 
-export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: boolean, options?: { restore?: boolean }) {
+export function useFocusTrap(
+  ref: React.RefObject<HTMLElement | null>,
+  isOpen: boolean,
+  options?: { restore?: boolean; autoFocus?: boolean },
+) {
   useEffect(() => {
     if (!isOpen || !ref.current) return;
     const container = ref.current;
@@ -12,7 +16,8 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: b
     const last = focusable[focusable.length - 1];
 
     const previous = document.activeElement as HTMLElement | null;
-    const frame = window.requestAnimationFrame(() => first.focus());
+    const shouldAutoFocus = options?.autoFocus !== false;
+    const frame = shouldAutoFocus ? window.requestAnimationFrame(() => first.focus()) : 0;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Tab') return;
       if (e.shiftKey && document.activeElement === first) {
@@ -23,10 +28,10 @@ export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isOpen: b
     }
     container.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.cancelAnimationFrame(frame);
+      if (shouldAutoFocus) window.cancelAnimationFrame(frame);
       container.removeEventListener('keydown', handleKeyDown);
       if (options?.restore === false) return;
       previous?.focus({ preventScroll: true });
     };
-  }, [ref, isOpen, options?.restore]);
+  }, [ref, isOpen, options?.restore, options?.autoFocus]);
 }

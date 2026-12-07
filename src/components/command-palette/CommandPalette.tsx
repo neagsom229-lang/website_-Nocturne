@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
@@ -40,12 +40,11 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   const inputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      setQuery('');
-      setSelectedIndex(0);
-    }
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    setQuery('');
+    setSelectedIndex(0);
   }, [isOpen]);
 
   useEffect(() => {
@@ -175,7 +174,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   }
 
   // Focus trap
-  useFocusTrap(modalRef, isOpen, { restore: false });
+  useFocusTrap(modalRef, isOpen, { restore: false, autoFocus: false });
 
   if (!isOpen) return null;
 

@@ -3,47 +3,29 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 export function useCommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusedRef = useRef<HTMLElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
 
   const open = useCallback((trigger?: HTMLElement | null) => {
-    if (trigger) {
-      triggerRef.current = trigger as HTMLButtonElement;
-      openerRef.current = document.activeElement as HTMLElement | null;
-    } else if (document.activeElement instanceof HTMLElement) {
-      triggerRef.current = document.activeElement as HTMLButtonElement | null;
-      openerRef.current = document.activeElement as HTMLElement | null;
-    }
-    // Store the element that had focus when the palette opens (for focus restoration on close)
-    previousFocusedRef.current = document.activeElement as HTMLElement | null;
+    const a = document.activeElement;
+    openerRef.current = a instanceof HTMLElement && a !== document.body && a !== document.documentElement ? a : null;
+    triggerRef.current = (trigger as HTMLButtonElement) ?? null;
     setIsOpen(true);
   }, []);
 
-  const close = useCallback(() => {
-    setIsOpen(false);
-    // Try to restore focus to the opener element (the element focused before the palette opened)
+  const close = useCallback(() => setIsOpen(false), []);
+
+  useEffect(() => {
+    const was = wasOpen.current;
+    wasOpen.current = isOpen;
+    if (!was || isOpen) return;
     const opener = openerRef.current;
-    if (opener && opener.isConnected) {
-      opener.focus();
-      openerRef.current = null;
-      previousFocusedRef.current = null;
-      return;
-    }
-    // Fall back to the trigger button
-    const prev = previousFocusedRef.current;
-    if (prev) {
-      if (triggerRef.current) {
-        triggerRef.current.focus();
-        previousFocusedRef.current = null;
-        triggerRef.current = null;
-        return;
-      }
-    }
-    if (prev) {
-      prev.focus();
-      previousFocusedRef.current = null;
-    }
-  }, []);
+    const target = opener?.isConnected ? opener
+      : triggerRef.current?.isConnected ? triggerRef.current
+      : document.querySelector<HTMLElement>('[aria-label="Open command palette"]');
+    openerRef.current = null;
+    target?.focus();   // runs after commit, so the modal is already unmounted
+  }, [isOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
