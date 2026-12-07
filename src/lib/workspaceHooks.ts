@@ -13,6 +13,7 @@ export type ExternalMedia = {
   thumbnailUrl: string | null;
   streamUrl: string;
   externalUrl: string | null;
+  seconds?: number | null;
   createdAt?: string;
   _originalIndex?: number;
 };

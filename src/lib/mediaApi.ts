@@ -154,7 +154,7 @@ export type UnifiedSearchResponse = {
 export type SuggestionItem = {
   id: string;
   title: string;
-  media_type: 'music' | 'podcast' | 'movie' | 'video_podcast' | 'tv' | 'audiobook';
+  media_type: 'music' | 'podcast' | 'movie' | 'video_podcast' | 'tv' | 'audiobook' | 'person';
   thumbnail_url: string | null;
   source: string;
   stream_url?: string | null;

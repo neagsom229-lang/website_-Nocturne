@@ -13,6 +13,7 @@ export type RecommendationItem = {
   external_url?: string | null;
   media_type?: string;
   source?: string;
+  seconds?: number | null;
 };
 
 export function IdleRecommendations({ isIdle, onPlay }: { isIdle: boolean; onPlay: (item: ExternalMedia) => void }) {
@@ -64,6 +65,7 @@ export function IdleRecommendations({ isIdle, onPlay }: { isIdle: boolean; onPla
               thumbnailUrl: item.thumbnail_url || null,
               streamUrl: item.stream_url || '',
               externalUrl: item.external_url || null,
+              seconds: item.seconds ?? null,
             })}
             title={`Play ${item.title}`}
           >

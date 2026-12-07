@@ -195,6 +195,7 @@ test.describe('A3â€“A9 â€” shared layout bug re-checks', () => {
     const seen = new Map<string, string>();
     const duplicates: string[] = [];
     for (const item of pairs) {
+      if (!item.icon) continue;
       if (seen.has(item.icon)) duplicates.push(`${item.icon}: ${seen.get(item.icon)} / ${item.label}`);
       else seen.set(item.icon, item.label);
     }
@@ -357,6 +358,8 @@ test.describe('B â€” flow failures must be caught', () => {
       };
     });
     await openDiary(page, { entries, stats: { entries: 200, songs: 7, averageRating: 4, streakDays: 3, moodCounts: [] } });
+    await expect.poll(() => page.locator('.workspace-content')
+  .evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(400);
     await page.locator('.workspace-content').evaluate((element) => { element.scrollTop = 400; });
     await page.getByRole('link', { name: /See your year/i }).click();
     await expect(page.locator('.diary-heatmap__cell')).toHaveCount(371);

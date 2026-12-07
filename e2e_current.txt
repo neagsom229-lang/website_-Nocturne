@@ -1,0 +1,552 @@
+
+Running 35 tests using 1 worker
+
+[1/35] tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone UTC › header and check-in card agree at five clock boundaries
+  1) tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone UTC › header and check-in card agree at five clock boundaries 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.diary-intro__date')
+    Expected substring: "Night of"
+    Received string:    "Thursday, December 3, 2026 · 2:17 AM"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.diary-intro__date') with timeout 5000ms
+      - waiting for locator('.diary-intro__date')
+        10 × locator resolved to <p class="diary-intro__date">…</p>
+           - unexpected value "Thursday, December 3, 2026 · 2:17 AM"
+
+
+      119 |           else await page.clock.setFixedTime(new Date(utc));
+      120 |           await page.reload({ waitUntil: 'domcontentloaded' });
+    > 121 |           await expect(page.locator('.diary-intro__date')).toContainText(`Night of`);
+          |                                                            ^
+      122 |           await expect(page.locator('.diary-intro__date')).toContainText(expected);
+      123 |           await expect(page.locator('.diary-checkin__date')).toContainText(`Night of`);
+      124 |           await expect(page.locator('.diary-checkin__date')).toContainText(expected);
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:121:60
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-6a9c7-ee-at-five-clock-boundaries\error-context.md
+
+
+[2/35] tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone UTC › a 2:17AM entry is saved to the previous night
+  2) tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone UTC › a 2:17AM entry is saved to the previous night 
+
+    Error: expect(received).toBeNull()
+
+    Received: "{\"mood\":\"tender\",\"song\":\"Room Tone\",\"artist\":\"Halden\",\"note\":\"A quiet small truth\",\"rating\":5}"
+
+      137 |         await expect(page.getByText(/One entry per night/i)).toBeVisible();
+      138 |         const payload = await page.evaluate(() => localStorage.getItem('nocturne.diary.draft'));
+    > 139 |         expect(payload).toBeNull();
+          |                         ^
+      140 |         const card = page.locator('.diary-checkin__date time');
+      141 |         await expect(card).toHaveAttribute('datetime', '2026-12-02');
+      142 |       });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:139:25
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-fe102-saved-to-the-previous-night\error-context.md
+
+
+[3/35] tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › header and check-in card agree at five clock boundaries
+  3) tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › header and check-in card agree at five clock boundaries 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.diary-intro__date')
+    Expected substring: "Night of"
+    Received string:    "Thursday, December 3, 2026 · 2:17 AM"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.diary-intro__date') with timeout 5000ms
+      - waiting for locator('.diary-intro__date')
+        10 × locator resolved to <p class="diary-intro__date">…</p>
+           - unexpected value "Thursday, December 3, 2026 · 2:17 AM"
+
+
+      119 |           else await page.clock.setFixedTime(new Date(utc));
+      120 |           await page.reload({ waitUntil: 'domcontentloaded' });
+    > 121 |           await expect(page.locator('.diary-intro__date')).toContainText(`Night of`);
+          |                                                            ^
+      122 |           await expect(page.locator('.diary-intro__date')).toContainText(expected);
+      123 |           await expect(page.locator('.diary-checkin__date')).toContainText(`Night of`);
+      124 |           await expect(page.locator('.diary-checkin__date')).toContainText(expected);
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:121:60
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-fd35b-ee-at-five-clock-boundaries\error-context.md
+
+
+[4/35] tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › a 2:17AM entry is saved to the previous night
+  4) tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › a 2:17AM entry is saved to the previous night 
+
+    Error: expect(received).toBeNull()
+
+    Received: "{\"mood\":\"tender\",\"song\":\"Room Tone\",\"artist\":\"Halden\",\"note\":\"A quiet small truth\",\"rating\":5}"
+
+      137 |         await expect(page.getByText(/One entry per night/i)).toBeVisible();
+      138 |         const payload = await page.evaluate(() => localStorage.getItem('nocturne.diary.draft'));
+    > 139 |         expect(payload).toBeNull();
+          |                         ^
+      140 |         const card = page.locator('.diary-checkin__date time');
+      141 |         await expect(card).toHaveAttribute('datetime', '2026-12-02');
+      142 |       });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:139:25
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-1c118-saved-to-the-previous-night\error-context.md
+
+
+[5/35] tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › header and check-in card agree at five clock boundaries
+  5) tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › header and check-in card agree at five clock boundaries 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.diary-intro__date')
+    Expected substring: "Night of"
+    Received string:    "Thursday, December 3, 2026 · 2:17 AM"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.diary-intro__date') with timeout 5000ms
+      - waiting for locator('.diary-intro__date')
+        10 × locator resolved to <p class="diary-intro__date">…</p>
+           - unexpected value "Thursday, December 3, 2026 · 2:17 AM"
+
+
+      119 |           else await page.clock.setFixedTime(new Date(utc));
+      120 |           await page.reload({ waitUntil: 'domcontentloaded' });
+    > 121 |           await expect(page.locator('.diary-intro__date')).toContainText(`Night of`);
+          |                                                            ^
+      122 |           await expect(page.locator('.diary-intro__date')).toContainText(expected);
+      123 |           await expect(page.locator('.diary-checkin__date')).toContainText(`Night of`);
+      124 |           await expect(page.locator('.diary-checkin__date')).toContainText(expected);
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:121:60
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-35098-ee-at-five-clock-boundaries\error-context.md
+
+
+[6/35] tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › a 2:17AM entry is saved to the previous night
+  6) tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › a 2:17AM entry is saved to the previous night 
+
+    Error: expect(received).toBeNull()
+
+    Received: "{\"mood\":\"tender\",\"song\":\"Room Tone\",\"artist\":\"Halden\",\"note\":\"A quiet small truth\",\"rating\":5}"
+
+      137 |         await expect(page.getByText(/One entry per night/i)).toBeVisible();
+      138 |         const payload = await page.evaluate(() => localStorage.getItem('nocturne.diary.draft'));
+    > 139 |         expect(payload).toBeNull();
+          |                         ^
+      140 |         const card = page.locator('.diary-checkin__date time');
+      141 |         await expect(card).toHaveAttribute('datetime', '2026-12-02');
+      142 |       });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:139:25
+
+    Error Context: test-results\verify-audit-A1-â€”-date-a-e7ef4-saved-to-the-previous-night\error-context.md
+
+
+[7/35] tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1920px on four routes
+  7) tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1920px on four routes 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -1
+    Received:    -515
+
+      168 |         });
+      169 |         expect(probe, `layout probe for ${route}`).not.toBeNull();
+    > 170 |         expect(probe!.gap).toBeGreaterThanOrEqual(-1);
+          |                            ^
+      171 |         expect(probe!.padding).toBeLessThanOrEqual(40); // no double player-height padding
+      172 |         expect(probe!.overflow).toBe(0);
+      173 |         await page.screenshot({ path: `${SHOTS}/layout-${width}-${route.replace(/\W/g, '_')}.png` });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:170:28
+
+    Error Context: test-results\verify-audit-A2-B-E-â€”-pl-c4731-er-at-1920px-on-four-routes\error-context.md
+
+
+[8/35] tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1280px on four routes
+  8) tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1280px on four routes 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -1
+    Received:    -515
+
+      168 |         });
+      169 |         expect(probe, `layout probe for ${route}`).not.toBeNull();
+    > 170 |         expect(probe!.gap).toBeGreaterThanOrEqual(-1);
+          |                            ^
+      171 |         expect(probe!.padding).toBeLessThanOrEqual(40); // no double player-height padding
+      172 |         expect(probe!.overflow).toBe(0);
+      173 |         await page.screenshot({ path: `${SHOTS}/layout-${width}-${route.replace(/\W/g, '_')}.png` });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:170:28
+
+    Error Context: test-results\verify-audit-A2-B-E-â€”-pl-228ba-er-at-1280px-on-four-routes\error-context.md
+
+
+[9/35] tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 768px on four routes
+  9) tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 768px on four routes 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -1
+    Received:    -476
+
+      168 |         });
+      169 |         expect(probe, `layout probe for ${route}`).not.toBeNull();
+    > 170 |         expect(probe!.gap).toBeGreaterThanOrEqual(-1);
+          |                            ^
+      171 |         expect(probe!.padding).toBeLessThanOrEqual(40); // no double player-height padding
+      172 |         expect(probe!.overflow).toBe(0);
+      173 |         await page.screenshot({ path: `${SHOTS}/layout-${width}-${route.replace(/\W/g, '_')}.png` });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:170:28
+
+    Error Context: test-results\verify-audit-A2-B-E-â€”-pl-2dd51-yer-at-768px-on-four-routes\error-context.md
+
+
+[10/35] tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 390px on four routes
+  10) tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 390px on four routes 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -1
+    Received:    -513
+
+      168 |         });
+      169 |         expect(probe, `layout probe for ${route}`).not.toBeNull();
+    > 170 |         expect(probe!.gap).toBeGreaterThanOrEqual(-1);
+          |                            ^
+      171 |         expect(probe!.padding).toBeLessThanOrEqual(40); // no double player-height padding
+      172 |         expect(probe!.overflow).toBe(0);
+      173 |         await page.screenshot({ path: `${SHOTS}/layout-${width}-${route.replace(/\W/g, '_')}.png` });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:170:28
+
+    Error Context: test-results\verify-audit-A2-B-E-â€”-pl-7122f-yer-at-390px-on-four-routes\error-context.md
+
+
+[11/35] tests\e2e\verify-audit.spec.ts:181:3 › A3â€“A9 â€” shared layout bug re-checks › icon inventory has no duplicates across nav, moods and player
+[12/35] tests\e2e\verify-audit.spec.ts:204:3 › A3â€“A9 â€” shared layout bug re-checks › sidebar groups hide empty groups, persist, auto-open active and expose tooltips when collapsed
+[13/35] tests\e2e\verify-audit.spec.ts:227:3 › A3â€“A9 â€” shared layout bug re-checks › one H1, ordered headings, no hardcoded amber border, deep-link focus, mood radio and badge counts
+  11) tests\e2e\verify-audit.spec.ts:227:3 › A3â€“A9 â€” shared layout bug re-checks › one H1, ordered headings, no hardcoded amber border, deep-link focus, mood radio and badge counts 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('#check-in')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('#check-in') with timeout 5000ms
+      - waiting for locator('#check-in')
+        14 × locator resolved to <section id="check-in" class="diary-checkin" aria-labelledby="diary-checkin-heading">…</section>
+           - unexpected value "inactive"
+
+
+      243 |     await page.goto('/diary#check-in', { waitUntil: 'domcontentloaded' });
+      244 |     await expect(page.locator('#check-in')).toBeInViewport();
+    > 245 |     await expect(page.locator('#check-in')).toBeFocused();
+          |                                             ^
+      246 |
+      247 |     const radios = page.getByRole('radio');
+      248 |     await radios.nth(1).click();
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:245:45
+
+    Error Context: test-results\verify-audit-A3â€“A9-â€”-s-837b4-mood-radio-and-badge-counts\error-context.md
+
+
+[14/35] tests\e2e\verify-audit.spec.ts:267:3 › B â€” flow failures must be caught › B1 empty state primary action and disabled year preview
+  12) tests\e2e\verify-audit.spec.ts:267:3 › B â€” flow failures must be caught › B1 empty state primary action and disabled year preview 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /Leave tonightâ€™s song/i })
+
+
+      268 |     await openDiary(page);
+      269 |     await expect(page.getByText('Your diary is still a blank page.')).toBeVisible();
+    > 270 |     await page.getByRole('button', { name: /Leave tonightâ€™s song/i }).click();
+          |                                                                         ^
+      271 |     await expect(page.locator('#check-in')).toBeInViewport();
+      272 |     await expect(page.locator('.diary-stats-ribbon__preview')).toHaveAttribute('aria-disabled', 'true');
+      273 |   });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:270:73
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-c47ba-n-and-disabled-year-preview\error-context.md
+
+
+[15/35] tests\e2e\verify-audit.spec.ts:275:3 › B â€” flow failures must be caught › B2 draft is restored, scoped per user, 800 chars enforced, cleared after save
+  13) tests\e2e\verify-audit.spec.ts:275:3 › B â€” flow failures must be caught › B2 draft is restored, scoped per user, 800 chars enforced, cleared after save 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "nocturne.diary.draft:verify-user"
+    Received: undefined
+
+      280 |     await expect(page.getByText('10/800 characters')).toBeVisible();
+      281 |     const draftKey = await page.evaluate(() => Object.keys(localStorage).find((key) => key.startsWith('nocturne.diary.draft:')));
+    > 282 |     expect(draftKey).toBe('nocturne.diary.draft:verify-user');
+          |                      ^
+      283 |     await page.reload({ waitUntil: 'domcontentloaded' });
+      284 |     await expect(page.getByRole('textbox', { name: /^Song/ })).toHaveValue('Room Tone');
+      285 |     const note = page.getByPlaceholder(/Where were you/i);
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:282:22
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-cbac3-enforced-cleared-after-save\error-context.md
+
+
+[16/35] tests\e2e\verify-audit.spec.ts:293:3 › B â€” flow failures must be caught › B2 edit, delete and undo keep one entry per night
+  14) tests\e2e\verify-audit.spec.ts:293:3 › B â€” flow failures must be caught › B2 edit, delete and undo keep one entry per night 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: /Edit/i })
+        - locator resolved to <button type="button" class="btn btn--ghost btn--sm">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not stable
+        - retrying click action
+        - waiting 20ms
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      2 × retrying click action
+          - waiting 100ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" title="Search (Ctrl+K)" class="workspace-search" aria-label="Open command palette">…</button> from <header class="workspace-topbar">…</header> subtree intercepts pointer events
+      5 × retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <footer class="workspace-player" aria-label="Global audio player">…</footer> intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <footer class="workspace-player" aria-label="Global audio player">…</footer> intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" title="Search (Ctrl+K)" class="workspace-search" aria-label="Open command palette">…</button> from <header class="workspace-topbar">…</header> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" title="Search (Ctrl+K)" class="workspace-search" aria-label="Open command palette">…</button> from <header class="workspace-topbar">…</header> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      8 × retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <footer class="workspace-player" aria-label="Global audio player">…</footer> intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" title="Search (Ctrl+K)" class="workspace-search" aria-label="Open command palette">…</button> from <header class="workspace-topbar">…</header> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" title="Search (Ctrl+K)" class="workspace-search" aria-label="Open command palette">…</button> from <header class="workspace-topbar">…</header> subtree intercepts pointer events
+        - retrying click action
+          - waiting 500ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <footer class="workspace-player" aria-label="Global audio player">…</footer> intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+
+
+      296 |     await page.keyboard.press('Control+Enter');
+      297 |     await expect(page.getByRole('button', { name: /Edit/i })).toBeVisible();
+    > 298 |     await page.getByRole('button', { name: /Edit/i }).click();
+          |                                                       ^
+      299 |     await expect(page.getByRole('radiogroup')).toBeVisible();
+      300 |     await page.keyboard.press('Control+Enter');
+      301 |     await expect(page.getByText(/One entry per night/i)).toBeVisible();
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:298:55
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-3582f-do-keep-one-entry-per-night\error-context.md
+
+
+[17/35] tests\e2e\verify-audit.spec.ts:308:3 › B â€” flow failures must be caught › B2 failed save rolls back optimistically and double-click creates one entry
+[18/35] tests\e2e\verify-audit.spec.ts:319:3 › B â€” flow failures must be caught › B2 double-click on Save creates one entry only
+[19/35] tests\e2e\verify-audit.spec.ts:335:3 › B â€” flow failures must be caught › B3 month grouping, filter, show more and stored playable track plays directly
+[20/35] tests\e2e\verify-audit.spec.ts:350:3 › B â€” flow failures must be caught › B4 year view covers 53 weeks, top songs, and back preserves scroll
+  15) tests\e2e\verify-audit.spec.ts:350:3 › B â€” flow failures must be caught › B4 year view covers 53 weeks, top songs, and back preserves scroll 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.diary-heatmap__cell')
+    Expected: 371
+    Received: 49
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.diary-heatmap__cell') with timeout 5000ms
+      - waiting for locator('.diary-heatmap__cell')
+        2 × locator resolved to 0 elements
+          - unexpected value "0"
+        12 × locator resolved to 49 elements
+           - unexpected value "49"
+
+
+      360 |     await page.locator('.workspace-content').evaluate((element) => { element.scrollTop = 400; });
+      361 |     await page.getByRole('link', { name: /See your year/i }).click();
+    > 362 |     await expect(page.locator('.diary-heatmap__cell')).toHaveCount(371);
+          |                                                        ^
+      363 |     await expect(page.getByText(/Songs you kept returning to/i)).toBeVisible();
+      364 |     await page.getByRole('link', { name: /Back to the diary/i }).click();
+      365 |     await expect.poll(() => page.locator('.workspace-content').evaluate((el) => el.scrollTop)).toBeGreaterThan(300);
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:362:56
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-9b792-s-and-back-preserves-scroll\error-context.md
+
+
+[21/35] tests\e2e\verify-audit.spec.ts:368:3 › B â€” flow failures must be caught › B5 mobile drawer focus trap and Esc
+  16) tests\e2e\verify-audit.spec.ts:368:3 › B â€” flow failures must be caught › B5 mobile drawer focus trap and Esc 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      373 |     await expect.poll(() => page.evaluate(() =>
+      374 |       document.querySelector('.workspace-sidebar')?.contains(document.activeElement) ?? false,
+    > 375 |     )).toBe(true);
+          |        ^
+      376 |     await page.keyboard.press('Escape');
+      377 |     await expect(page.locator('.workspace--menu-open')).toHaveCount(0);
+      378 |   });
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:375:8
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-7768c-e-drawer-focus-trap-and-Esc\error-context.md
+
+
+[22/35] tests\e2e\verify-audit.spec.ts:380:3 › B â€” flow failures must be caught › B6 player controls, seek, volume, queue, sleep timer and Space guard
+  17) tests\e2e\verify-audit.spec.ts:380:3 › B â€” flow failures must be caught › B6 player controls, seek, volume, queue, sleep timer and Space guard 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('slider', { name: 'Track progress' })
+        - locator resolved to <input min="0" max="0" disabled value="0" type="range" id="workspace-player-progress" class="workspace-player__seek"/>
+        - fill("30")
+      - attempting fill action
+        2 × waiting for element to be visible, enabled and editable
+          - element is not enabled
+        - retrying fill action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and editable
+          - element is not enabled
+        - retrying fill action
+          - waiting 100ms
+        52 × waiting for element to be visible, enabled and editable
+           - element is not enabled
+         - retrying fill action
+           - waiting 500ms
+
+
+      386 |     await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+      387 |     await page.getByRole('button', { name: 'Play', exact: true }).click();
+    > 388 |     await page.getByRole('slider', { name: 'Track progress' }).fill('30');
+          |                                                                ^
+      389 |     await page.getByRole('slider', { name: 'Volume' }).fill('0.4');
+      390 |     await expect(page.getByRole('button', { name: 'Shuffle' })).toHaveAttribute('aria-pressed', 'false');
+      391 |     await page.getByRole('button', { name: 'Shuffle' }).click();
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:388:64
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-8a02d-sleep-timer-and-Space-guard\error-context.md
+
+
+[23/35] tests\e2e\verify-audit.spec.ts:401:3 › B â€” flow failures must be caught › B7 search groups include People, keyboard, recents, no results and Esc focus return
+  18) tests\e2e\verify-audit.spec.ts:401:3 › B â€” flow failures must be caught › B7 search groups include People, keyboard, recents, no results and Esc focus return 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('People', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('People', { exact: true }) with timeout 5000ms
+      - waiting for getByText('People', { exact: true })
+
+
+      414 |     await expect(page.getByText('Songs', { exact: true })).toBeVisible();
+      415 |     await expect(page.getByText('Stories', { exact: true })).toBeVisible();
+    > 416 |     await expect(page.getByText('People', { exact: true })).toBeVisible();
+          |                                                             ^
+      417 |     await expect(page.getByText('Movies & TV', { exact: true })).toBeVisible();
+      418 |     await search.press('ArrowDown');
+      419 |     await search.press('Enter');
+        at D:\Project\from Github\Self_Leaning_develop\Website_movie\tests\e2e\verify-audit.spec.ts:416:61
+
+    Error Context: test-results\verify-audit-B-â€”-flow-fa-4214b-esults-and-Esc-focus-return\error-context.md
+
+
+[24/35] tests\e2e\verify-audit.spec.ts:431:3 › B â€” flow failures must be caught › B8 notification mark-read and avatar menu navigation
+[25/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /movies/1458300 at 1920 and 390 has no console errors or serious axe findings
+[26/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /tapes at 1920 and 390 has no console errors or serious axe findings
+[27/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /search at 1920 and 390 has no console errors or serious axe findings
+[28/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /trending at 1920 and 390 has no console errors or serious axe findings
+[29/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /library at 1920 and 390 has no console errors or serious axe findings
+[30/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /playlists at 1920 and 390 has no console errors or serious axe findings
+[31/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /static/shows at 1920 and 390 has no console errors or serious axe findings
+[32/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /static/saved at 1920 and 390 has no console errors or serious axe findings
+[33/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /diary/stats at 1920 and 390 has no console errors or serious axe findings
+[34/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /diary at 1920 and 390 has no console errors or serious axe findings
+[35/35] tests\e2e\verify-audit.spec.ts:454:5 › E â€” regressions, console, axe › /mood at 1920 and 390 has no console errors or serious axe findings
+  18 failed
+    tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone UTC › header and check-in card agree at five clock boundaries 
+    tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone UTC › a 2:17AM entry is saved to the previous night 
+    tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › header and check-in card agree at five clock boundaries 
+    tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone Asia/Phnom_Penh › a 2:17AM entry is saved to the previous night 
+    tests\e2e\verify-audit.spec.ts:104:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › header and check-in card agree at five clock boundaries 
+    tests\e2e\verify-audit.spec.ts:128:7 › A1 â€” date and night boundaries › timezone America/Los_Angeles › a 2:17AM entry is saved to the previous night 
+    tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1920px on four routes 
+    tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 1280px on four routes 
+    tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 768px on four routes 
+    tests\e2e\verify-audit.spec.ts:149:5 › A2/B/E â€” player overlap, layout, console, screenshots › no content hidden behind player at 390px on four routes 
+    tests\e2e\verify-audit.spec.ts:227:3 › A3â€“A9 â€” shared layout bug re-checks › one H1, ordered headings, no hardcoded amber border, deep-link focus, mood radio and badge counts 
+    tests\e2e\verify-audit.spec.ts:267:3 › B â€” flow failures must be caught › B1 empty state primary action and disabled year preview 
+    tests\e2e\verify-audit.spec.ts:275:3 › B â€” flow failures must be caught › B2 draft is restored, scoped per user, 800 chars enforced, cleared after save 
+    tests\e2e\verify-audit.spec.ts:293:3 › B â€” flow failures must be caught › B2 edit, delete and undo keep one entry per night 
+    tests\e2e\verify-audit.spec.ts:350:3 › B â€” flow failures must be caught › B4 year view covers 53 weeks, top songs, and back preserves scroll 
+    tests\e2e\verify-audit.spec.ts:368:3 › B â€” flow failures must be caught › B5 mobile drawer focus trap and Esc 
+    tests\e2e\verify-audit.spec.ts:380:3 › B â€” flow failures must be caught › B6 player controls, seek, volume, queue, sleep timer and Space guard 
+    tests\e2e\verify-audit.spec.ts:401:3 › B â€” flow failures must be caught › B7 search groups include People, keyboard, recents, no results and Esc focus return 
+  17 passed (3.4m)

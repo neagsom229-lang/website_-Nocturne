@@ -149,7 +149,7 @@ function PlayerDock() {
     id: externalMedia.externalId,
     title: externalMedia.title,
     artist: externalMedia.artist ?? externalMedia.provider,
-    seconds: duration,
+    seconds: duration || externalMedia.seconds || 0,
     cover: externalMedia.thumbnailUrl ?? 'moonlit-sill',
   } : nowPlaying?.track;
   const isVideo = externalMedia?.type === 'video' || externalMedia?.mediaType === 'video_podcast';
