@@ -75,6 +75,8 @@ async function mockApp(page: Page, options: Options = {}) {
     }
     return json(route, { entries });
   });
+  await page.route('**/tone.wav', (route) =>
+    route.fulfill({ status: 200, contentType: 'audio/wav', body: wavBytes(120) }));
 }
 
 function errors(page: Page) {
@@ -267,7 +269,7 @@ test.describe('B â€” flow failures must be caught', () => {
   test('B1 empty state primary action and disabled year preview', async ({ page }) => {
     await openDiary(page);
     await expect(page.getByText('Your diary is still a blank page.')).toBeVisible();
-    await page.getByRole('button', { name: /Leave tonightâ€™s song/i }).click();
+    await page.getByRole('button', { name: /Leave tonight.{1,3}s song/i }).click();
     await expect(page.locator('#check-in')).toBeInViewport();
     await expect(page.locator('.diary-stats-ribbon__preview')).toHaveAttribute('aria-disabled', 'true');
   });
@@ -400,6 +402,7 @@ test.describe('B â€” flow failures must be caught', () => {
 
   test('B6 unknown duration disables the seek slider and shows --:--', async ({ page }) => {
     await openDiary(page, { trending: true });
+    await page.route('**/tone.wav', (route) => route.abort('failed'));
     await expect(page.locator('.idle-recommendation-card').first()).toBeVisible();
     await page.locator('.idle-recommendation-card').first().click();
     await expect(page.getByRole('slider', { name: 'Track progress' })).toBeDisabled();
@@ -429,7 +432,7 @@ test.describe('B â€” flow failures must be caught', () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Search');
     await page.getByRole('textbox', { name: 'Search' }).fill('zzzznotfound');
     await expect(page.getByText(/No results for/i)).toBeVisible();
-    await page.getByRole('button', { name: 'quiet' }).click();
+    await page.locator('.command-palette-modal').getByRole('button', { name: 'quiet' }).click();
     await expect(page.getByRole('textbox', { name: 'Search' })).toHaveValue('quiet');
     await page.keyboard.press('Escape');
     await expect(page.locator('.command-palette-modal')).toHaveCount(0);
