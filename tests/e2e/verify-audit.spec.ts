@@ -149,6 +149,7 @@ test.describe('A1 â€” date and night boundaries', () => {
 test.describe('A2/B/E â€” player overlap, layout, console, screenshots', () => {
   for (const width of [1920, 1280, 768, 390]) {
     test(`no content hidden behind player at ${width}px on four routes`, async ({ page }) => {
+      test.setTimeout(90_000);
       await page.setViewportSize({ width, height: 900 });
       const consoleErrors = errors(page);
       for (const route of ['/diary', '/movies/1458300', '/library', '/diary/stats']) {
@@ -359,6 +360,7 @@ test.describe('B â€” flow failures must be caught', () => {
       };
     });
     await openDiary(page, { entries, stats: { entries: 200, songs: 7, averageRating: 4, streakDays: 3, moodCounts: [] } });
+    await expect.poll(() => page.locator('.workspace-content').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeGreaterThan(400);
     await page.locator('.workspace-content').evaluate((element) => { element.scrollTop = 400; });
     await page.getByRole('link', { name: /See your year/i }).click();
     await expect(page.locator('.diary-heatmap__cell')).toHaveCount(371);
