@@ -27,9 +27,11 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      inputRef.current?.focus();
+      const t = window.setTimeout(() => inputRef.current?.focus(), 50);
       setQuery('');
       setSelectedIndex(0);
+      return () => window.clearTimeout(t);
     }
   }, [isOpen]);
 
@@ -66,6 +68,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   const groupedSuggestions = useMemo(() => [
     { label: 'Songs', items: suggestions.filter((item) => item.media_type === 'music') },
     { label: 'Stories', items: suggestions.filter((item) => ['podcast', 'audiobook', 'video_podcast'].includes(item.media_type)) },
+    { label: 'People', items: suggestions.filter((item) => item.media_type === 'person') },
     { label: 'Movies & TV', items: suggestions.filter((item) => item.media_type === 'movie' || item.media_type === 'tv') },
   ].filter((group) => group.items.length > 0), [suggestions]);
   const orderedSuggestions = useMemo(() => groupedSuggestions.flatMap((group) => group.items), [groupedSuggestions]);
@@ -181,6 +184,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
             ref={inputRef}
             type="text"
             aria-label="Search"
+            autoFocus
             placeholder="Search songs, stories, people…"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}

@@ -4,29 +4,51 @@ export function useCommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
   const previousFocusedRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   const open = useCallback((trigger?: HTMLElement | null) => {
-    if (trigger) triggerRef.current = trigger;
-    else if (document.activeElement instanceof HTMLElement) {
-      triggerRef.current = document.activeElement;
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (trigger) {
+      triggerRef.current = trigger;
+    } else if (active && active !== document.body && active !== document.documentElement) {
+      triggerRef.current = active;
+    } else {
+      triggerRef.current = document.querySelector<HTMLElement>('[aria-label="Open command palette"]');
     }
     // Store the element that had focus when the palette opens
-    previousFocusedRef.current = document.activeElement as HTMLElement | null;
+    previousFocusedRef.current = active;
     setIsOpen(true);
   }, []);
 
   const close = useCallback(() => {
     setIsOpen(false);
-    // Try to restore focus to the element that had focus when the palette opened
-    const prev = previousFocusedRef.current;
-    if (prev) {
-      prev.focus();
-      previousFocusedRef.current = null;
-    } else if (triggerRef.current) {
-      triggerRef.current.focus();
-      triggerRef.current = null;
-    }
   }, []);
+
+  useEffect(() => {
+    if (wasOpenRef.current && !isOpen) {
+      const prev = previousFocusedRef.current;
+      const target = (prev && prev !== document.body && prev !== document.documentElement)
+        ? prev
+        : triggerRef.current;
+      previousFocusedRef.current = null;
+      triggerRef.current = null;
+      if (target && typeof target.focus === 'function') {
+        requestAnimationFrame(() => {
+          const active = document.activeElement;
+          if (active === document.body || active === document.documentElement || active == null) {
+            target.focus();
+          }
+          requestAnimationFrame(() => {
+            const active2 = document.activeElement;
+            if (active2 !== target && (active2 === document.body || active2 === document.documentElement || active2 == null)) {
+              target.focus();
+            }
+          });
+        });
+      }
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
