@@ -88,7 +88,7 @@ test('E2E media flows integration test', {
       const movieId = data.results[0].id;
       const detailRes = await fetch(`${baseUrl}/api/movies/${movieId}`);
       const movieData = await detailRes.json();
-      assert.ok(movieData.movie || movieData.error || detailRes.status >= 400);
+      assert.ok(movieData.movie || movieData.error);
     }
   });
 
