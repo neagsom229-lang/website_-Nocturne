@@ -15,6 +15,7 @@ test('journal DELETE is scoped to the session owner and guards bad requests', ()
   const routeStart = source.indexOf("app.delete('/api/journal/entries/:entryId'");
   const route = source.slice(routeStart, source.indexOf('\n});', routeStart) + 4);
   assert.match(route, /if \(!request\.user\) return response\.status\(401\)/);
+  assert.match(route, /entryId\.startsWith\('temp-'\)/);
   assert.match(route, /status\(400\)/);
   assert.match(route, /DELETE FROM journal_entries WHERE id = \$1 AND user_id = \$2/);
   assert.match(route, /status\(404\)/);

@@ -85,16 +85,24 @@ test('journal DELETE runtime: auth/ownership/validation', {
   }
 
   async function register(email) {
-    const res = await fetch(`${baseUrl}/api/auth/register`, {
+    const signup = await fetch(`${baseUrl}/api/auth/signup`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email, password, displayName: 'Diary Test' }),
     });
-    const body = await res.json();
-    assert.equal(res.status, 201, `register failed: ${JSON.stringify(body)}`);
-    const cookie = res.headers.get('set-cookie');
-    assert.ok(cookie, 'register should set session cookie');
-    return { cookie, user: body.user };
+    const signupBody = await signup.json();
+    assert.equal(signup.status, 201, `signup failed: ${JSON.stringify(signupBody)}`);
+
+    const signin = await fetch(`${baseUrl}/api/auth/signin`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const signinBody = await signin.json();
+    assert.equal(signin.status, 200, `signin failed: ${JSON.stringify(signinBody)}`);
+    const cookie = signin.headers.get('set-cookie');
+    assert.ok(cookie, 'signin should set session cookie');
+    return { cookie, user: signinBody.user };
   }
 
   async function call(path, options = {}) {
@@ -122,14 +130,13 @@ test('journal DELETE runtime: auth/ownership/validation', {
     method: 'POST',
     cookie: owner.cookie,
     body: {
+      entryDate: '2026-12-07',
+      mood: 'quiet',
       song: 'Room Tone',
       artist: 'Halden',
       note: 'Private entry',
-      mood: 'calm',
+      photo: null,
       rating: 4,
-      listenedAt: '2026-12-07T00:00:00.000Z',
-      cover: '',
-      tags: [],
     },
   });
   assert.equal(create.res.status, 201, `create failed: ${JSON.stringify(create.body)}`);
@@ -139,7 +146,7 @@ test('journal DELETE runtime: auth/ownership/validation', {
   const noAuth = await call(`/api/journal/entries/${entryId}`, { method: 'DELETE' });
   assert.equal(noAuth.res.status, 401);
 
-  const badId = await call('/api/journal/entries/j-not-a-real-id', { method: 'DELETE', cookie: owner.cookie });
+  const badId = await call('/api/journal/entries/temp-123', { method: 'DELETE', cookie: owner.cookie });
   assert.equal(badId.res.status, 400);
 
   const otherUsersEntry = await call(`/api/journal/entries/${entryId}`, { method: 'DELETE', cookie: other.cookie });

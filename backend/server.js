@@ -810,8 +810,8 @@ app.post('/api/journal/entries', async (request, response) => {
 app.delete('/api/journal/entries/:entryId', async (request, response) => {
   if (!request.user) return response.status(401).json({ error: 'Unauthorized' });
   const entryId = request.params.entryId;
-  // Validate entryId is a valid format
-  if (!entryId || entryId.startsWith('j-') || entryId.startsWith('temp-')) {
+  // Validate entryId is a valid format (reject client temp ids / empty)
+  if (!entryId || entryId.startsWith('temp-')) {
     return response.status(400).json({ error: 'Invalid entry ID' });
   }
   const result = await db.prepare(`
