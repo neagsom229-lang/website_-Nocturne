@@ -1,0 +1,16 @@
+
+ RUN  v5.0.3 D:/Project/from Github/Self_Leaning_develop/music-baseline-qa
+
+ ❯ tests/diary-frontend.test.tsx (4 tests | 1 failed) 814ms
+   ❯ Song Diary page (4)
+     × uses one H1 with a live local date and no hardcoded headline date 172ms
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  1 failed | 61 passed (62)
+   Start at  09:57:56
+   Duration  32.60s (environment 65%, tests 17%, import 13%, transform 5%, worker 1%)
+
+Environment  jsdom was created 15 times · 36.14s total, 65% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

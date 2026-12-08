@@ -2,23 +2,30 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useCommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
 
   const open = useCallback((trigger?: HTMLElement | null) => {
-    if (trigger) triggerRef.current = trigger;
-    else if (document.activeElement instanceof HTMLElement) {
-      triggerRef.current = document.activeElement;
-    }
+    const a = document.activeElement;
+    openerRef.current = a instanceof HTMLElement && a !== document.body && a !== document.documentElement ? a : null;
+    triggerRef.current = (trigger as HTMLButtonElement) ?? null;
     setIsOpen(true);
   }, []);
 
-  const close = useCallback(() => {
-    setIsOpen(false);
-    if (triggerRef.current) {
-      triggerRef.current.focus();
-      triggerRef.current = null;
-    }
-  }, []);
+  const close = useCallback(() => setIsOpen(false), []);
+
+  useEffect(() => {
+    const was = wasOpen.current;
+    wasOpen.current = isOpen;
+    if (!was || isOpen) return;
+    const opener = openerRef.current;
+    const target = opener?.isConnected ? opener
+      : triggerRef.current?.isConnected ? triggerRef.current
+      : document.querySelector<HTMLElement>('[aria-label="Open command palette"]');
+    openerRef.current = null;
+    target?.focus();   // runs after commit, so the modal is already unmounted
+  }, [isOpen]);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {

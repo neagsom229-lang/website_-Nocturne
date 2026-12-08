@@ -54,7 +54,7 @@ async function checkSeedUrls() {
     }
   }
 }
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== 'production' && !process.env.SKIP_SEED_CHECK) {
   setTimeout(() => checkSeedUrls().catch(() => {}), 5000);
 }
 

@@ -41,6 +41,9 @@ test('E2E media flows integration test', {
       JWT_SECRET: 'e2e-integration-test-secret-long-enough-for-jwt',
       CORS_ORIGIN: baseUrl,
       APP_URL: baseUrl,
+      SKIP_SEED_CHECK: '1',
+      TMDB_API_KEY: process.env.TMDB_API_KEY ?? '',
+      YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY ?? '',
       SUPABASE_URL: 'https://placeholder.supabase.co',
       SUPABASE_ANON_KEY: 'placeholder-anon-key',
       SUPABASE_SERVICE_ROLE_KEY: 'placeholder-service-role-key',
@@ -90,9 +93,13 @@ test('E2E media flows integration test', {
   });
 
   await context.test('cache flow: second identical search is cached', async () => {
-    const r1 = await fetch(`${baseUrl}/api/search/unified?q=testquery&type=all`).then((r) => r.json());
+    const first = await fetch(`${baseUrl}/api/search/unified?q=testquery&type=all`);
+    const r1 = await first.json();
+    assert.equal(first.status, 200, `first search failed: ${JSON.stringify(r1)}`);
     assert.equal(r1.cached, false);
-    const r2 = await fetch(`${baseUrl}/api/search/unified?q=testquery&type=all`).then((r) => r.json());
+    const second = await fetch(`${baseUrl}/api/search/unified?q=testquery&type=all`);
+    const r2 = await second.json();
+    assert.equal(second.status, 200, `second search failed: ${JSON.stringify(r2)}`);
     assert.equal(r2.cached, true);
   });
 

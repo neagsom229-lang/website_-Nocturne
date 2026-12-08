@@ -31,6 +31,7 @@ import { useQueue } from '../lib/useQueue';
 import { useSleepTimer } from '../lib/useSleepTimer';
 import { usePlaybackModes } from '../lib/usePlaybackModes';
 import { IdleRecommendations } from './player/IdleRecommendations';
+import { StableContent } from './player/StableContent';
 import { QueueButton } from './player/QueueButton';
 import { WaveformPlaceholder } from './player/WaveformPlaceholder';
 import '../styles/top-bar.css';
@@ -95,15 +96,15 @@ const NAV_GROUPS: { label: string; items: NavigationItem[] }[] = [
     items: [
       { label: 'Matches', to: '/lowlight/matches', icon: 'users' },
       { label: 'Chat', to: '/chat', icon: 'message' },
-      { label: 'Community Feed', to: '/community', icon: 'heart' },
+      { label: 'Community Feed', to: '/community', icon: 'users-round' },
     ],
   },
   {
     label: 'System',
     items: [
       { label: 'Settings', to: '/settings', icon: 'settings' },
-      { label: 'Appearance', to: '/settings/appearance', icon: 'settings' },
-      { label: 'About', to: '/about', icon: 'moon' },
+      { label: 'Appearance', to: '/settings/appearance', icon: 'palette' },
+      { label: 'About', to: '/about', icon: 'info' },
     ],
   },
 ];
@@ -329,7 +330,7 @@ function PlayerDock() {
             title={shuffle ? 'Shuffle on' : 'Shuffle off'}
             onClick={toggleShuffle}
           >
-            <Icon name="trend-up" size={16} />
+            <Icon name="shuffle" size={16} />
           </button>
 
           <button
@@ -375,7 +376,7 @@ function PlayerDock() {
             )}
           </div>
           <span className="workspace-player__time t-mono">
-            {formatClock(progress)} / {formatClock(track?.seconds ?? 0)}
+            {formatClock(progress)} / {track?.seconds && Number.isFinite(track.seconds) && track.seconds > 0 ? formatClock(track.seconds) : '--:--'}
           </span>
         </div>
         <div className="workspace-player__volume">
@@ -872,7 +873,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
         {user ? <aside ref={sidebarRef} className="workspace-sidebar" aria-label="Main navigation">
           <div className="workspace-sidebar__brand">
             <Link to="/tapes" className="workspace-brand">
-              <span className="workspace-brand__mark"><Icon name="headphones" size={18} /></span>
+              <span className="workspace-brand__mark"><Icon name="vinyl" size={18} /></span>
               <span className="workspace-brand__text">BEDROOM POP</span>
             </Link>
             <button
@@ -1001,7 +1002,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
           </header> : null}
 
           <main id="main-content" className="workspace-content route-outlet" key={location.pathname} tabIndex={-1}>
-            {children ?? <Outlet />}
+            <StableContent>{children ?? <Outlet />}</StableContent>
           </main>
         </div>
 

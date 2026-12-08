@@ -118,7 +118,7 @@ test.describe('Song Diary flow audit', () => {
     await page.getByRole('link', { name: /See your year/i }).click();
     await expect(page).toHaveURL(/\/diary\/stats$/);
     await expect(page.getByRole('heading', { name: /Your nights, softly lit/i })).toBeVisible();
-    await expect(page.locator('.diary-heatmap__cell')).toHaveCount(49);
+    await expect(page.locator('.diary-heatmap__cell')).toHaveCount(371);
     await page.getByRole('link', { name: /Back to the diary/i }).click();
     await expect(page).toHaveURL(/\/diary$/);
   });

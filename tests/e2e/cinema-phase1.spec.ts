@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+﻿import { expect, test } from '@playwright/test';
 
 const FAKE_USER = { id: 'qa-user', email: 'qa@example.com', displayName: 'QA', emailVerified: true };
 
@@ -8,6 +8,17 @@ async function mockAuth(page: import('@playwright/test').Page) {
   );
 }
 
+async function gotoStable(page: import('@playwright/test').Page, url: string) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      return;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+  }
+}
+
 const WIDTHS = [360, 768, 1280, 1920];
 
 test.describe('Cinema Phase 1 assertions', () => {
@@ -15,7 +26,7 @@ test.describe('Cinema Phase 1 assertions', () => {
     test(`no horizontal overflow at ${width} on /movies`, async ({ page }) => {
       await page.setViewportSize({ width, height: 970 });
       await mockAuth(page);
-      await page.goto('/movies', { waitUntil: 'domcontentloaded' });
+      await gotoStable(page, '/movies');
       await page.waitForTimeout(4000);
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
       expect(noOverflow).toBe(true);
@@ -24,7 +35,7 @@ test.describe('Cinema Phase 1 assertions', () => {
     test(`no horizontal overflow at ${width} on /movies/1458300`, async ({ page }) => {
       await page.setViewportSize({ width, height: 970 });
       await mockAuth(page);
-      await page.goto('/movies/1458300', { waitUntil: 'domcontentloaded' });
+      await gotoStable(page, '/movies/1458300');
       await page.waitForTimeout(4000);
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
       expect(noOverflow).toBe(true);
@@ -34,14 +45,14 @@ test.describe('Cinema Phase 1 assertions', () => {
   test('cinema theme on /movies, bedroom-pop on /tapes', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 970 });
     await mockAuth(page);
-    await page.goto('/movies', { waitUntil: 'domcontentloaded' });
+    await gotoStable(page, '/movies');
     await page.waitForTimeout(2000);
     const moviesTheme = await page.evaluate(() => document.documentElement.dataset.theme);
     expect(moviesTheme).toBe('nocturne-cinema');
     const bg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tp-bg').trim());
     expect(bg.toLowerCase()).toContain('#0b0b0f');
 
-    await page.goto('/tapes', { waitUntil: 'domcontentloaded' });
+    await gotoStable(page, '/tapes');
     await page.waitForTimeout(2000);
     const tapesTheme = await page.evaluate(() => document.documentElement.dataset.theme);
     expect(tapesTheme).toBe('bedroom-pop');
@@ -53,7 +64,7 @@ test.describe('Cinema Phase 2 trailer modal', () => {
   test('dialog semantics, focus, Esc closes, focus returns', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 970 });
     await mockAuth(page);
-    await page.goto('/movies/1458300', { waitUntil: 'domcontentloaded' });
+    await gotoStable(page, '/movies/1458300');
     await page.waitForTimeout(5000);
     const trigger = page.getByRole('button', { name: /watch trailer|trailer open/i }).first();
     await expect(trigger).toBeVisible();
@@ -76,3 +87,4 @@ test.describe('Cinema Phase 2 trailer modal', () => {
     await expect(trigger).toBeFocused();
   });
 });
+

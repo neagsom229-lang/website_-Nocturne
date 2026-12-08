@@ -808,9 +808,15 @@ app.post('/api/journal/entries', async (request, response) => {
 });
 
 app.delete('/api/journal/entries/:entryId', async (request, response) => {
+  if (!request.user) return response.status(401).json({ error: 'Unauthorized' });
+  const entryId = request.params.entryId;
+  // Validate entryId is a valid format (reject client temp ids / empty)
+  if (!entryId || entryId.startsWith('temp-')) {
+    return response.status(400).json({ error: 'Invalid entry ID' });
+  }
   const result = await db.prepare(`
     DELETE FROM journal_entries WHERE id = $1 AND user_id = $2
-  `).run(request.params.entryId, request.user.id);
+  `).run(entryId, request.user.id);
   if (!result.changes) return response.status(404).json({ error: 'Journal entry not found' });
   return response.status(204).end();
 });

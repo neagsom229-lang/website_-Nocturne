@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../Icon';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
@@ -20,17 +20,31 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   const debouncedQuery = useDebouncedValue(query, 200);
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [slowSearch, setSlowSearch] = useState(false);
+  const [online, setOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    if (!loading) { setSlowSearch(false); return; }
+    const timer = window.setTimeout(() => setSlowSearch(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update); };
+  }, []);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { recents, addRecent, removeRecent, clearRecents } = useRecentSearches();
   const inputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      setQuery('');
-      setSelectedIndex(0);
-    }
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    setQuery('');
+    setSelectedIndex(0);
   }, [isOpen]);
 
   useEffect(() => {
@@ -66,6 +80,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   const groupedSuggestions = useMemo(() => [
     { label: 'Songs', items: suggestions.filter((item) => item.media_type === 'music') },
     { label: 'Stories', items: suggestions.filter((item) => ['podcast', 'audiobook', 'video_podcast'].includes(item.media_type)) },
+    { label: 'People', items: suggestions.filter((item) => ['person', 'people'].includes(String(item.media_type))) },
     { label: 'Movies & TV', items: suggestions.filter((item) => item.media_type === 'movie' || item.media_type === 'tv') },
   ].filter((group) => group.items.length > 0), [suggestions]);
   const orderedSuggestions = useMemo(() => groupedSuggestions.flatMap((group) => group.items), [groupedSuggestions]);
@@ -159,7 +174,7 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
   }
 
   // Focus trap
-  useFocusTrap(modalRef, isOpen);
+  useFocusTrap(modalRef, isOpen, { restore: false, autoFocus: false });
 
   if (!isOpen) return null;
 
@@ -188,14 +203,18 @@ export default function CommandPalette({ isOpen, onClose }: { isOpen: boolean; o
           <kbd style={{ fontSize: '10px', padding: '2px 6px', border: '1px solid var(--tp-line)', borderRadius: '6px', color: 'var(--tp-mute)' }}>Esc</kbd>
         </div>
         <div className="command-palette-content" role="listbox">
+          {!online ? <p className="command-palette-offline" role="status">You’re offline — recent searches still work.</p> : null}
           <div role="status" aria-live="polite" className="sr-only">
             {hasQuery ? `${orderedSuggestions.length} results for '${query}'` : 'Recent searches and quick actions'}
           </div>
           {hasQuery ? (
             loading ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="media-skeleton" style={{ height: 44, marginBottom: 8 }} />
-              ))
+              <div role="status">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="media-skeleton" style={{ height: 44, marginBottom: 8 }} />
+                ))}
+                {slowSearch ? <p className="t-small t-mute">Still looking — slow connection?</p> : null}
+              </div>
             ) : orderedSuggestions.length > 0 ? (
               <div>
                 {groupedSuggestions.map((group, groupIndex) => {

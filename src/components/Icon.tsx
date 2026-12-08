@@ -23,6 +23,7 @@ export function Icon({ name, size = 20, strokeWidth = 1.7, className, label }: I
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      data-icon={name}
       role={label ? 'img' : undefined}
       aria-hidden={label ? undefined : true}
       aria-label={label}
