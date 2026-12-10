@@ -433,6 +433,17 @@ h4 {
   background: var(--tp-acc-2);
 }
 
+.btn--secondary {
+  border-color: var(--tp-acc);
+  color: var(--tp-acc);
+  background: color-mix(in srgb, var(--tp-acc) 10%, var(--tp-surf));
+}
+
+.btn--secondary:hover {
+  background: color-mix(in srgb, var(--tp-acc) 18%, var(--tp-surf));
+  border-color: var(--tp-acc-2);
+}
+
 .btn--ghost {
   border-color: var(--tp-line);
   color: var(--tp-ink);
@@ -612,7 +623,7 @@ h4 {
   background: var(--tp-surf-2);
   color: var(--tp-mute);
   font-family: var(--tp-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1145,7 +1156,7 @@ h4 {
   padding: 6px 4px;
   border-radius: var(--tp-r-btn);
   color: var(--tp-mute);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
   transition: color var(--tp-dur) var(--tp-ease),

@@ -36,10 +36,8 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             const normalizedId = id.replaceAll('\\', '/');
-            if (normalizedId.includes('/node_modules/react-player/')) {
-              const playerModule = normalizedId.match(/react-player\/(youtube|soundcloud|file)(?:\.|\/)/)?.[1];
-              return playerModule ? `player-${playerModule}` : 'player-shared';
-            }
+            // Leave react-player to Rollup's natural async-chunk boundaries.
+            // Manual grouping previously forced a player chunk into the initial preload.
             if (/\/node_modules\/(react|react-dom|scheduler)\//.test(normalizedId)) {
               return 'vendor-react';
             }

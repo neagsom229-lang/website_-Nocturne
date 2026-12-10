@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Avatar } from '../components/Avatar';
 import { FollowButton } from '../components/FollowButton';
-import { WorkspaceShell } from '../components/WorkspaceShell';
 import { getMyProfile, getUserConnections, updateMyProfile, type SocialUser } from '../lib/socialApi';
 
 export function Settings() {
@@ -62,9 +61,8 @@ export function Settings() {
   }
 
   return (
-    <WorkspaceShell>
-      <main className="social-page settings-page">
-        <header className="social-page__heading">
+    <section className="social-page settings-page">
+      <header className="social-page__heading">
           <p className="social-eyebrow">YOUR CORNER</p>
           <h1>Settings</h1>
         </header>
@@ -100,7 +98,7 @@ export function Settings() {
                 Your profile is private by default. Turn this on to let others see your playlists and activity.
               </p>
               {message ? <p role="status">{message}</p> : null}
-              <button type="button" className="social-button social-button--primary" disabled={saving}>
+              <button type="submit" className="social-button social-button--primary" disabled={saving}>
                 {saving ? 'Saving…' : 'Save profile'}
               </button>
             </form>
@@ -109,7 +107,7 @@ export function Settings() {
               <label>Email
                 <input value={user?.email ?? ''} readOnly />
               </label>
-              <p>Password changes will be available in a future update.</p>
+              <p>You can change your password and manage sessions in Security settings.</p>
               <hr />
               <div className="settings-danger">
                 <h3>Danger zone</h3>
@@ -133,7 +131,6 @@ export function Settings() {
             {!people.length ? <p className="social-empty">You’re not following anyone yet.</p> : null}
           </section>
         ) : null}
-      </main>
-    </WorkspaceShell>
+    </section>
   );
 }

@@ -6,10 +6,27 @@ const DEAD_HOSTS = [
   '.zeogrid.com',
   'audius-content-6.figment.io',
   'v.monophonic.digital',
+  'open-audio-validator.com',
+  'theblueprint.xyz',
 ];
 
+function isKnownBrokenAudiusArtwork(url: string): boolean {
+  try {
+    const u = new URL(url);
+    // Audius content/validator nodes are frequently unstable (400/timeout) and make cards look broken.
+    if (/audius-content-|audius-creator-|creator-\d+\./i.test(u.hostname)) return true;
+    if (u.hostname.endsWith('.figment.io') && u.pathname.includes('/content/')) return true;
+    // malformed/truncated image URLs seen from providers
+    if (/\/480x480\.(j|jp|jpe)?$/i.test(u.pathname)) return true;
+  } catch {
+    return true;
+  }
+  return false;
+}
+
 function isDeadHost(url: string): boolean {
-  return DEAD_HOSTS.some((h) => url.includes(h));
+  if (!/^https?:\/\//i.test(url)) return true;
+  return DEAD_HOSTS.some((h) => url.includes(h)) || isKnownBrokenAudiusArtwork(url);
 }
 
 type SmartImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
@@ -28,12 +45,10 @@ export function SmartImage({
   ...rest
 }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
     setFailed(false);
-    setLoaded(false);
     if (timer.current) window.clearTimeout(timer.current);
     if (!src || isDeadHost(src)) return;
     timer.current = window.setTimeout(() => {
@@ -52,7 +67,7 @@ export function SmartImage({
         className={className}
         loading={rest.loading ?? 'lazy'}
         decoding={rest.decoding ?? 'async'}
-        {...rest}
+        data-fallback="1"
       />
     );
   }
@@ -66,7 +81,6 @@ export function SmartImage({
       decoding={rest.decoding ?? 'async'}
       referrerPolicy={rest.referrerPolicy ?? 'no-referrer'}
       onLoad={(event) => {
-        setLoaded(true);
         if (timer.current) window.clearTimeout(timer.current);
         onLoad?.(event);
       }}
@@ -75,10 +89,7 @@ export function SmartImage({
         setFailed(true);
         onError?.(event);
       }}
-      style={{
-        ...rest.style,
-        opacity: loaded ? (rest.style?.opacity ?? 1) : (rest.style?.opacity ?? 1),
-      }}
+      style={rest.style}
       {...rest}
     />
   );

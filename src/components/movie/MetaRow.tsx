@@ -15,10 +15,10 @@ export function MetaRow({ year, runtime, rating, voteCount }: MetaRowProps) {
       {runtime ? <span><Icon name="clock" size={14} /> {runtime} min</span> : null}
       {rating != null ? (
         <span className="movie-cinema-hero__rating">
-          <Icon name="star" size={14} /> {rating.toFixed(1)}
+          <Icon name="star" size={14} /> {Number(rating).toFixed(1)}
         </span>
       ) : null}
-      {voteCount ? <span><Icon name="trend-up" size={14} /> {voteCount.toLocaleString()} votes</span> : null}
+      {voteCount ? <span><Icon name="trend-up" size={14} /> {Number(voteCount).toLocaleString()} votes</span> : null}
     </div>
   );
 }

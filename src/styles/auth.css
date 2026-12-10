@@ -47,7 +47,7 @@
 
 .auth-card > .t-eyebrow {
   color: var(--tp-acc);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: .14em;
 }
 
@@ -90,7 +90,7 @@
 
 .auth-form__privacy {
   color: var(--tp-mute);
-  font-size: 9px;
+  font-size: 11px;
   text-align: center;
 }
 
@@ -146,7 +146,7 @@
   border-bottom: 1px solid color-mix(in srgb, var(--tp-line) 60%, transparent);
   background: var(--tp-canvas);
   color: var(--tp-mute);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .auth-session-bar > span {
@@ -165,7 +165,7 @@
   border: 1px solid var(--tp-line);
   border-radius: var(--tp-r-btn);
   color: var(--tp-acc);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .auth-session-error {
@@ -229,7 +229,7 @@
 /* SignUp extras */
 .auth-link--plain { text-decoration: none; }
 .auth-strength { margin-top: 4px; }
-.auth-strength__meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--tp-mute); margin-bottom: 2px; }
+.auth-strength__meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--tp-mute); margin-bottom: 2px; }
 .auth-strength__track { height: 3px; background: var(--tp-line); border-radius: 2px; overflow: hidden; }
 .auth-terms { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--tp-mute); cursor: pointer; }
 .auth-divider-line { display: flex; align-items: center; gap: 10px; margin: 4px 0; color: var(--tp-mute); font-size: 11px; }
@@ -238,3 +238,11 @@
 .auth-provider-btn { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 500; }
 .auth-provider-btn--google { background: #ffffff; color: #1f1f1f; border: 1px solid var(--tp-line); }
 .auth-provider-btn--facebook { background: #1877F2; color: #ffffff; border: none; }
+
+/* SignIn reuses the same provider treatment so both auth flows look identical. */
+.auth-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0; color: var(--tp-mute); font-size: 11px; }
+.auth-divider::before,
+.auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--tp-line); }
+.auth-providers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn--provider { min-height: 40px; font-size: 12px; font-weight: 500; border-color: var(--tp-line); background: var(--tp-surf); color: var(--tp-ink); }
+.btn--provider:hover { border-color: var(--tp-acc); }

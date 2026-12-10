@@ -41,7 +41,7 @@ function PodcastFrame({ children }: { children: ReactNode }) {
       bar={
         <PageBar
           title="static & sincerity"
-          eyebrow="BEDROOM POP · STORIES AFTER DARK"
+          eyebrow="BEDROOM POP -+ STORIES AFTER DARK"
           actions={<Link to="/static/saved" className="iconbtn" aria-label="Listen later"><Icon name="bookmark" size={18} /></Link>}
         />
       }
@@ -87,7 +87,7 @@ function EpisodeCard({
       </button>
       <div className="podcast-episode__body">
         <Link to={`/static/shows/${episode.showId}`} className="t-eyebrow podcast-episode__show">
-          {episode.showTitle} · {episode.published}
+          {episode.showTitle} -+ {episode.published}
         </Link>
         <h3 className="podcast-episode__title">
           <Link to={`/static/episode/${episode.id}`}>{episode.title}</Link>
@@ -193,14 +193,14 @@ export function PodcastHome() {
       {actionError ? <PodcastError message={actionError} /> : null}
       <header className="podcast-intro">
         <p className="t-eyebrow">A voice in the next room</p>
-        <h1 className="t-h1">Good stories<br /><em>keep you company.</em></h1>
-        <p className="t-body">Conversations, songs, and soft voices for the hour you’re still awake.</p>
+        <h1 className="t-h1">Good stories <br /><em>keep you company.</em></h1>
+        <p className="t-body">Conversations, songs, and soft voices for the hour you're still awake.</p>
       </header>
       {newest ? (
         <section className="podcast-featured">
           <div className="podcast-featured__art"><CoverArt seed={newest.showArt} ratio="fill" /></div>
           <div className="podcast-featured__body">
-            <p className="t-eyebrow">THE LATEST LISTEN · {newest.showTitle}</p>
+            <p className="t-eyebrow">The latest listen ? {newest.showTitle}</p>
             <h2>{newest.title}</h2>
             <p className="t-small t-mute">{newest.summary}</p>
             <button className="btn btn--primary podcast-featured__play" type="button" onClick={() => void playEpisode(newest)}>
@@ -208,7 +208,7 @@ export function PodcastHome() {
             </button>
           </div>
         </section>
-      ) : !error ? <p className="t-small t-mute">Finding a story for tonight…</p> : null}
+      ) : !error ? <p className="t-small t-mute">Finding a story for tonight...</p> : null}
       <section className="podcast-section">
         <PodcastHeading eyebrow="One lamp, no edit" title="A show to sit with" to="/static/shows" />
         <div className="podcast-show-rail">
@@ -216,7 +216,7 @@ export function PodcastHome() {
             <Link to={`/static/shows/${show.id}`} className="podcast-show-card" key={show.id}>
               <span className="podcast-show-card__art"><CoverArt seed={show.art} ratio="square" /></span>
               <span className="podcast-show-card__title">{show.title}</span>
-              <span className="t-small t-mute">{show.host} · {show.episodeCount} episodes</span>
+              <span className="t-small t-mute">{show.host} -+ {show.episodeCount} episodes</span>
             </Link>
           ))}
         </div>
@@ -250,7 +250,7 @@ export function PodcastShows() {
       {error ? <PodcastError message={error} /> : null}
       <header className="podcast-intro">
         <p className="t-eyebrow">Different rooms, different voices</p>
-        <h1 className="t-h1">Find a show<br /><em>that feels like yours.</em></h1>
+        <h1 className="t-h1">Find a show <br /><em>that feels like yours.</em></h1>
       </header>
       <div className="podcast-show-list">
         {shows.map((show) => (
@@ -259,7 +259,7 @@ export function PodcastShows() {
             <span className="podcast-show-row__body">
               <span className="t-eyebrow">{show.cadence}</span>
               <strong>{show.title}</strong>
-              <span className="t-small t-mute">with {show.host} · {show.episodeCount} episodes</span>
+              <span className="t-small t-mute">with {show.host} -+ {show.episodeCount} episodes</span>
               <span className="podcast-show-row__blurb">{show.blurb}</span>
             </span>
             <Icon name="chevron-right" size={19} />
@@ -304,7 +304,7 @@ export function PodcastShowPage() {
           <header className="podcast-show-hero">
             <div className="podcast-show-hero__art"><CoverArt seed={show.art} ratio="square" /></div>
             <div className="podcast-show-hero__body">
-              <p className="t-eyebrow">{show.cadence} · {show.episodeCount} episodes</p>
+              <p className="t-eyebrow">{show.cadence} -+ {show.episodeCount} episodes</p>
               <h1 className="t-h1">{show.title}</h1>
               <p className="t-small t-mute">Hosted by {show.host}</p>
               <p className="t-body">{show.blurb}</p>
@@ -317,7 +317,7 @@ export function PodcastShowPage() {
             </div>
           </section>
         </>
-      ) : !error ? <p className="t-small t-mute">Opening the show…</p> : null}
+      ) : !error ? <p className="t-small t-mute">Opening the showGǪ</p> : null}
     </PodcastFrame>
   );
 }
@@ -428,7 +428,7 @@ export function PodcastEpisodePage() {
           <div className="podcast-episode-detail__art"><CoverArt seed={episode.showArt} ratio="square" /></div>
           <Link to={`/static/shows/${episode.showId}`} className="t-eyebrow music-text-link">{episode.showTitle} <Icon name="arrow-right" size={14} /></Link>
           <h1 className="t-h1">{episode.title}</h1>
-          <p className="t-small t-mute">Season {episode.season} · Episode {episode.number} · {episode.published} · {formatClock(episode.seconds)}</p>
+          <p className="t-small t-mute">Season {episode.season} -+ Episode {episode.number} -+ {episode.published} -+ {formatClock(episode.seconds)}</p>
           <p className="t-body">{episode.summary}</p>
           <div className="podcast-episode-detail__actions">
             <button type="button" className="btn btn--primary" onClick={() => void playEpisode(episode)}><Icon name="play" size={16} /> Play episode</button>
@@ -467,7 +467,7 @@ export function PodcastEpisodePage() {
           </section>
         )}
         </>
-      ) : !error ? <p className="t-small t-mute">Opening the episode…</p> : null}
+      ) : !error ? <p className="t-small t-mute">Opening the episodeGǪ</p> : null}
     </PodcastFrame>
   );
 }
@@ -548,7 +548,7 @@ export function PodcastPlayer() {
           />
           <Link to={`/static/episode/${state.episodeId}`} className="music-player__back"><Icon name="chevron-left" size={18} /> Episode details</Link>
           <div className="podcast-player__art"><CoverArt seed={state.episode.showArt} ratio="square" /></div>
-          <p className="t-eyebrow">{state.episode.showTitle} · WITH {state.episode.showHost.toUpperCase()}</p>
+          <p className="t-eyebrow">{state.episode.showTitle} -+ WITH {state.episode.showHost.toUpperCase()}</p>
           <h1 className="podcast-player__title">{state.episode.title}</h1>
           <p className="t-small t-mute">{state.episode.summary}</p>
           <label className="sr-only" htmlFor="podcast-progress">Episode progress</label>
@@ -575,7 +575,7 @@ export function PodcastPlayer() {
           </button>
           <p className="t-small t-mute center">Demo episode audio uses a public sample MP3.</p>
         </section>
-      ) : !error ? <p className="t-small t-mute">Tuning the radio…</p> : null}
+      ) : !error ? <p className="t-small t-mute">Tuning the radioGǪ</p> : null}
     </PodcastFrame>
   );
 }

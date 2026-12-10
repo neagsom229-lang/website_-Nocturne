@@ -453,3 +453,20 @@
 .workspace-player .iconbtn.is-liked {
   color: var(--tp-acc);
 }
+
+
+/* Icon-only player controls */
+.workspace-player__iconbtn {
+  background: none;
+  border: none;
+  color: var(--tp-mute);
+  cursor: pointer;
+  padding: 8px;
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+.workspace-player__iconbtn:hover { color: var(--tp-ink); background: rgba(255,255,255,0.04); }

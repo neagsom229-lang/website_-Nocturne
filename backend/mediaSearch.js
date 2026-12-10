@@ -53,11 +53,12 @@ function searchYouTube(query, apiKey, fetchImpl) {
     throw new MediaSearchError('youtube_not_configured', 503);
   }
 
+  const maxResults = Math.max(1, Math.min(50, Number(process.env.YOUTUBE_MAX_RESULTS) || 24));
   const url = new URL('https://www.googleapis.com/youtube/v3/search');
   url.search = new URLSearchParams({
     part: 'snippet',
     type: 'video',
-    maxResults: '20',
+    maxResults: String(maxResults),
     q: query,
     key: apiKey,
   });

@@ -350,12 +350,14 @@ export function DiaryHome() {
     }
     let active = true;
     const controller = new AbortController();
-    setSearchingSongs(true);
-    searchSuggest(query, { signal: controller.signal })
-      .then((items) => { if (active) setSongResults(items.filter((item) => item.media_type === 'music').slice(0, 5)); })
-      .catch(() => { if (active) setSongResults([]); })
-      .finally(() => { if (active) setSearchingSongs(false); });
-    return () => { active = false; controller.abort(); };
+    const timer = window.setTimeout(() => {
+      setSearchingSongs(true);
+      searchSuggest(query, { signal: controller.signal })
+        .then((items) => { if (active) setSongResults(items.filter((item) => item.media_type === 'music').slice(0, 5)); })
+        .catch(() => { if (active) setSongResults([]); })
+        .finally(() => { if (active) setSearchingSongs(false); });
+    }, 220);
+    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
   }, [songQuery, songPickerOpen]);
 
   const tonightEntry = entries.find((entry) => entry.entryDate === todayKey) ?? null;
@@ -412,7 +414,7 @@ export function DiaryHome() {
       setSavedMessage('It’s here whenever you need it.');
       try { localStorage.removeItem(draftKey); } catch { /* best-effort */ }
       setDraft({ ...EMPTY_DRAFT });
-      setStats(await fetchJournalStats());
+      try { setStats(await fetchJournalStats()); } catch { /* stats refresh is non-blocking */ }
       toast.push(wasEditing ? 'Entry updated' : 'Tonight’s entry saved');
     } catch (saveError) {
       setEntries(previousEntries);

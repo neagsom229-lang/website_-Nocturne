@@ -11,8 +11,11 @@ import {
   type SocialComment,
 } from '../lib/socialApi';
 
+const SHORT_DAY_FMT = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+
 function relativeTime(value: string) {
-  const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
+  const date = new Date(value);
+  const elapsed = Math.max(0, Date.now() - date.getTime());
   const minutes = Math.floor(elapsed / 60_000);
   if (minutes < 1) return 'just now';
   if (minutes < 60) return `${minutes}m ago`;
@@ -20,7 +23,7 @@ function relativeTime(value: string) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 30) return `${days}d ago`;
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(value));
+  return SHORT_DAY_FMT.format(date);
 }
 
 export function CommentThread({ mediaLibraryId }: { mediaLibraryId: string }) {

@@ -1,34 +1,34 @@
 import { useEffect, useState } from 'react';
 
-/** One local-time source for diary dates. A "night" runs 6PM–5AM and belongs to the 6PM day. */
-const NIGHT_START_HOUR = 18;
-const NIGHT_END_HOUR = 5;
+export const NIGHT_END_HOUR = 5;
 
-/** Shared helper: shift a date's hour below NIGHT_END_HOUR → previous night. */
-function shiftForNight(date: Date): Date {
-  const shifted = new Date(date);
-  if (shifted.getHours() < NIGHT_END_HOUR) shifted.setDate(shifted.getDate() - 1);
-  return shifted;
+function pad(value: number) {
+  return String(value).padStart(2, '0');
 }
 
-export function localDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-export function nightKey(now: Date = new Date()): string {
-  return localDateKey(shiftForNight(now));
-}
-
-export function isNightHour(hour: number): boolean {
-  return hour >= NIGHT_START_HOUR || hour < NIGHT_END_HOUR;
+export function toLocalDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 export function dateFromKey(key: string): Date {
-  const [year, month, day] = key.split('-').map(Number);
-  return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1);
+  return new Date(`${key}T12:00:00`);
+}
+
+/** Local-calendar "today"; YYYY-MM-DD. Use this (not toISOString) for UI state. */
+export function localDateKey(date = new Date()): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Night-date key for a moment; entries before NIGHT_END_HOUR belong to the previous night. */
+export function nightKey(now = new Date(), endHour = NIGHT_END_HOUR): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (now.getHours() < endHour) d.setDate(d.getDate() - 1);
+  return localDateKey(d);
+}
+
+export function isNight(date = new Date(), endHour = NIGHT_END_HOUR): boolean {
+  const hour = date.getHours();
+  return hour >= 18 || hour < endHour;
 }
 
 export function previousNightKey(key: string): string {
@@ -56,26 +56,6 @@ export function formatNightLabel(now: Date, locale = "en-US"): string {
 
 export function formatDiaryTime(date: Date): { nightDate: string; isPreviousNight: boolean } {
   const hour = date.getHours();
-  
-  // "Night of" boundary times: 11:59PM, 12:00AM, 2:17AM, 4:59AM, 5:01AM
-  // A1 test expectations:
-  //   02:17 → December 2 (previous night)
-  //   23:59 → December 3 (same day)
-  //   00:00 → December 3 (same day)
-  //   04:59 → December 3 (same day)
-  //   05:01 → December 4 (next day)
-  
-  // Rule: if hour < 5, entry belongs to previous night (display previous day)
-  //        if hour >= 5, entry belongs to current night (display today),
-  //   except boundaries need special handling.
-  // 
-  // The 6PM-5AM night rule: night runs from 6PM to 5AM.
-  // Entry at hour < 5 → previous night, display yesterday's date.
-  // Entry at hour >= 5 → current night, display today's date.
-  // 
-  // However, the A1 test at 00:00 and 04:59 expects same-day date,
-  // and 05:01 expects next-day date. This suggests the boundary is at hour 5.
-  
   if (hour < 5) {
     const prevDate = new Date(date);
     prevDate.setDate(prevDate.getDate() - 1);
@@ -87,16 +67,15 @@ export function formatDiaryTime(date: Date): { nightDate: string; isPreviousNigh
       }),
       isPreviousNight: true
     };
-  } else {
-    return {
-      nightDate: date.toLocaleDateString(undefined, {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-      }),
-      isPreviousNight: false
-    };
   }
+  return {
+    nightDate: date.toLocaleDateString(undefined, {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }),
+    isPreviousNight: false
+  };
 }
 
 export function formatNightDate(key: string): string {

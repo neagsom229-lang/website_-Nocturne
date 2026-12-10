@@ -133,7 +133,7 @@ export function MusicHome() {
       {error ? <MusicError message={error} onRetry={() => void loadHome()} /> : null}
       <header className="music-greeting">
         <p className="t-eyebrow">Wednesday, September 30</p>
-        <h1 className="t-h1">A softer place<br />to land tonight.</h1>
+        <h1 className="t-h1">A softer place <br />to land tonight.</h1>
         <p className="t-body">No skips, no rush. Just a little room to breathe.</p>
         <button
           type="button"
@@ -142,7 +142,7 @@ export function MusicHome() {
           disabled={audiusLoading}
         >
           <Icon name="sparkle" size={16} />
-          {audiusLoading ? 'Finding a track…' : 'Surprise me'}
+          {audiusLoading ? 'Finding a track...' : 'Surprise me'}
         </button>
       </header>
 
@@ -374,11 +374,12 @@ export function MusicNowPlaying() {
     seek,
     persistSeek,
   } = useWorkspacePlayer();
-  const currentMix = nowPlaying ? mixes.find((mix: Mix) => mix.id === nowPlaying.mix.id) : undefined;
+  const currentMix = nowPlaying?.mix ? mixes.find((mix: Mix) => mix.id === nowPlaying.mix!.id) : undefined;
+  const currentTrack = nowPlaying?.track ?? null;
 
   return (
     <MusicFrame>
-      {nowPlaying && currentMix ? (
+      {nowPlaying && currentMix && currentTrack ? (
         <section className="music-player">
           <div className="music-player__top">
             <Link to="/tapes" className="music-player__back"><Icon name="chevron-left" size={19} /> Back to room</Link>
@@ -386,13 +387,13 @@ export function MusicNowPlaying() {
           </div>
           <div className="music-player__body">
             <div className="music-player__art">
-              <CoverArt seed={nowPlaying.track.cover} ratio="square" />
+              <CoverArt seed={currentTrack.cover} ratio="square" />
               <span className="music-player__art-glow" aria-hidden="true" />
             </div>
             <div className="music-player__details">
-              <p className="t-eyebrow">{nowPlaying.mix.title}</p>
-              <h1 className="music-player__title">{nowPlaying.track.title}</h1>
-              <p className="music-player__artist">{nowPlaying.track.artist}</p>
+              <p className="t-eyebrow">{currentMix.title}</p>
+              <h1 className="music-player__title">{currentTrack.title}</h1>
+              <p className="music-player__artist">{currentTrack.artist}</p>
               <div className="music-player__wave" aria-hidden="true">
                 {Array.from({ length: 39 }, (_, index) => (
                   <span key={index} style={{ '--wave-height': `${18 + ((index * 17 + 13) % 58)}%` } as CSSProperties} />
@@ -404,15 +405,15 @@ export function MusicNowPlaying() {
                 className="music-player__seek"
                 type="range"
                 min="0"
-                max={nowPlaying.track.seconds}
+                max={currentTrack.seconds}
                 value={progress}
                 onChange={(event) => seek(Number(event.target.value))}
                 onPointerUp={() => void persistSeek()}
                 onKeyUp={() => void persistSeek()}
-                style={{ '--seek-progress': `${(progress / nowPlaying.track.seconds) * 100}%` } as CSSProperties}
+                style={{ '--seek-progress': `${(progress / currentTrack.seconds) * 100}%` } as CSSProperties}
               />
               <div className="music-player__times t-mono">
-                <span>{formatClock(progress)}</span><span>{formatClock(nowPlaying.track.seconds)}</span>
+                <span>{formatClock(progress)}</span><span>{formatClock(currentTrack.seconds)}</span>
               </div>
               <div className="music-player__controls">
                 <button type="button" className="iconbtn" aria-label="Previous track" onClick={() => void skip(-1)}>

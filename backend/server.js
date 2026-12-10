@@ -486,9 +486,10 @@ app.post('/api/library/save', async (request, response) => {
   const {
     type, provider, externalId, title, artist = null,
     thumbnailUrl = null, streamUrl, externalUrl = null,
+    mediaType = null, durationSeconds = null,
   } = request.body ?? {};
   const validUrl = (value, required = false) => {
-    if (value === null || value === undefined) return !required;
+    if (value === null || value === undefined || value === '') return !required;
     if (typeof value !== 'string' || value.length > 2048) return false;
     try {
       return new URL(value).protocol === 'https:';
@@ -496,14 +497,20 @@ app.post('/api/library/save', async (request, response) => {
       return false;
     }
   };
+  const allowedProviders = new Set(['youtube', 'itunes', 'audius', 'deezer', 'tmdb', 'omdb', 'librivox']);
+  const allowedTypes = new Set(['video', 'podcast', 'audio']);
+  const allowedMediaTypes = new Set(['music', 'podcast', 'movie', 'tv', 'video_podcast', 'audiobook', 'video']);
+  const normalizedDuration = durationSeconds == null || durationSeconds === '' ? null : Number(durationSeconds);
   if (
-    !['video', 'podcast', 'audio'].includes(type) ||
-    !['youtube', 'itunes'].includes(provider) ||
+    !allowedTypes.has(type) ||
+    !allowedProviders.has(provider) ||
     (provider === 'youtube' && type !== 'video') ||
-    (provider === 'itunes' && type === 'video') ||
+    ((provider === 'itunes' || provider === 'audius' || provider === 'deezer' || provider === 'librivox') && type === 'video') ||
     typeof externalId !== 'string' || !externalId.trim() || externalId.length > 200 ||
     typeof title !== 'string' || !title.trim() || title.length > 300 ||
     (artist !== null && (typeof artist !== 'string' || artist.length > 300)) ||
+    (mediaType !== null && (typeof mediaType !== 'string' || !allowedMediaTypes.has(mediaType))) ||
+    (normalizedDuration !== null && (!Number.isFinite(normalizedDuration) || normalizedDuration < 0)) ||
     !validUrl(thumbnailUrl) || !validUrl(streamUrl, true) || !validUrl(externalUrl)
   ) {
     return response.status(400).json({ error: 'Provide valid media metadata and secure HTTPS URLs' });
@@ -512,10 +519,11 @@ app.post('/api/library/save', async (request, response) => {
   const id = randomUUID();
   const saved = await db.prepare(`
     INSERT INTO media_library
-      (id, user_id, type, provider, external_id, title, artist, thumbnail_url, stream_url, external_url)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING`).run(
+      (id, user_id, type, provider, external_id, title, artist, thumbnail_url, stream_url, external_url, media_type, duration_seconds)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT DO NOTHING`).run(
     id, request.user.id, type, provider, externalId.trim(), title.trim(),
-    artist?.trim() || null, thumbnailUrl, streamUrl, externalUrl,
+    artist?.trim() || null, thumbnailUrl || null, streamUrl, externalUrl || null,
+    mediaType, normalizedDuration == null ? null : Math.round(normalizedDuration),
   );
   const item = await db.prepare(`
     SELECT id, type, provider, external_id AS "externalId", title, artist,

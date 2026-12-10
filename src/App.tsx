@@ -32,6 +32,7 @@ const DatingChat = lazy(() => import('./routes/lowlight/DatingApp').then((module
 const DatingMyProfile = lazy(() => import('./routes/lowlight/DatingApp').then((module) => ({ default: module.DatingMyProfile })));
 const DatingPersonPage = lazy(() => import('./routes/lowlight/DatingApp').then((module) => ({ default: module.DatingPersonPage })));
 const SearchResultsPage = lazy(() => import('./routes/SearchResults').then((module) => ({ default: module.SearchResultsPage })));
+const TrendingPage = lazy(() => import('./routes/Trending').then((module) => ({ default: module.TrendingPage })));
 const MusicLibraryPage = lazy(() => import('./routes/MediaHub').then((module) => ({ default: module.MusicLibraryPage })));
 const MoviesPage = lazy(() => import('./routes/Movies').then((module) => ({ default: module.MoviesPage })));
 const MovieDetailPage = lazy(() => import('./routes/Movies').then((module) => ({ default: module.MovieDetailPage })));
@@ -97,7 +98,7 @@ export function App() {
             <Route path="/settings/security" element={<SettingsSecurity />} />
             <Route path="/notifications" element={<WorkspacePlaceholder title="Notifications" icon="bell" body="All your notifications and updates will live here." />} />
             <Route path="/mood" element={<DiaryHome />} />
-            <Route path="/trending" element={<ComingSoon title="Trending, softly." body="A calmer corner for the songs and stories people are finding tonight." icon="trend-up" relatedLabel="Movies" relatedHref="/movies" />} />
+            <Route path="/trending" element={<TrendingPage />} />
             <Route path="/chat" element={<ComingSoon title="A little room to talk." body="Your conversations will find a home here. For now, start with your matches." icon="message" relatedLabel="Matches" relatedHref="/lowlight/matches" />} />
             <Route path="/community" element={<ComingSoon title="A room full of listeners." body="The community feed is taking shape. Keep a song close while we get it ready." icon="users" relatedLabel="Search Hub" relatedHref="/search" />} />
             <Route path="/settings/appearance" element={<ComingSoon title="Make the room yours." body="Appearance choices will be gathered here. For now, the room stays in its warm plum light." icon="settings" relatedLabel="Settings" relatedHref="/settings" />} />

@@ -1,5 +1,5 @@
 import type { DiscoveryMedia } from '../types';
-import { apiUrl } from './apiBase';
+import { apiUrl, apiCredentials } from './apiBase';
 
 export type UserProfile = {
   id: string;
@@ -56,6 +56,7 @@ export type FollowingActivity = {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(apiUrl(path), {
+    credentials: apiCredentials(),
     ...init,
     headers: {
       ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
@@ -78,7 +79,21 @@ function pageParams({ limit = 20, offset = 0 }: { limit?: number; offset?: numbe
 }
 
 export async function getMyProfile() {
-  return (await request<{ profile: UserProfile }>('/api/users/me')).profile;
+  const payload = await request<{ profile?: UserProfile; user?: Partial<UserProfile> & { id: string; displayName: string } }>('/api/users/me');
+  if (payload.profile) return payload.profile;
+  const u = payload.user as any;
+  return {
+    id: u.id,
+    displayName: u.displayName,
+    avatarUrl: u.avatarUrl ?? null,
+    bio: u.bio ?? null,
+    isPublic: Boolean(u.isPublic),
+    followerCount: 0,
+    followingCount: 0,
+    playlistCount: 0,
+    isFollowing: false,
+    email: u.email ?? null,
+  } as UserProfile;
 }
 
 export async function updateMyProfile(patch: {

@@ -560,23 +560,51 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    if (!externalMedia && nowPlaying) {
+    const currentTrack = nowPlaying?.track;
+    if (!externalMedia && nowPlaying && currentTrack) {
       progressRef.current = nowPlaying.progressSeconds;
       setProgress(nowPlaying.progressSeconds);
       audioRef.current?.seekTo(nowPlaying.progressSeconds, 'seconds');
-      recordPlay({ id: nowPlaying.track.id, title: nowPlaying.track.title, artist: nowPlaying.track.artist });
+      recordPlay({ id: currentTrack.id, title: currentTrack.title, artist: currentTrack.artist });
     }
-  }, [nowPlaying?.track.id, playerReady, externalMedia, nowPlaying, recordPlay]);
+  }, [nowPlaying?.track?.id, playerReady, externalMedia, nowPlaying, recordPlay]);
 
   const routeChangeRef = useRef(false);
   useEffect(() => {
+    const titles: Array<[RegExp, string]> = [
+      [/^\/tapes\/?$/, 'Tapes - Nocturne'],
+      [/^\/tapes\/discover/, 'Discover Mixes - Nocturne'],
+      [/^\/tapes\/now-playing/, 'Now Playing - Nocturne'],
+      [/^\/search/, 'Search - Nocturne'],
+      [/^\/trending/, 'Trending - Nocturne'],
+      [/^\/movies\/.+/, 'Movie - Nocturne'],
+      [/^\/movies\/?$/, 'Movies - Nocturne'],
+      [/^\/library/, 'My Library - Nocturne'],
+      [/^\/playlists\/.+/, 'Playlist - Nocturne'],
+      [/^\/playlists/, 'Playlists - Nocturne'],
+      [/^\/diary\/stats/, 'My Year - Nocturne'],
+      [/^\/diary|^\/mood/, 'Diary - Nocturne'],
+      [/^\/settings\/security/, 'Security - Nocturne'],
+      [/^\/settings/, 'Settings - Nocturne'],
+      [/^\/u\//, 'Profile - Nocturne'],
+      [/^\/static\/shows\/.+/, 'Show - Nocturne'],
+      [/^\/static\/episode\//, 'Episode - Nocturne'],
+      [/^\/static\/player/, 'Player - Nocturne'],
+      [/^\/static\/saved/, 'Listen Later - Nocturne'],
+      [/^\/static\/shows/, 'Shows - Nocturne'],
+      [/^\/static/, 'Podcasts - Nocturne'],
+      [/^\/lowlight/, 'Lowlight - Nocturne'],
+      [/^\/notifications/, 'Notifications - Nocturne'],
+      [/^\//, 'Nocturne'],
+    ];
+    const nextTitle = (titles.find(([re]) => re.test(location.pathname))?.[1]) ?? 'Nocturne';
+    document.title = nextTitle;
     setMobileMenuOpen(false);
     if (routeChangeRef.current) {
       const main = document.getElementById('main-content');
       main?.focus({ preventScroll: true });
       const timer = window.setTimeout(() => {
-        const title = document.title?.trim();
-        setRouteAnnouncement(title ? `Navigated to ${title}` : 'Page loaded');
+        setRouteAnnouncement(`Navigated to ${nextTitle.replace(/ - Nocturne$/, '')}`);
       }, 150);
       return () => window.clearTimeout(timer);
     }
@@ -684,8 +712,8 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       }
       return;
     }
-    if (!nowPlaying) return;
-    const mix = mixes.find((item) => item.id === nowPlaying.mix.id);
+    if (!nowPlaying?.mix || !nowPlaying.track) return;
+    const mix = mixes.find((item) => item.id === nowPlaying.mix!.id);
     if (!mix) {
       setError('The current mix is no longer available.');
       return;
@@ -693,14 +721,14 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
     setError('');
     if (nowPlaying.isPlaying) {
       try {
-        await persistPlayback(mix, nowPlaying.track, false, progressRef.current);
+        await persistPlayback(mix, nowPlaying.track!, false, progressRef.current);
       } catch (playError) {
         setError(playError instanceof Error ? playError.message : 'Could not pause playback.');
       }
       return;
     }
     try {
-      await persistPlayback(mix, nowPlaying.track, true, progressRef.current);
+      await persistPlayback(mix, nowPlaying.track!, true, progressRef.current);
     } catch (playError) {
       setError(playError instanceof Error ? playError.message : 'Audio playback could not start.');
     }
@@ -746,9 +774,9 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
       recordPlay({ id: nextMedia.externalId, title: nextMedia.title, artist: nextMedia.artist || undefined });
       return;
     }
-    if (!nowPlaying || mixes.length === 0) return;
+    if (!nowPlaying?.track || mixes.length === 0) return;
     const queueList = mixes.flatMap((mix) => mix.tracks.map((track) => ({ mix, track })));
-    const currentIndex = queueList.findIndex(({ track }) => track.id === nowPlaying.track.id);
+    const currentIndex = queueList.findIndex(({ track }) => track.id === nowPlaying.track!.id);
     if (currentIndex < 0 || queueList.length === 0) return;
     let nextIndex = (currentIndex + direction + queueList.length) % queueList.length;
     if (shuffle && direction === 1 && queueList.length > 1) {
@@ -810,11 +838,11 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
   }
 
   async function persistSeek() {
-    if (!nowPlaying) return;
-    const mix = mixes.find((item) => item.id === nowPlaying.mix.id);
+    if (!nowPlaying?.mix || !nowPlaying.track) return;
+    const mix = mixes.find((item) => item.id === nowPlaying.mix!.id);
     if (!mix) return;
     try {
-      await persistPlayback(mix, nowPlaying.track, nowPlaying.isPlaying, progressRef.current);
+      await persistPlayback(mix, nowPlaying.track!, nowPlaying.isPlaying, progressRef.current);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Could not save playback progress.');
     }

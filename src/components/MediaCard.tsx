@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { saveDiscoveryMedia } from '../lib/mediaApi';
@@ -33,7 +33,7 @@ function getDetailHref(media: DiscoveryMedia) {
 
 export { saveDiscoveryMedia } from '../lib/mediaApi';
 
-export function MediaCard({
+export const MediaCard = memo(function MediaCard({
   media,
   onPlay,
   onSave,
@@ -255,4 +255,4 @@ export function MediaCard({
       </div>
     </article>
   );
-}
+});

@@ -299,11 +299,9 @@ export function MoviesPage() {
   return (
     <section className="media-page movie-store">
       <header className="movie-store__intro">
-        <p className="t-eyebrow">THE LATE-NIGHT SCREENING ROOM</p>
+        <p className="t-eyebrow">The late-night screening room</p>
         <h1 className="t-h1">
-          Movie Store
-          <br />
-          <em>browse, preview, save.</em>
+          Movie Store <br /><em>browse, preview, save.</em>
         </h1>
         <p className="t-body">
           Trending screenings, instant trailers, and a watchlist that stays with you.
@@ -349,9 +347,9 @@ export function MoviesPage() {
           />
         </section>
       ) : browsing ? (
-        <section className="movie-results" aria-labelledby="movie-results-heading">
+        <section className="movie-results" aria-labelledby="movie-results-heading-search">
           <div className="movie-row__head">
-            <h2 className="t-h2" id="movie-results-heading">Browse {mediaLabel}</h2>
+            <h2 className="t-h2" id="movie-results-heading-search">Browse {mediaLabel}</h2>
             <button
               type="button"
               className="movie-row__seeall"
@@ -495,8 +493,15 @@ export function MovieDetailPage() {
   const genreChips = useMemo(() => {
     const details = movie?.genre_details ?? [];
     const chips = details.length
-      ? details.filter((genre) => genre.id > 0).map((genre) => ({ id: genre.id, name: genre.name }))
-      : (movie?.genres ?? []).map((name, index) => ({ id: -1 - index, name }));
+      ? details.filter((genre) => genre && genre.id > 0 && typeof genre.name === 'string').map((genre) => ({ id: genre.id, name: genre.name }))
+      : (movie?.genres ?? []).map((genre: unknown, index: number) => {
+          if (typeof genre === 'string') return { id: -1 - index, name: genre };
+          if (genre && typeof genre === 'object' && 'name' in genre && typeof (genre as { name?: unknown }).name === 'string') {
+            const g = genre as { id?: unknown; name: string };
+            return { id: typeof g.id === 'number' ? g.id : -1 - index, name: g.name };
+          }
+          return null;
+        }).filter((g): g is { id: number; name: string } => Boolean(g));
     return chips;
   }, [movie]);
 
@@ -595,8 +600,8 @@ export function MovieDetailPage() {
   }
   if (!movie) return null;
 
-  const directors = movie.crew?.filter((person) => person.job === 'Director') ?? [];
-  const writers = movie.crew?.filter((person) => person.job === 'Writer' || person.job === 'Screenplay') ?? [];
+  const directors = (movie.crew ?? []).filter((person): person is { id: number; name: string; job: string } => Boolean(person) && typeof (person as any).name === 'string' && (person as any).job === 'Director');
+  const writers = (movie.crew ?? []).filter((person): person is { id: number; name: string; job: string } => Boolean(person) && typeof (person as any).name === 'string' && ((person as any).job === 'Writer' || (person as any).job === 'Screenplay'));
   const videos = movie.videos?.length ? movie.videos : (movie.trailer_url ? [{ key: (movie.trailer_url.match(/[?&]v=([^&]+)/)?.[1] ?? ''), name: 'Official Trailer', type: 'Trailer', official: true }] : []);
   const hasTrailer = videos.length > 0;
   const backdrop = tmdbSized(movie.backdrop_url ?? movie.poster_url, 1280) ?? movie.backdrop_url ?? movie.poster_url ?? '';
@@ -702,7 +707,7 @@ export function MovieDetailPage() {
             </section>
           ) : (
             <section className="movie-detail__section" aria-labelledby="movie-detail-trailer-heading">
-              <h2 className="t-h2" id="movie-detail-trailer-heading">Trailer</h2>
+              <h2 className="t-h2" id="movie-detail-trailer-heading-more">Trailer</h2>
               <EmptyState
                 icon="play-circle"
                 title="Trailer not available"
@@ -722,8 +727,8 @@ export function MovieDetailPage() {
                         ? <SmartImage src={tmdbSized(person.profile_url, 185) ?? person.profile_url} alt="" loading="lazy" />
                         : initials(person.name)}
                     </span>
-                    <strong>{person.name}</strong>
-                    <span>{person.character || 'Cast'}</span>
+                    <strong>{typeof (person as any).name === 'string' ? (person as any).name : 'Unknown'}</strong>
+                    <span>{typeof (person as any).character === 'string' && (person as any).character ? (person as any).character : 'Cast'}</span>
                   </div>
                 ))}
               </div>
