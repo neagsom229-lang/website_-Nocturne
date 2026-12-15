@@ -8,32 +8,57 @@
       content="BEDROOM POP — fairy lights, polaroids and 2am demos. A Design Studio theme pack built as five working apps: lo-fi music, podcasts, a song diary, dating, and a landing page."
     />
     <meta name="theme-color" content="#2a1c24" />
+    <meta name="robots" content="index,follow" />
+    <!-- TODO: set canonical/og:url/twitter:url to the real production origin -->
+    <link rel="canonical" href="https://nocturne.app/" />
+    <link rel="manifest" href="/site.webmanifest" />
     <title>BEDROOM POP — 2am demos</title>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nocturne.app/" />
+    <meta property="og:site_name" content="BEDROOM POP" />
     <meta property="og:title" content="BEDROOM POP — 2am demos" />
     <meta
       property="og:description"
       content="BEDROOM POP — fairy lights, polaroids and 2am demos. Five working apps: lo-fi music, podcasts, song diary, dating, and media hub."
     />
-    <meta property="og:image" content="/images/cover-lamp.png" />
+    <meta property="og:image" content="https://nocturne.app/images/cover-lamp-1024.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="BEDROOM POP nocturne cover art" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://nocturne.app/" />
     <meta name="twitter:title" content="BEDROOM POP — 2am demos" />
     <meta
       name="twitter:description"
       content="BEDROOM POP — fairy lights, polaroids and 2am demos. Five working apps: lo-fi music, podcasts, song diary, dating, and media hub."
     />
-    <meta name="twitter:image" content="/images/cover-lamp.png" />
+    <meta name="twitter:image" content="https://nocturne.app/images/cover-lamp-1024.jpg" />
+    <meta name="twitter:image:alt" content="BEDROOM POP nocturne cover art" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
     />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+      />
+    </noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

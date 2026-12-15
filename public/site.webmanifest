@@ -1,0 +1,23 @@
+{
+  "name": "Nocturne",
+  "short_name": "Nocturne",
+  "description": "A quiet place for music, movies, podcasts, and late-night listening.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2a1c24",
+  "theme_color": "#2a1c24",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
