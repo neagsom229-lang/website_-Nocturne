@@ -24,7 +24,7 @@ export function LandingPage() {
 
       <header className="hero shell landing-hero">
         <div className="media hero__media landing-hero__media" aria-hidden="true">
-          <CoverArt seed="lamp" ratio="fill" />
+          <CoverArt seed="lamp" ratio="fill" priority />
           <span className="media__overlay" />
           <span className="landing-hero__stamp">REC · 02:17 AM</span>
         </div>
