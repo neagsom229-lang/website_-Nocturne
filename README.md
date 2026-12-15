@@ -1,11 +1,11 @@
-# StreamMovie
+# Nocturne
 
-StreamMovie is a full-stack streaming discovery and personal media workspace built with React + Express. It combines movies/TV discovery, YouTube/music/podcast search, playlists, library, diary/journal, and profile/social flows in one responsive web app.
+Nocturne is a full-stack media discovery and late-night listening workspace built with React + Express. It brings together movies/TV discovery, music and podcast search, playlists, library, diary/journal, and profile/social flows in one responsive web app.
 
 ## What it includes
 
-- **Movies / TV**: TMDB-backed browse page, genre/year/rating filters, detail pages, trailers, similar titles, and save-to-library.
-- **Unified Search**: one search flow across music, podcasts, video podcasts, movies/TV, and YouTube (configurable API key / max results).
+- **Movies / TV**: TMDB-backed browse page, filters, detail pages, trailers, similar titles, and save-to-library.
+- **Unified Search**: one search flow across music, podcasts, video podcasts, movies/TV, and YouTube.
 - **Trending**: live trending feed across music, podcasts, and movies.
 - **Library**: save and manage media items (music/podcast/movie/video) in a personal library.
 - **Playlists**: create, edit, reorder, and play playlists.
@@ -25,13 +25,14 @@ StreamMovie is a full-stack streaming discovery and personal media workspace bui
 
 ```text
 .
-?? backend/                 # Express API, routes, services, config, DB
-?? src/                     # React app (routes, components, lib, styles, auth)
-?? tests/                   # frontend unit tests, backend tests, Playwright e2e
-?? db/migrations/           # SQL migrations
-?? migrations.sql           # base schema/bootstrap
-?? Dockerfile
-?? docker-compose.yml
+├── backend/                 # Express API, routes, services, config, DB
+├── src/                     # React app (routes, components, lib, styles, auth)
+├── tests/                   # frontend unit tests, backend tests, Playwright e2e
+├── db/migrations/           # SQL migrations
+├── public/                  # static assets, icons, robots, manifest
+├── Dockerfile
+├── docker-compose.yml
+└── render.yaml
 ```
 
 ## Local setup
@@ -44,7 +45,7 @@ npm install
 
 ### 2) Configure environment
 
-Create `.env` in the project root.
+Create `.env` in the project root (see `.env.example`). Do not commit secrets.
 
 Required:
 
@@ -72,8 +73,6 @@ TMDB_API_KEY=...
 YOUTUBE_API_KEY=...
 YOUTUBE_MAX_RESULTS=24
 ```
-
-> `.env` is gitignored. Do not commit secrets.
 
 ### 3) Run locally
 
@@ -118,9 +117,9 @@ npm run dev:web
 
 ## Deployment
 
-- Docker: `Dockerfile` / `docker-compose.yml`
-- Render: `render.yaml`
+- **Primary:** Render/Docker (full-stack; backend + built frontend). See `DEPLOYMENT.md` and `render.yaml`.
 - Configure production env vars (DB, JWT, Supabase, TMDB/YouTube keys) before deploy.
+- If deploying frontend separately, point it at a hosted API and set the real production origin for SEO meta.
 
 ## Security
 

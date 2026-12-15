@@ -1108,7 +1108,7 @@ server.on('error', (err) => {
 });
 server.on('listening', async () => {
   const activePort = server.address()?.port ?? port;
-  console.log(`BEDROOM POP server listening on http://${host}:${activePort}`);
+  console.log(`Nocturne server listening on http://${host}:${activePort}`);
   try {
     await initializeDatabase();
     isDatabaseReady = true;

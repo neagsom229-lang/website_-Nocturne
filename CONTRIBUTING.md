@@ -1,4 +1,4 @@
-# Contributing to Nocturne (BEDROOM POP)
+# Contributing to Nocturne
 
 Thanks for contributing. This project is a full-stack React + Express + PostgreSQL app; keep changes small, verifiable, and consistent with existing patterns.
 
