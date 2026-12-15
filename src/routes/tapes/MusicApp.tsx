@@ -29,7 +29,7 @@ function MusicFrame({ children }: { children: ReactNode }) {
       bar={
         <PageBar
           title="tapes"
-          eyebrow="BEDROOM POP · LISTENING ROOM"
+          eyebrow="NOCTURNE · LISTENING ROOM"
           actions={
             <span className="music-live" aria-label="Demo listening room">
               <span className="dot dot--live" aria-hidden="true" />

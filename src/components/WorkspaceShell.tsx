@@ -902,7 +902,7 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
           <div className="workspace-sidebar__brand">
             <Link to="/tapes" className="workspace-brand">
               <span className="workspace-brand__mark"><Icon name="vinyl" size={18} /></span>
-              <span className="workspace-brand__text">BEDROOM POP</span>
+              <span className="workspace-brand__text">NOCTURNE</span>
             </Link>
             <button
               type="button"

@@ -41,7 +41,7 @@ function PodcastFrame({ children }: { children: ReactNode }) {
       bar={
         <PageBar
           title="static & sincerity"
-          eyebrow="BEDROOM POP -+ STORIES AFTER DARK"
+          eyebrow="NOCTURNE · STORIES AFTER DARK"
           actions={<Link to="/static/saved" className="iconbtn" aria-label="Listen later"><Icon name="bookmark" size={18} /></Link>}
         />
       }

@@ -531,7 +531,7 @@ export function DiaryHome() {
       ) : null}
 
       <header className="diary-intro">
-        <p className="t-eyebrow">Bedroom pop · a place to keep it</p>
+        <p className="t-eyebrow">Nocturne · a place to keep it</p>
         <p className="diary-intro__date">
           <Icon name="calendar" size={14} />
           <time dateTime={todayKey}>{formatNightLabel(now)}</time>
