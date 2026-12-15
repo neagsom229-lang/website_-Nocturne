@@ -192,7 +192,14 @@ function DiscoveryHome({ signedIn, authLoaded }: { signedIn: boolean; authLoaded
         }}
       >
         {featured?.thumbnail_url ? (
-          <SmartImage className="discovery-hero__backdrop" src={featured.thumbnail_url} alt="" />
+          <SmartImage
+            className="discovery-hero__backdrop"
+            src={featured.thumbnail_url}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
         ) : null}
         <div className="discovery-hero__content">
           <p className="discovery-eyebrow">A little something for tonight</p>
