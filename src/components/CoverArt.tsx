@@ -15,16 +15,7 @@ const COVER_PHOTOS: Record<string, string> = {
   'polaroid-wall': '/images/covers/polaroid.svg',
 };
 
-const OPTIMIZED_PHOTOS: Record<string, { avif: string; webp: string; jpg: string; width: number; height: number; alt: string }> = {
-  lamp: {
-    avif: '/images/cover-lamp-1024.avif 1024w, /images/cover-lamp-768.avif 768w, /images/cover-lamp-512.avif 512w',
-    webp: '/images/cover-lamp-1024.webp 1024w, /images/cover-lamp-768.webp 768w, /images/cover-lamp-512.webp 512w',
-    jpg: '/images/cover-lamp-1024.jpg',
-    width: 1024,
-    height: 1024,
-    alt: '',
-  },
-};
+const OPTIMIZED_PHOTOS: Record<string, { avif: string; webp: string; jpg: string; width: number; height: number; alt: string }> = {};
 
 function hashSeed(seed: string): number {
   let hash = 2166136261;
