@@ -1,4 +1,4 @@
-# BEDROOM POP deployment
+# Nocturne deployment
 
 Nocturne stores application data in PostgreSQL. The app does not store database
 files or media on its web server. The recommended free-tier setup is Supabase

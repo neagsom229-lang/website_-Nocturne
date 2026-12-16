@@ -22,7 +22,7 @@ export function useCommandPalette() {
     const opener = openerRef.current;
     const target = opener?.isConnected ? opener
       : triggerRef.current?.isConnected ? triggerRef.current
-      : document.querySelector<HTMLElement>('[aria-label="Open command palette"]');
+      : document.querySelector<HTMLElement>('.workspace-search');
     openerRef.current = null;
     target?.focus();   // runs after commit, so the modal is already unmounted
   }, [isOpen]);

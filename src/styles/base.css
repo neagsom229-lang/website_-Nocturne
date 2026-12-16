@@ -16,6 +16,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
@@ -29,6 +30,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 img,
@@ -611,7 +618,7 @@ h4 {
 .chip--on {
   background: var(--tp-acc);
   border-color: var(--tp-acc);
-  color: var(--tp-acc-ink);
+  color: #0b0b0f;
 }
 
 .badge {

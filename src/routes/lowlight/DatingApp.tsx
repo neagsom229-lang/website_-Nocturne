@@ -34,7 +34,7 @@ const DATING_TABS = [
 function DatingFrame({ children }: { children: ReactNode }) {
   return (
     <AppShell
-      bar={<PageBar title="lowlight" eyebrow="BEDROOM POP · SOMEONE ELSE IS AWAKE" />}
+      bar={<PageBar title="lowlight" eyebrow="NOCTURNE · SOMEONE ELSE IS AWAKE" />}
       nav={<TabBar items={DATING_TABS} />}
     >
       <div className="dating-content">{children}</div>

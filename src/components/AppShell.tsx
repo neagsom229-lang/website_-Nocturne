@@ -20,7 +20,7 @@ export function AppShell({ bar, nav, flush = false, children }: AppShellProps) {
       <div className="app tp-screen">
         <div className="tp-fx app__fx" aria-hidden="true" />
         {bar}
-        <main className={`app__main${flush ? ' app__main--flush' : ''}`}>{children}</main>
+        <div className={`app__main${flush ? ' app__main--flush' : ''}`}>{children}</div>
         {nav}
       </div>
     </div>

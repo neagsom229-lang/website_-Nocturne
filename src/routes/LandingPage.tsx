@@ -13,8 +13,9 @@ export function LandingPage() {
   return (
     <div className="site tp-web-stage landing-page" data-reveal-root>
       <div className="tp-fx" aria-hidden="true" />
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <nav className="site__nav landing-nav" aria-label="Main navigation">
-        <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+        <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
         <div className="nav__links">
           {NAV_LINKS.map((link) => <a className="nav__link" href={link.href} key={link.href}>{link.label}</a>)}
           <Link className="btn btn--primary btn--sm" to="/tapes">{HERO.primaryCta}</Link>
@@ -22,14 +23,15 @@ export function LandingPage() {
         </div>
       </nav>
 
+      <main id="main-content" tabIndex={-1}>
       <header className="hero shell landing-hero">
         <div className="media hero__media landing-hero__media" aria-hidden="true">
-          <CoverArt seed="lamp" ratio="fill" />
+          <CoverArt seed="lamp" ratio="fill" priority />
           <span className="media__overlay" />
           <span className="landing-hero__stamp">REC · 02:17 AM</span>
         </div>
         <div className="plate hero__plate landing-hero__plate" data-reveal="theme">
-          <p className="t-eyebrow">{HERO.eyebrow} · BEDROOM POP+</p>
+          <p className="t-eyebrow">{HERO.eyebrow} · NOCTURNE+</p>
           <h1 className="t-hero">{HERO.headline}</h1>
           <p className="t-lead">{HERO.mechanism}</p>
           <div className="hero__actions landing-actions">
@@ -156,9 +158,10 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       <footer className="shell landing-footer">
-        <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+        <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
         <span className="t-small t-mute">{FOOTER.copyright}</span>
         <nav className="landing-footer__links" aria-label="Footer links">
           {FOOTER.legal.map((item) => <span key={item}>{item}</span>)}

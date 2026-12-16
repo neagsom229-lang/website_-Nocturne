@@ -78,7 +78,7 @@ export function SignUp() {
     return (
       <main className="auth-page">
         <div className="tp-fx auth-page__fx" aria-hidden="true" />
-        <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+        <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
         <section className="auth-card" aria-labelledby="inbox-title">
           <span className="auth-card__lamp" aria-hidden="true">✦</span>
           <p className="t-eyebrow">MAKE A LITTLE ROOM FOR YOURSELF</p>
@@ -100,7 +100,7 @@ export function SignUp() {
   return (
     <main className="auth-page">
       <div className="tp-fx auth-page__fx" aria-hidden="true" />
-      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
       <section className="auth-card" aria-labelledby="auth-title">
         <span className="auth-card__lamp" aria-hidden="true">✦</span>
         <p className="t-eyebrow">MAKE A LITTLE ROOM FOR YOURSELF</p>

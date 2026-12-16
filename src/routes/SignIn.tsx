@@ -95,7 +95,7 @@ export function SignIn() {
     return (
       <main className="auth-page">
         <div className="tp-fx auth-page__fx" aria-hidden="true" />
-        <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+        <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
         <section className="auth-card" aria-labelledby="verify-prompt-title">
           <span className="auth-card__lamp" aria-hidden="true">✦</span>
           <h1 id="verify-prompt-title" className="t-h1">Verify your email</h1>
@@ -130,7 +130,7 @@ export function SignIn() {
   return (
     <main className="auth-page">
       <div className="tp-fx auth-page__fx" aria-hidden="true" />
-      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
       <section className="auth-card" aria-labelledby="signin-title">
         <span className="auth-card__lamp" aria-hidden="true">✦</span>
         <h1 id="signin-title" className="t-h1">Welcome back</h1>

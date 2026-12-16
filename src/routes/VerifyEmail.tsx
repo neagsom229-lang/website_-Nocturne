@@ -79,7 +79,7 @@ export function VerifyEmail() {
   return (
     <main className="auth-page">
       <div className="tp-fx auth-page__fx" aria-hidden="true" />
-      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> BEDROOM POP</Link>
+      <Link to="/" className="nav__logo auth-brand"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
       <section className="auth-card" aria-labelledby="verify-title">
         <span className="auth-card__lamp" aria-hidden="true">✳</span>
         <h1 id="verify-title" className="t-h1">

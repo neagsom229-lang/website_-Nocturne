@@ -601,7 +601,7 @@
 }
 
 .workspace-content .app__bar {
-  top: var(--topbar-h);
+  top: 0;
   padding-inline: 0;
   background: color-mix(in oklab, var(--tp-canvas) 90%, transparent);
 }
@@ -1090,7 +1090,7 @@
   }
 
   .workspace-content .app__bar {
-    top: 65px;
+    top: 0;
   }
 
   .workspace-player {

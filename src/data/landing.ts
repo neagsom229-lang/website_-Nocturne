@@ -12,7 +12,7 @@ export const HERO = {
   eyebrow: 'For the hours after midnight',
   headline: 'Find the song that matches tonight',
   mechanism:
-    'Bedroom Pop builds quiet mixes out of small artists, then learns which one got you to sleep and plays it again tomorrow.',
+    'Nocturne builds quiet mixes out of small artists, then learns which one got you to sleep and plays it again tomorrow.',
   primaryCta: 'Start listening',
   secondaryCta: 'Hear a mix',
   rating: { value: 4.8, count: 1204 },
@@ -48,7 +48,7 @@ export const TESTIMONIAL = {
 } as const;
 
 export const PRICING = {
-  eyebrow: 'Bedroom Pop+',
+  eyebrow: 'Nocturne+',
   title: 'Seven nights, then decide',
   timeline: [
     'Free for 7 days — from today.',
@@ -95,5 +95,5 @@ export const CLOSING = {
 export const FOOTER = {
   legal: ['Privacy', 'Terms', 'Artist submissions'],
   socials: ['Instagram', 'Bandcamp', 'RSS'],
-  copyright: '© 2026 Bedroom Pop — a BEDROOM POP theme demo. Nothing here is for sale.',
+  copyright: '© 2026 Nocturne — a quiet listening-room demo. Nothing here is for sale.',
 } as const;

@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import compression from 'compression';
 import { db, initializeDatabase, initializeUserData } from './db.js';
 import { getCacheStats } from './services/cacheMetrics.js';
 import musicRouter from './routes/music.js';
@@ -101,6 +102,7 @@ app.use(cors((request, callback) => {
   }
   return callback(new Error('Origin is not allowed by CORS'));
 }));
+app.use(compression());
 app.use(express.json());
 app.use(cookieParser());
 
@@ -1108,7 +1110,7 @@ server.on('error', (err) => {
 });
 server.on('listening', async () => {
   const activePort = server.address()?.port ?? port;
-  console.log(`BEDROOM POP server listening on http://${host}:${activePort}`);
+  console.log(`Nocturne server listening on http://${host}:${activePort}`);
   try {
     await initializeDatabase();
     isDatabaseReady = true;

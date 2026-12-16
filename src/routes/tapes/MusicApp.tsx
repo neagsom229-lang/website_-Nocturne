@@ -9,6 +9,7 @@ import { TabBar } from '../../components/TabBar';
 import { useWorkspacePlayer } from '../../components/WorkspaceShell';
 import type { Mix, Track } from '../../data/types';
 import { formatClock } from '../../lib/hooks';
+import { useDiaryClock } from '../../lib/diaryTime';
 import {
   fetchMixes,
   fetchSwipes,
@@ -23,17 +24,22 @@ const MUSIC_TABS = [
 ];
 
 const MOOD_CHOICES = ['Need to focus', 'Winding down', 'A little lonely', 'Out for a late drive'];
+function formatNowTime(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
+}
+
 function MusicFrame({ children }: { children: ReactNode }) {
+  const now = useDiaryClock();
   return (
     <AppShell
       bar={
         <PageBar
           title="tapes"
-          eyebrow="BEDROOM POP · LISTENING ROOM"
+          eyebrow="NOCTURNE · LISTENING ROOM"
           actions={
-            <span className="music-live" aria-label="Demo listening room">
+            <span className="music-live" aria-label="Listening room">
               <span className="dot dot--live" aria-hidden="true" />
-              2:17 am
+              {formatNowTime(now)}
             </span>
           }
         />
@@ -80,6 +86,8 @@ export function MusicHome() {
   const [audiusLoading, setAudiusLoading] = useState(false);
   const navigate = useNavigate();
   const { selectTrack, playExternalMedia } = useWorkspacePlayer();
+  const now = useDiaryClock();
+  const todayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
 
   async function loadHome() {
     setError('');
@@ -132,7 +140,7 @@ export function MusicHome() {
     <MusicFrame>
       {error ? <MusicError message={error} onRetry={() => void loadHome()} /> : null}
       <header className="music-greeting">
-        <p className="t-eyebrow">Wednesday, September 30</p>
+        <p className="t-eyebrow">{todayLabel}</p>
         <h1 className="t-h1">A softer place <br />to land tonight.</h1>
         <p className="t-body">No skips, no rush. Just a little room to breathe.</p>
         <button

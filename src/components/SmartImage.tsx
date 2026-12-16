@@ -32,6 +32,7 @@ function isDeadHost(url: string): boolean {
 type SmartImageProps = React.ImgHTMLAttributes<HTMLImageElement> & {
   fallback?: string;
   timeoutMs?: number;
+  fetchPriority?: 'high' | 'low' | 'auto';
 };
 
 export function SmartImage({
@@ -42,6 +43,7 @@ export function SmartImage({
   timeoutMs = 8000,
   onLoad,
   onError,
+  fetchPriority,
   ...rest
 }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
@@ -67,6 +69,7 @@ export function SmartImage({
         className={className}
         loading={rest.loading ?? 'lazy'}
         decoding={rest.decoding ?? 'async'}
+        fetchPriority={fetchPriority}
         data-fallback="1"
       />
     );
@@ -79,6 +82,7 @@ export function SmartImage({
       className={className}
       loading={rest.loading ?? 'lazy'}
       decoding={rest.decoding ?? 'async'}
+      fetchPriority={fetchPriority}
       referrerPolicy={rest.referrerPolicy ?? 'no-referrer'}
       onLoad={(event) => {
         if (timer.current) window.clearTimeout(timer.current);
