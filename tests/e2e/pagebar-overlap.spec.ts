@@ -4,6 +4,9 @@ import { mockApi } from './fixtures/mockApi';
 const routes = ['/tapes', '/static/shows'];
 const viewports = [
   { width: 390, height: 844, name: '390' },
+  { width: 768, height: 1024, name: '768' },
+  { width: 960, height: 900, name: '960' },
+  { width: 1100, height: 900, name: '1100' },
   { width: 1440, height: 900, name: '1440' },
   { width: 1920, height: 1080, name: '1920' },
 ];

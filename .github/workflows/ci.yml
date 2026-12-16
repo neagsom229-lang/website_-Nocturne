@@ -64,3 +64,27 @@ jobs:
 
       - name: Frontend tests
         run: npm run test:frontend
+
+  e2e-mock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Run mocked Playwright tests
+        run: npx playwright test -c playwright.mock.config.ts
