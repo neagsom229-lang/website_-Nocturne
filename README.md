@@ -29,6 +29,7 @@ Nocturne is a full-stack media discovery and late-night listening workspace buil
 ├── src/                     # React app (routes, components, lib, styles, auth)
 ├── tests/                   # frontend unit tests, backend tests, Playwright e2e
 ├── db/migrations/           # SQL migrations
+├── migrations.sql           # base schema/bootstrap
 ├── public/                  # static assets, icons, robots, manifest
 ├── Dockerfile
 ├── docker-compose.yml
