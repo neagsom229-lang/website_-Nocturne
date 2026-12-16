@@ -1017,11 +1017,11 @@ export function WorkspaceShell({ children }: { children?: ReactNode }) {
                 type="button"
                 className="workspace-search"
                 onClick={() => openPalette()}
-                aria-label="Open command palette"
+                aria-label={movieContext ? 'Search movies, TV, people (Ctrl+K)' : 'Search songs, stories, people (Ctrl+K)'}
                 title="Search (Ctrl+K)"
               >
                 <Icon name="search" size={19} />
-                <span className="workspace-search__placeholder">{movieContext ? 'Search movies, TV, people…' : 'Search songs, stories, people…'}</span>
+                <span className="workspace-search__placeholder" aria-hidden="true">{movieContext ? 'Search movies, TV, people…' : 'Search songs, stories, people…'}</span>
                 <kbd>{isMac ? '⌘K' : 'Ctrl+K'}</kbd>
               </button>
             </div>

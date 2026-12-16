@@ -24,14 +24,14 @@ export function NotificationBell() {
       <button
         type="button"
         className={`workspace-topbar__notifications ${unreadCount > 0 ? 'has-unread' : ''}`}
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         title="Notifications"
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <Icon name="bell" size={19} />
-        {unreadCount > 0 && <span className="notification-badge">{badgeText}</span>}
+        {unreadCount > 0 && <span className="notification-badge" aria-hidden="true">{badgeText}</span>}
       </button>
       <NotificationPanel isOpen={isOpen} onClose={() => setIsOpen(false)} />
     </div>
