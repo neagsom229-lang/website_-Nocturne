@@ -5,6 +5,7 @@ const routes = ['/tapes', '/static/shows'];
 const viewports = [
   { width: 390, height: 844, name: '390' },
   { width: 1440, height: 900, name: '1440' },
+  { width: 1920, height: 1080, name: '1920' },
 ];
 
 for (const route of routes) {
