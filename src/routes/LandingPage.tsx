@@ -13,6 +13,7 @@ export function LandingPage() {
   return (
     <div className="site tp-web-stage landing-page" data-reveal-root>
       <div className="tp-fx" aria-hidden="true" />
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <nav className="site__nav landing-nav" aria-label="Main navigation">
         <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
         <div className="nav__links">
@@ -22,6 +23,7 @@ export function LandingPage() {
         </div>
       </nav>
 
+      <main id="main-content" tabIndex={-1}>
       <header className="hero shell landing-hero">
         <div className="media hero__media landing-hero__media" aria-hidden="true">
           <CoverArt seed="lamp" ratio="fill" priority />
@@ -156,6 +158,7 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       <footer className="shell landing-footer">
         <Link to="/" className="nav__logo"><span className="dot dot--live" aria-hidden="true" /> NOCTURNE</Link>
