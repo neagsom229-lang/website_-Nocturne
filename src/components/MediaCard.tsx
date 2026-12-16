@@ -182,7 +182,13 @@ export const MediaCard = memo(function MediaCard({
     >
       <div className="media-card__art">
         {media.thumbnail_url
-          ? <SmartImage src={media.thumbnail_url} alt="" loading="lazy" />
+          ? <SmartImage
+              src={media.thumbnail_url}
+              alt=""
+              loading="lazy"
+              width={media.media_type === 'music' ? 640 : 640}
+              height={media.media_type === 'music' ? 640 : 360}
+            />
           : <span className="media-card__fallback" aria-hidden="true" />}
         {showTypeBadge ? <span className="media-card__badge">{mediaTypeLabel(media.media_type)}</span> : null}
         {isUnsupported ? (
