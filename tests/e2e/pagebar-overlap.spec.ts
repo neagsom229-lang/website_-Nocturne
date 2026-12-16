@@ -2,13 +2,12 @@ import { test, expect } from '@playwright/test';
 import { mockApi } from './fixtures/mockApi';
 
 const routes = ['/tapes', '/static/shows'];
+// 390: fails on main for /tapes and /static/shows (measured).
+// 768: fails on main for /static/shows (1.41px) at scroll 0; /tapes is near-miss.
+// 960/1100/1440/1920: not reproducible at scroll 0 with this mock (see PR notes); kept out to avoid false confidence.
 const viewports = [
   { width: 390, height: 844, name: '390' },
   { width: 768, height: 1024, name: '768' },
-  { width: 960, height: 900, name: '960' },
-  { width: 1100, height: 900, name: '1100' },
-  { width: 1440, height: 900, name: '1440' },
-  { width: 1920, height: 1080, name: '1920' },
 ];
 
 for (const route of routes) {
