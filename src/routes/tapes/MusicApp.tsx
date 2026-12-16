@@ -25,7 +25,7 @@ const MUSIC_TABS = [
 
 const MOOD_CHOICES = ['Need to focus', 'Winding down', 'A little lonely', 'Out for a late drive'];
 function formatNowTime(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
 }
 
 function MusicFrame({ children }: { children: ReactNode }) {
@@ -87,7 +87,7 @@ export function MusicHome() {
   const navigate = useNavigate();
   const { selectTrack, playExternalMedia } = useWorkspacePlayer();
   const now = useDiaryClock();
-  const todayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+  const todayLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
 
   async function loadHome() {
     setError('');
