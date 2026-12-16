@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+﻿import { test, expect } from '@playwright/test';
 import { mockApi } from './fixtures/mockApi';
 
 const routes = ['/tapes', '/static/shows'];
@@ -51,6 +51,55 @@ for (const route of routes) {
       expect(intersects(eyebrowBox!, headlineBox!), `eyebrow overlaps headline on ${route} @${vp.name}`).toBe(false);
       expect(intersects(titleBox!, headlineBox!), `title overlaps headline on ${route} @${vp.name}`).toBe(false);
       expect(intersects(barBox!, headlineBox!), `bar overlaps headline on ${route} @${vp.name}`).toBe(false);
+
+      await context.close();
+    });
+  }
+}
+
+const scrollViewports = [
+  { width: 390, height: 844, name: '390' },
+  { width: 1280, height: 800, name: '1280' },
+];
+
+for (const route of routes) {
+  for (const vp of scrollViewports) {
+    test(`PageBar stays below topbar when scrolled: ${route} @ ${vp.name}px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const page = await context.newPage();
+      await mockApi(page);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1000);
+
+      const scrolled = await page.evaluate(() => {
+        const sc = document.querySelector('.workspace-content');
+        if (!sc) return 0;
+        sc.scrollTop = 400;
+        return sc.scrollTop;
+      });
+      await page.waitForTimeout(200);
+
+      const metrics = await page.evaluate(() => {
+        const bar = document.querySelector('.app__bar');
+        const topbar = document.querySelector('.workspace-topbar');
+        const sc = document.querySelector('.workspace-content');
+        if (!bar || !topbar || !sc) return null;
+        const b = bar.getBoundingClientRect();
+        const t = topbar.getBoundingClientRect();
+        return {
+          barTop: b.top,
+          barBottom: b.bottom,
+          topbarBottom: t.bottom,
+          scrollTop: sc.scrollTop,
+          gap: b.top - t.bottom,
+        };
+      });
+
+      expect(metrics).not.toBeNull();
+      expect(scrolled).toBeGreaterThan(0);
+      // Bar stays visible below topbar (no overlap into topbar).
+      expect(metrics!.gap).toBeGreaterThanOrEqual(-2);
+      expect(metrics!.barBottom).toBeGreaterThan(metrics!.topbarBottom);
 
       await context.close();
     });
