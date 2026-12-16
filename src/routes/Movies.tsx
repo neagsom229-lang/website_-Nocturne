@@ -694,7 +694,7 @@ export function MovieDetailPage() {
                 {videos.map((v) => (
                   <button key={v.key} type="button" className="movie-video-card" onClick={() => { setTrailerOpen(true); }}>
                     <span className="movie-video-card__thumb">
-                      <img src={`https://i.ytimg.com/vi/${encodeURIComponent(v.key)}/hqdefault.jpg`} alt={v.name} loading="lazy" width="480" height="270" />
+                      <img src={`https://i.ytimg.com/vi/${encodeURIComponent(v.key)}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="270" />
                       <span className="movie-video-card__play"><Icon name="play" size={20} /></span>
                     </span>
                     <span className="movie-video-card__meta">
